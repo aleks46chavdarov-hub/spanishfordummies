@@ -1,6 +1,8 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
-import { AddSheetProvider } from './components/AddSheet'
 import { AppShell } from './components/AppShell'
+import { SheetProvider } from './components/SheetProvider'
+import { GrammarPage } from './pages/GrammarPage'
+import { LessonPage } from './pages/LessonPage'
 import { Notebook } from './pages/Notebook'
 import { Progress } from './pages/Progress'
 import { Review } from './pages/Review'
@@ -10,7 +12,7 @@ import { Today } from './pages/Today'
 export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <AddSheetProvider>
+      <SheetProvider>
         <Routes>
           <Route element={<AppShell />}>
             <Route index element={<Today />} />
@@ -18,10 +20,12 @@ export default function App() {
             <Route path="review" element={<Review />} />
             <Route path="progress" element={<Progress />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="lessons/:id" element={<LessonPage />} />
+            <Route path="grammar/:id" element={<GrammarPage />} />
             <Route path="*" element={<Today />} />
           </Route>
         </Routes>
-      </AddSheetProvider>
+      </SheetProvider>
     </BrowserRouter>
   )
 }

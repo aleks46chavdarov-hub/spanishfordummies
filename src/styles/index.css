@@ -16,12 +16,12 @@
   --on-primary: #ffffff;
   --accent: #e9a23b;       /* saffron */
   --accent-soft: #fbecd2;
-  --success: #56743e;      /* olive, AA on paper */
+  --success: #4a6535;      /* olive, AA on paper and on success-soft */
   --success-soft: #e3ead9;
   --danger: #a23b2a;
   --masc: #1f2a44;         /* gender chip: el */
   --masc-soft: #dfe3ec;
-  --fem: #b2472f;          /* gender chip: la */
+  --fem: #963722;          /* gender chip: la (AA on fem-soft) */
   --fem-soft: #f4dcd3;
   --shadow: 0 1px 2px rgb(31 42 68 / 0.06), 0 8px 24px -12px rgb(31 42 68 / 0.18);
   --tabbar: rgb(255 253 248 / 0.86);
@@ -113,10 +113,12 @@ body {
   font-feature-settings: 'cv11', 'ss01';
   overscroll-behavior-y: none;
 }
-input,
-textarea,
-select {
-  font-size: max(16px, 1rem); /* iOS: never zoom in on focus */
+@layer base {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1rem); /* iOS: never zoom in on focus (utilities can still go bigger) */
+  }
 }
 :focus-visible {
   outline: 2px solid var(--primary);
@@ -146,5 +148,15 @@ dialog::backdrop {
   *, *::before, *::after {
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
+  }
+}
+
+/* ───────────── Form controls ───────────── */
+@layer components {
+  .input {
+    @apply min-h-12 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-ink transition placeholder:text-ink-soft/70 focus:border-primary focus:outline-none;
+  }
+  .label {
+    @apply mb-1.5 block text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-soft;
   }
 }

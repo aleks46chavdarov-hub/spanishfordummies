@@ -11,7 +11,7 @@ review them with spaced repetition (FSRS), and track your progress.
 
 **Live app:** https://aleks46chavdarov-hub.github.io/spanishfordummies/
 
-Status: Phase 0 (foundations) done. Phase 1 (notebook core) is next.
+Status: Phase 1 (notebook core) done. Phase 2/3 (trainers, flashcards) next. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Develop
 

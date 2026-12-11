@@ -19,3 +19,29 @@ export function fold(input: string): string {
 export function sameIgnoringAccents(a: string, b: string): boolean {
   return fold(a) === fold(b)
 }
+
+/** True when the text contains any Cyrillic letter. */
+export function hasCyrillic(s: string): boolean {
+  return /\p{Script=Cyrillic}/u.test(s)
+}
+
+// Cyrillic letters that look exactly like Latin ones (easy to type by accident on a Bulgarian keyboard).
+const lookalikes: Record<string, string> = {
+  а: 'a', е: 'e', о: 'o', с: 'c', р: 'p', х: 'x', у: 'y', к: 'k', м: 'm', т: 't', н: 'h', в: 'b', і: 'i',
+  А: 'A', Е: 'E', О: 'O', С: 'C', Р: 'P', Х: 'X', У: 'Y', К: 'K', М: 'M', Т: 'T', Н: 'H', В: 'B', І: 'I',
+}
+
+/**
+ * Replace Cyrillic look-alike letters with their Latin twins.
+ * Returns null when real Cyrillic letters remain (the text is probably Bulgarian, not a typo).
+ */
+export function fixLookalikes(s: string): string | null {
+  const fixed = s.replace(/\p{Script=Cyrillic}/gu, (ch) => lookalikes[ch] ?? ch)
+  return hasCyrillic(fixed) ? null : fixed
+}
+
+/** Collapse whitespace and trim; returns undefined for empty strings. */
+export function tidy(s: string | undefined): string | undefined {
+  const t = s?.replace(/\s+/g, ' ').trim()
+  return t ? t : undefined
+}

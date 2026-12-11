@@ -1,7 +1,10 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Card, PageHeader, SectionTitle } from '../components/ui'
 import { capFirst, isSameDay, monthGrid } from '../lib/dates'
+import { db } from '../lib/db'
+import { todayIso } from '../lib/lessons'
 
 const weekdays = ['L', 'M', 'X', 'J', 'V', 'S', 'D'] // Spanish initials, Monday first
 
@@ -12,6 +15,23 @@ export function Progress() {
   const monthLabel = capFirst(
     new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(new Date(cursor.y, cursor.m, 1)),
   )
+  const wordCount = useLiveQuery(() => db.entries.count(), [])
+  const lessons = useLiveQuery(() => db.lessons.toArray(), [])
+  const createdAt = useLiveQuery(async () => {
+    const times: number[] = []
+    await db.entries.each((e) => times.push(e.createdAt))
+    return times
+  }, [])
+
+  // Per day: lessons logged and words added (keyed by yyyy-mm-dd).
+  const activity = useMemo(() => {
+    const m = new Map<string, { lesson: boolean; words: number }>()
+    const at = (k: string) => m.get(k) ?? m.set(k, { lesson: false, words: 0 }).get(k)!
+    lessons?.forEach((l) => (at(l.date).lesson = true))
+    createdAt?.forEach((t) => at(todayIso(new Date(t))).words++)
+    return m
+  }, [lessons, createdAt])
+
   const shift = (n: number) =>
     setCursor(({ y, m }) => {
       const d = new Date(y, m + n, 1)
@@ -23,9 +43,9 @@ export function Progress() {
       <PageHeader title="Progress" subtitle="Tu progreso" />
 
       <div className="mt-4 grid grid-cols-3 gap-3">
-        <Stat value="0" label="Words" />
+        <Stat value={String(wordCount ?? '–')} label="Words" />
         <Stat value="0" label="Known" />
-        <Stat value="0" label="Lessons" />
+        <Stat value={String(lessons?.length ?? '–')} label="Lessons" />
       </div>
 
       <SectionTitle>Calendar</SectionTitle>
@@ -50,16 +70,28 @@ export function Progress() {
           {days.map((d) => {
             const inMonth = d.getMonth() === cursor.m
             const isToday = isSameDay(d, today)
+            const day = inMonth ? activity.get(todayIso(d)) : undefined
+            const label = day
+              ? [day.lesson && 'lesson', day.words && `${day.words} words added`].filter(Boolean).join(', ')
+              : undefined
             return (
               <div
                 key={d.toISOString()}
                 aria-current={isToday ? 'date' : undefined}
                 aria-hidden={!inMonth || undefined}
+                title={label || undefined}
                 className={`flex aspect-square flex-col md:aspect-auto md:h-12 items-center justify-center rounded-xl text-[15px] ${
                   isToday ? 'bg-primary font-semibold text-on-primary' : 'text-ink'
                 }`}
               >
                 {inMonth ? d.getDate() : ''}
+                {day && (
+                  <span className="mt-0.5 flex h-1.5 gap-0.5" aria-hidden="true">
+                    {day.lesson && <span className={`size-1.5 rounded-full ${isToday ? 'bg-on-primary' : 'bg-primary'}`} />}
+                    {day.words > 0 && <span className={`size-1.5 rounded-full ${isToday ? 'bg-on-primary' : 'bg-accent'}`} />}
+                  </span>
+                )}
+                {label && <span className="sr-only">: {label}</span>}
               </div>
             )
           })}
@@ -74,19 +106,22 @@ export function Progress() {
       <SectionTitle>Level</SectionTitle>
       <Card>
         <div className="flex items-center justify-between">
-          <span className="font-serif text-lg font-semibold">To be calibrated</span>
-          <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold">A1 → C2</span>
+          <span className="font-serif text-lg font-semibold">A1 · second half</span>
+          <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold">estimate</span>
         </div>
         <div className="mt-4 grid grid-cols-6 gap-1.5" aria-hidden="true">
           {['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((l) => (
             <div key={l} className="text-center">
-              <div className="h-2 rounded-full bg-surface-2" />
+              <div className="h-2 overflow-hidden rounded-full bg-surface-2">
+                {l === 'A1' && <div className="h-full w-3/4 rounded-full bg-primary" />}
+              </div>
               <div className="mt-1.5 text-xs font-semibold text-ink-soft">{l}</div>
             </div>
           ))}
         </div>
         <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-          Once your notes are in, we'll estimate your level from the words you know and the topics you've covered.
+          From your notes (Modules 1–2), you're in the second half of A1. Once reviews start, this bar will follow the
+          words you actually know.
         </p>
       </Card>
     </>

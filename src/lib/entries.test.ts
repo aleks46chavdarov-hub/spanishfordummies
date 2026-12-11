@@ -1,0 +1,89 @@
+import 'fake-indexeddb/auto'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { importBackup, type BackupFile } from './backup'
+import { db } from './db'
+import { addEntry, articleOf, deleteEntry, emptyDraft, findDuplicates, headword, matchesQuery, restoreEntry, spokenForm } from './entries'
+import { fold } from './text'
+
+beforeEach(async () => {
+  await db.delete()
+  await db.open()
+})
+
+describe('entries', () => {
+  it('adds a word, tidying text and tags', async () => {
+    const id = await addEntry({ ...emptyDraft(), spanish: '  la   casa ', bg: 'къща ', tags: [' Home', 'home', ''] })
+    const e = await db.entries.get(id)
+    expect(e?.spanish).toBe('la casa')
+    expect(e?.bg).toBe('къща')
+    expect(e?.tags).toEqual(['home'])
+    expect(e?.spanishFolded).toBe('la casa')
+  })
+
+  it('finds duplicates ignoring accents', async () => {
+    await addEntry({ ...emptyDraft(), spanish: 'mañana', type: 'adverb' })
+    expect(await findDuplicates('Manana')).toHaveLength(1)
+    expect(await findDuplicates('casa')).toHaveLength(0)
+  })
+
+  it('deletes and restores (undo)', async () => {
+    const id = await addEntry({ ...emptyDraft(), spanish: 'perro' })
+    const removed = await deleteEntry(id)
+    expect(await db.entries.count()).toBe(0)
+    await restoreEntry(removed!)
+    expect(await db.entries.count()).toBe(1)
+  })
+
+  it('searches Spanish, Bulgarian and English without accents', () => {
+    const e = { spanishFolded: 'medico', feminine: 'médica', bg: 'лекар', en: 'doctor', tags: ['professions'] } as never
+    expect(matchesQuery(e, fold('MÉDICA'))).toBe(true)
+    expect(matchesQuery(e, fold('лекар'))).toBe(true)
+    expect(matchesQuery(e, 'doc')).toBe(true)
+    expect(matchesQuery(e, 'profes')).toBe(true)
+    expect(matchesQuery(e, 'casa')).toBe(false)
+  })
+
+  it('derives articles and display forms', () => {
+    expect(articleOf({ type: 'noun', gender: 'f' })).toBe('la')
+    expect(articleOf({ type: 'noun', gender: 'm', feminine: 'médica' })).toBe('el/la')
+    expect(articleOf({ type: 'noun', gender: 'm', article: 'los' })).toBe('los')
+    expect(articleOf({ type: 'verb' })).toBeUndefined()
+    expect(headword({ spanish: 'médico', feminine: 'médica' })).toBe('médico / médica')
+    expect(spokenForm({ spanish: 'casa', type: 'noun', gender: 'f' })).toBe('la casa')
+  })
+})
+
+describe('import', () => {
+  const pack = (entries: BackupFile['entries']): BackupFile => ({
+    format: 'espanol-for-dummies',
+    version: 1,
+    kind: 'starter-pack',
+    exportedAt: '2026-12-11',
+    entries,
+    lessons: [],
+    grammarSheets: [{ id: 'g1', order: 1, title: 'Ser y estar', blocks: [], tags: [] }],
+  })
+
+  it('imports words and grammar sheets', async () => {
+    const r = await importBackup(pack([{ id: 'a', spanish: 'hablar', type: 'verb', bg: 'говоря' }]))
+    expect(r).toMatchObject({ words: 1, sheets: 1, skipped: 0 })
+    expect((await db.entries.get('a'))?.spanishFolded).toBe('hablar')
+  })
+
+  it('never overwrites or duplicates existing words', async () => {
+    await addEntry({ ...emptyDraft(), spanish: 'hablar', type: 'verb', bg: 'моят превод' })
+    const r = await importBackup(pack([{ id: 'a', spanish: 'hablar', type: 'verb', bg: 'говоря' }]))
+    expect(r.skipped).toBe(1)
+    const all = await db.entries.toArray()
+    expect(all).toHaveLength(1)
+    expect(all[0].bg).toBe('моят превод')
+  })
+
+  it('is safe to import the same pack twice', async () => {
+    const p = pack([{ id: 'a', spanish: 'casa', type: 'noun', gender: 'f' }])
+    await importBackup(p)
+    const r = await importBackup(p)
+    expect(r.words).toBe(0)
+    expect(await db.entries.count()).toBe(1)
+  })
+})

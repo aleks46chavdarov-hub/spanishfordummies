@@ -12,7 +12,10 @@ export interface Entry {
   bg?: string
   type: WordType
   gender?: 'm' | 'f' | 'mf'
-  article?: 'el' | 'la' | 'los' | 'las'
+  /** Article override for plural-only nouns (los padres). Otherwise derived from gender. */
+  article?: 'los' | 'las'
+  /** Feminine form for gendered pairs: médico → médica, español → española. */
+  feminine?: string
   plural?: string
   exampleEs?: string
   exampleEn?: string
@@ -56,6 +59,24 @@ export interface Lesson {
   createdAt: number
 }
 
+/** A block of a grammar sheet. Kept as data so sheets can be imported and rendered anywhere. */
+export type GrammarBlock =
+  | { t: 'h'; text: string }
+  | { t: 'p'; text: string }
+  | { t: 'tip'; text: string }
+  | { t: 'table'; head: string[]; rows: string[][] }
+  | { t: 'ex'; items: string[] }
+  | { t: 'trap'; items: string[] }
+
+export interface GrammarSheet {
+  id: string
+  order: number
+  title: string
+  subtitle?: string
+  blocks: GrammarBlock[]
+  tags: string[]
+}
+
 export interface Photo {
   id: string
   blob: Blob
@@ -69,6 +90,7 @@ export const db = new Dexie('espanol-for-dummies') as Dexie & {
   reviewLogs: EntityTable<ReviewLog, 'id'>
   lessons: EntityTable<Lesson, 'id'>
   photos: EntityTable<Photo, 'id'>
+  grammarSheets: EntityTable<GrammarSheet, 'id'>
 }
 
 // Every schema change = a new version with a migration. Never drop user data.
@@ -78,6 +100,9 @@ db.version(1).stores({
   reviewLogs: 'id, cardId, reviewedAt',
   lessons: 'id, date',
   photos: 'id, lessonId',
+})
+db.version(2).stores({
+  grammarSheets: 'id, order',
 })
 
 /** Ask the browser to keep our data even when the device is low on space. */

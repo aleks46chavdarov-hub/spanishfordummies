@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fold, sameIgnoringAccents } from './text'
+import { fixLookalikes, fold, hasCyrillic, sameIgnoringAccents } from './text'
 
 describe('fold', () => {
   it('removes Spanish accents and tilde', () => {
@@ -22,5 +22,21 @@ describe('sameIgnoringAccents', () => {
   it('matches words that differ only by accents', () => {
     expect(sameIgnoringAccents('esta', 'está')).toBe(true)
     expect(sameIgnoringAccents('casa', 'cosa')).toBe(false)
+  })
+})
+
+describe('Cyrillic guard', () => {
+  it('detects Cyrillic letters', () => {
+    expect(hasCyrillic('trabajo de ocho а tres')).toBe(true) // the "а" is Cyrillic
+    expect(hasCyrillic('trabajo de ocho a tres')).toBe(false)
+  })
+
+  it('fixes look-alike letters', () => {
+    expect(fixLookalikes('ocho а tres')).toBe('ocho a tres')
+    expect(fixLookalikes('сasа')).toBe('casa')
+  })
+
+  it('refuses to "fix" real Bulgarian words', () => {
+    expect(fixLookalikes('къща')).toBeNull()
   })
 })

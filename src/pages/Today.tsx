@@ -1,11 +1,21 @@
-import { BookOpen, Layers, NotebookPen, Settings } from 'lucide-react'
-import { Link } from 'react-router'
-import { useAddSheet } from '../components/AddSheet'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { ChevronRight, Layers, NotebookPen, Settings } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
+import { useSheet } from '../components/sheet-context'
 import { Button, Card, PageHeader, SectionTitle } from '../components/ui'
+import { WordRow } from '../components/WordRow'
 import { greeting, spanishLongDate } from '../lib/dates'
+import { db } from '../lib/db'
+import { createLesson, lessonDateLabel } from '../lib/lessons'
+import { usePrefs } from '../lib/prefs'
 
 export function Today() {
-  const openAdd = useAddSheet()
+  const { openEntry } = useSheet()
+  const { studyLang } = usePrefs()
+  const navigate = useNavigate()
+  const count = useLiveQuery(() => db.entries.count(), [])
+  const recent = useLiveQuery(() => db.entries.orderBy('createdAt').reverse().limit(5).toArray(), [])
+  const lastLesson = useLiveQuery(() => db.lessons.orderBy('date').last(), [])
 
   return (
     <>
@@ -23,34 +33,85 @@ export function Today() {
         }
       />
 
-      <Card className="mt-4 overflow-hidden">
+      <Card className="mt-4">
         <div className="flex items-start gap-4">
           <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft">
             <Layers className="size-6 text-ink" strokeWidth={1.8} aria-hidden="true" />
           </div>
           <div className="flex-1">
-            <h2 className="font-serif text-xl font-semibold">Nothing to review yet</h2>
-            <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
-              Add your first words, and short daily reviews will appear here.
-            </p>
+            {count ? (
+              <>
+                <h2 className="font-serif text-xl font-semibold">
+                  {count} {count === 1 ? 'word' : 'words'} in your notebook
+                </h2>
+                <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
+                  Daily flashcard reviews arrive in the next update. Keep adding words until then.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2 className="font-serif text-xl font-semibold">Start your notebook</h2>
+                <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
+                  Add your first word, or import your starter pack with everything from your notes.
+                </p>
+              </>
+            )}
           </div>
         </div>
-        <Button className="mt-5 w-full" onClick={openAdd}>
-          Add your first word
-        </Button>
+        <div className="mt-5 flex flex-col gap-2">
+          <Button onClick={() => openEntry()}>Add a word</Button>
+          {count === 0 && (
+            <Link to="/settings#data" className="contents">
+              <Button variant="secondary">Import starter pack</Button>
+            </Link>
+          )}
+        </div>
       </Card>
 
-      <SectionTitle>Recently added</SectionTitle>
-      <Card className="flex items-center gap-4 py-4">
-        <BookOpen className="size-6 shrink-0 text-ink-soft" strokeWidth={1.6} aria-hidden="true" />
-        <p className="text-[15px] text-ink-soft">New words will show up here.</p>
-      </Card>
+      <SectionTitle
+        action={
+          count ? (
+            <Link to="/notebook" className="text-sm font-semibold text-primary">
+              See all
+            </Link>
+          ) : undefined
+        }
+      >
+        Recently added
+      </SectionTitle>
+      {recent && recent.length > 0 ? (
+        <Card className="overflow-hidden p-0">
+          <ul className="divide-y divide-line">
+            {recent.map((e) => (
+              <WordRow key={e.id} e={e} studyLang={studyLang} onOpen={() => openEntry({ entryId: e.id })} />
+            ))}
+          </ul>
+        </Card>
+      ) : (
+        <Card className="py-4 text-[15px] text-ink-soft">New words will show up here.</Card>
+      )}
 
       <SectionTitle>Last lesson</SectionTitle>
-      <Card className="flex items-center gap-4 py-4">
-        <NotebookPen className="size-6 shrink-0 text-ink-soft" strokeWidth={1.6} aria-hidden="true" />
-        <p className="flex-1 text-[15px] text-ink-soft">Log a lesson to keep your notes and words together.</p>
-      </Card>
+      {lastLesson ? (
+        <Link to={`/lessons/${lastLesson.id}`} className="block">
+          <Card className="flex items-center gap-4 py-4 transition hover:bg-surface-2">
+            <NotebookPen className="size-6 shrink-0 text-primary" strokeWidth={1.8} aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <div className="text-sm text-ink-soft">{lessonDateLabel(lastLesson.date)}</div>
+              <div className="truncate font-semibold">{lastLesson.title}</div>
+            </div>
+            <ChevronRight className="size-5 text-ink-soft" aria-hidden="true" />
+          </Card>
+        </Link>
+      ) : (
+        <Card className="flex items-center gap-4 py-4">
+          <NotebookPen className="size-6 shrink-0 text-ink-soft" strokeWidth={1.6} aria-hidden="true" />
+          <p className="flex-1 text-[15px] text-ink-soft">Log a lesson to keep notes and words together.</p>
+          <Button variant="secondary" className="px-4" onClick={async () => navigate(`/lessons/${await createLesson()}`)}>
+            Log
+          </Button>
+        </Card>
+      )}
     </>
   )
 }

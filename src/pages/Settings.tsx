@@ -1,11 +1,78 @@
-import { Card, PageHeader, SectionTitle, Segmented } from '../components/ui'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Download, Loader2, Upload } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router'
+import { Button, Card, PageHeader, SectionTitle, Segmented } from '../components/ui'
+import { importBackup, parseBackup, saveBackupFile } from '../lib/backup'
+import { db } from '../lib/db'
 import { setPrefs, usePrefs, type StudyLang, type Theme } from '../lib/prefs'
+import { toast } from '../lib/toast'
 
 export function SettingsPage() {
   const { theme, studyLang } = usePrefs()
+  const { hash } = useLocation()
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState<'import' | 'export' | null>(null)
+  const [result, setResult] = useState<string | null>(null)
+  const counts = useLiveQuery(
+    async () => ({ words: await db.entries.count(), lessons: await db.lessons.count(), sheets: await db.grammarSheets.count() }),
+    [],
+  )
+
+  useEffect(() => {
+    if (hash === '#data') document.getElementById('data')?.scrollIntoView({ behavior: 'smooth' })
+  }, [hash])
+
+  async function onFile(file: File | undefined) {
+    if (!file) return
+    setBusy('import')
+    setResult(null)
+    try {
+      const r = await importBackup(parseBackup(await file.text()))
+      const parts = [`${r.words} words`, r.lessons && `${r.lessons} lessons`, r.sheets && `${r.sheets} grammar sheets`]
+      setResult(
+        `Imported ${parts.filter(Boolean).join(', ')}.` +
+          (r.skipped ? ` Skipped ${r.skipped} you already had.` : ''),
+      )
+      toast('¡Listo! Import finished')
+    } catch (e) {
+      setResult((e as Error).message)
+    } finally {
+      setBusy(null)
+      if (fileRef.current) fileRef.current.value = ''
+    }
+  }
+
+  async function onExport() {
+    setBusy('export')
+    try {
+      const how = await saveBackupFile()
+      if (how !== 'cancelled') toast(how === 'shared' ? 'Backup ready' : 'Backup downloaded')
+    } finally {
+      setBusy(null)
+    }
+  }
+
   return (
     <>
       <PageHeader title="Settings" subtitle="Ajustes" />
+
+      <SectionTitle>Learning</SectionTitle>
+      <Card className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="font-medium">Translation language</div>
+          <div className="text-sm text-ink-soft">Shown first in lists and used for reviews.</div>
+        </div>
+        <Segmented<StudyLang>
+          label="Translation language"
+          value={studyLang}
+          onChange={(v) => setPrefs({ studyLang: v })}
+          options={[
+            { value: 'bg', label: 'Български' },
+            { value: 'en', label: 'English' },
+          ]}
+        />
+      </Card>
 
       <SectionTitle>Appearance</SectionTitle>
       <Card className="flex flex-wrap items-center justify-between gap-3">
@@ -22,28 +89,49 @@ export function SettingsPage() {
         />
       </Card>
 
-      <SectionTitle>Learning</SectionTitle>
-      <Card className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="font-medium">Translation language</div>
-          <div className="text-sm text-ink-soft">Used for reviews. You can store both.</div>
+      <div id="data" className="scroll-mt-6">
+        <SectionTitle>Your data</SectionTitle>
+      </div>
+      <Card>
+        <p className="text-[15px] leading-relaxed text-ink-soft">
+          Everything is stored on this device:{' '}
+          <b className="text-ink">
+            {counts?.words ?? 0} words, {counts?.lessons ?? 0} lessons, {counts?.sheets ?? 0} grammar sheets
+          </b>
+          . Save a backup to iCloud Drive now and then, so nothing is ever lost.
+        </p>
+        <div className="mt-5 grid gap-2 sm:grid-cols-2">
+          <Button variant="secondary" onClick={() => fileRef.current?.click()} disabled={!!busy}>
+            {busy === 'import' ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Upload className="size-5" aria-hidden="true" />}
+            Import a file
+          </Button>
+          <Button variant="secondary" onClick={() => void onExport()} disabled={!!busy}>
+            {busy === 'export' ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Download className="size-5" aria-hidden="true" />}
+            Save a backup
+          </Button>
         </div>
-        <Segmented<StudyLang>
-          label="Translation language"
-          value={studyLang}
-          onChange={(v) => setPrefs({ studyLang: v })}
-          options={[
-            { value: 'en', label: 'English' },
-            { value: 'bg', label: 'Български' },
-          ]}
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".json,application/json"
+          className="hidden"
+          aria-label="Choose a starter pack or backup file"
+          onChange={(e) => void onFile(e.target.files?.[0])}
         />
+        {result && (
+          <p role="status" className="mt-4 rounded-xl bg-success-soft px-3 py-2.5 text-sm font-medium text-success">
+            {result}
+          </p>
+        )}
+        <p className="mt-4 text-sm leading-relaxed text-ink-soft">
+          “Import a file” accepts your starter pack or a backup. Words you already have are never overwritten.
+        </p>
       </Card>
 
       <SectionTitle>About</SectionTitle>
       <Card>
         <p className="text-[15px] leading-relaxed text-ink-soft">
-          Español for Dummies keeps everything on this device. Open it from your home-screen icon so your notebook is always
-          the same one. Backups to iCloud Drive are coming soon.
+          Español for Dummies works offline. Always open it from your home-screen icon so it's always the same notebook.
         </p>
       </Card>
     </>

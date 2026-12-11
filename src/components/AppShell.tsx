@@ -1,6 +1,7 @@
 import { BookOpen, CalendarDays, House, Layers, Plus, Settings, type LucideIcon } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
-import { useAddSheet } from './AddSheet'
+import { useSheet } from './sheet-context'
+import { Toaster } from './Toaster'
 import { Wordmark } from './Logo'
 
 const nav: { to: string; label: string; icon: LucideIcon }[] = [
@@ -11,7 +12,7 @@ const nav: { to: string; label: string; icon: LucideIcon }[] = [
 ]
 
 export function AppShell() {
-  const openAdd = useAddSheet()
+  const { openMenu: openAdd } = useSheet()
 
   return (
     <div className="min-h-dvh md:flex">
@@ -24,7 +25,7 @@ export function AppShell() {
           onClick={openAdd}
           className="mt-8 flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary font-semibold text-on-primary shadow-card transition hover:brightness-105"
         >
-          <Plus className="size-5" aria-hidden="true" /> Add words
+          <Plus className="size-5" aria-hidden="true" /> Add
           <kbd className="ml-1 rounded-md bg-white/20 px-1.5 text-xs font-medium">N</kbd>
         </button>
         <nav aria-label="Main" className="mt-6 flex flex-col gap-1">
@@ -52,6 +53,8 @@ export function AppShell() {
         <Outlet />
       </main>
 
+      <Toaster />
+
       {/* iPhone tab bar */}
       <nav
         aria-label="Main"
@@ -64,7 +67,7 @@ export function AppShell() {
           <div className="flex justify-center">
             <button
               onClick={openAdd}
-              aria-label="Add words"
+              aria-label="Add"
               className="-mt-5 grid size-14 place-items-center rounded-full bg-primary text-on-primary shadow-card ring-4 ring-paper transition active:scale-95"
             >
               <Plus className="size-7" strokeWidth={2.2} />

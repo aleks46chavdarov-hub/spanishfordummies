@@ -1,11 +1,11 @@
 import { Layers } from 'lucide-react'
-import { useAddSheet } from '../components/AddSheet'
+import { useSheet } from '../components/sheet-context'
 import { EmptyState } from '../components/EmptyState'
 import { Button, PageHeader, Segmented } from '../components/ui'
 import { setPrefs, usePrefs, type StudyLang } from '../lib/prefs'
 
 export function Review() {
-  const openAdd = useAddSheet()
+  const { openEntry } = useSheet()
   const { studyLang } = usePrefs()
 
   return (
@@ -18,16 +18,16 @@ export function Review() {
           value={studyLang}
           onChange={(v) => setPrefs({ studyLang: v })}
           options={[
-            { value: 'en', label: '🇬🇧 English' },
             { value: 'bg', label: '🇧🇬 Български' },
+            { value: 'en', label: '🇬🇧 English' },
           ]}
         />
       </div>
       <EmptyState
         icon={Layers}
-        title="No cards due"
-        text="When you add words, they become flashcards. The app schedules each one right before you'd forget it."
-        action={<Button onClick={openAdd}>Add words</Button>}
+        title="Flashcards are coming"
+        text="Next update: every word becomes a flashcard, scheduled right before you'd forget it."
+        action={<Button onClick={() => openEntry()}>Add a word</Button>}
       />
     </>
   )

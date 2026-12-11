@@ -118,7 +118,7 @@ Fonts (self-hosted through `@fontsource`, work offline, **must include Cyrillic*
 Entry {
   id, spanish, en?: string, bg?: string,
   type: 'noun'|'verb'|'adjective'|'adverb'|'phrase'|'expression'|'other',
-  gender?: 'm'|'f'|'mf', article?: 'el'|'la'|'los'|'las', plural?,
+  gender?: 'm'|'f'|'mf', article?: 'los'|'las' (plural-only nouns), feminine? (médico → médica), plural?,
   exampleEs?, exampleEn?, exampleBg?, notes?, tags: string[], lessonId?,
   source: 'typed'|'paste'|'ocr'|'import', createdAt, updatedAt, archived: boolean
 }
@@ -126,6 +126,7 @@ Card { id, entryId, lang: 'en'|'bg', direction: 'from-es'|'to-es', fsrs: <ts-fsr
   // Created only for languages that have a translation.
 ReviewLog { id, cardId, rating, reviewedAt, elapsedMs, mode }
 Lesson { id, date, title, notes, photoIds, createdAt }
+GrammarSheet { id, order, title, subtitle?, blocks: (h | p | tip | table | ex | trap)[], tags }
 Photo { id, blob, lessonId?, createdAt }
 DayLog (derived from logs, for the calendar)
 Settings { studyLang: 'en'|'bg', direction, targetRetention: 0.9, dailyNewLimit, sessionSize, theme }
@@ -134,6 +135,8 @@ Settings { studyLang: 'en'|'bg', direction, targetRetention: 0.9, dailyNewLimit,
   Careful: NFD would turn Bulgarian **й** into **и**. Normalise Spanish/Latin text only, or recompose Cyrillic.
   Stored text always keeps its accents.
 - Every schema change = a Dexie version bump with a migration. Never drop user data.
+- Backup/starter-pack file format: `src/lib/backup.ts` (`format: 'espanol-for-dummies'`). Import never overwrites existing words.
+- The owner's starter pack is generated outside the repo (private) and imported on the phone.
 
 ---
 

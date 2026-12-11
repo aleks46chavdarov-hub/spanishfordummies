@@ -1,0 +1,133 @@
+import { db, type Entry, type WordType } from './db'
+import { fold, tidy } from './text'
+
+/** What the form edits. The rest of an Entry is managed here. */
+export type EntryDraft = Pick<
+  Entry,
+  | 'spanish'
+  | 'en'
+  | 'bg'
+  | 'type'
+  | 'gender'
+  | 'article'
+  | 'feminine'
+  | 'plural'
+  | 'exampleEs'
+  | 'exampleEn'
+  | 'exampleBg'
+  | 'notes'
+  | 'tags'
+  | 'lessonId'
+>
+
+export const emptyDraft = (lessonId?: string): EntryDraft => ({
+  spanish: '',
+  type: 'noun',
+  tags: [],
+  lessonId,
+})
+
+export const typeLabels: Record<WordType, string> = {
+  noun: 'Noun',
+  verb: 'Verb',
+  adjective: 'Adjective',
+  adverb: 'Adverb',
+  phrase: 'Phrase',
+  expression: 'Expression',
+  other: 'Other',
+}
+
+function clean(d: EntryDraft): EntryDraft {
+  const isNoun = d.type === 'noun'
+  return {
+    spanish: tidy(d.spanish) ?? '',
+    en: tidy(d.en),
+    bg: tidy(d.bg),
+    type: d.type,
+    gender: isNoun ? d.gender : undefined,
+    article: isNoun ? d.article : undefined,
+    feminine: isNoun || d.type === 'adjective' ? tidy(d.feminine) : undefined,
+    plural: tidy(d.plural),
+    exampleEs: tidy(d.exampleEs),
+    exampleEn: tidy(d.exampleEn),
+    exampleBg: tidy(d.exampleBg),
+    notes: d.notes?.trim() || undefined,
+    tags: [...new Set(d.tags.map((t) => t.trim().toLowerCase()).filter(Boolean))],
+    lessonId: d.lessonId || undefined,
+  }
+}
+
+export async function addEntry(draft: EntryDraft, source: Entry['source'] = 'typed'): Promise<string> {
+  const d = clean(draft)
+  if (!d.spanish) throw new Error('Spanish is required')
+  const now = Date.now()
+  const id = crypto.randomUUID()
+  await db.entries.add({ ...d, id, spanishFolded: fold(d.spanish), source, createdAt: now, updatedAt: now, archived: false })
+  return id
+}
+
+export async function updateEntry(id: string, draft: EntryDraft): Promise<void> {
+  const d = clean(draft)
+  if (!d.spanish) throw new Error('Spanish is required')
+  const existing = await db.entries.get(id)
+  if (!existing) throw new Error('Word not found')
+  await db.entries.put({ ...existing, ...d, spanishFolded: fold(d.spanish), updatedAt: Date.now() })
+}
+
+/** Deletes a word and returns it, so the caller can offer Undo. */
+export async function deleteEntry(id: string): Promise<Entry | undefined> {
+  const e = await db.entries.get(id)
+  if (e) await db.entries.delete(id)
+  return e
+}
+
+export async function restoreEntry(e: Entry): Promise<void> {
+  await db.entries.put(e)
+}
+
+/** Words already in the notebook with the same Spanish (ignoring accents and case). */
+export async function findDuplicates(spanish: string, excludeId?: string): Promise<Entry[]> {
+  const key = fold(spanish)
+  if (!key) return []
+  const hits = await db.entries.where('spanishFolded').equals(key).toArray()
+  return hits.filter((e) => e.id !== excludeId)
+}
+
+/** Accent-insensitive match on Spanish, feminine form, translations and tags. `q` must already be folded. */
+export function matchesQuery(e: Entry, q: string): boolean {
+  if (!q) return true
+  return (
+    e.spanishFolded.includes(q) ||
+    (!!e.feminine && fold(e.feminine).includes(q)) ||
+    (!!e.bg && fold(e.bg).includes(q)) ||
+    (!!e.en && fold(e.en).includes(q)) ||
+    e.tags.some((t) => t.includes(q))
+  )
+}
+
+/** Sort key for A→Z lists: ignores leading ¿ ¡ and other punctuation. */
+export function sortKey(e: Pick<Entry, 'spanishFolded'>): string {
+  return e.spanishFolded.replace(/^[^\p{L}\p{N}]+/u, '')
+}
+
+/** The article shown on the chip: el, la, el/la, los, las (nouns only). */
+export function articleOf(e: Pick<Entry, 'type' | 'gender' | 'article' | 'feminine'>): string | undefined {
+  if (e.type !== 'noun') return undefined
+  if (e.article) return e.article
+  if (e.gender === 'm') return e.feminine ? 'el/la' : 'el'
+  if (e.gender === 'f') return 'la'
+  if (e.gender === 'mf') return 'el/la'
+  return undefined
+}
+
+/** "médico / médica" or "casa". */
+export function headword(e: Pick<Entry, 'spanish' | 'feminine'>): string {
+  return e.feminine ? `${e.spanish} / ${e.feminine}` : e.spanish
+}
+
+/** What to pronounce: "la casa", "el médico". */
+export function spokenForm(e: Pick<Entry, 'spanish' | 'type' | 'gender' | 'article' | 'feminine'>): string {
+  const a = articleOf(e)
+  if (!a || a === 'el/la') return e.spanish
+  return `${a} ${e.spanish}`
+}

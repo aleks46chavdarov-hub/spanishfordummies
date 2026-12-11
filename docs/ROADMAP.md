@@ -8,16 +8,19 @@
 - [x] GitHub Actions: checks + deploy to GitHub Pages
 
 ## Phase 1 — Notebook core
-- [ ] Quick Add sheet (ES + EN/BG, type, gender/article, plural, example), duplicate warning, accent bar
-- [ ] Notebook list, accent-insensitive search, filters, edit, delete with undo
-- [ ] Lessons (date, title, notes, words)
-- [ ] `es-ES` pronunciation
-- [ ] Free translation suggestions (online only)
+- [x] Quick Add sheet (ES + BG/EN, type, article, feminine form, plural, examples, tags, lesson), duplicate warning, accent bar
+- [x] Cyrillic look-alike guard with one-tap Fix / "Move to Bulgarian"
+- [x] Notebook list, accent-insensitive search (ES/BG/EN), type + topic filters, sort, edit, delete with undo
+- [x] Lessons (date, title, autosaved notes, words, delete with undo)
+- [x] Grammar sheets viewer (tables, examples with audio, traps)
+- [x] `es-ES` pronunciation
+- [x] Import (starter pack / backup) and backup export (share sheet → Files/iCloud)
+- [x] Free translation suggestions (MyMemory, online only). Not yet verified on a real device
 
 ## Phase 2 — Your material + bulk/photo capture
 - [x] Review the owner's existing notes → level estimate: A1 (second half); new needs listed in CLAUDE.md §3
-- [ ] Starter pack built from the notes (vocabulary + grammar sheets), delivered as a private import file, not committed
-- [ ] Grammar sheets section (rule, table, examples, traps)
+- [x] Starter pack built from the notes (352 words + 12 grammar sheets), delivered as a private import file, not committed
+- [x] Grammar sheets section (rule, table, examples, traps)
 - [ ] Verb trainer (present tense: regular, reflexive, shoe verbs, -zco, -go, irregular)
 - [ ] Numbers & time trainer
 - [ ] Exercise types: fill-in-the-blank, translate BG→ES, choice, matching
@@ -33,7 +36,8 @@
 - [ ] Calendar (lessons, words added, reviews per day), level band, mastery per lesson, trouble words
 
 ## Phase 5 — Backup
-- [ ] JSON export/import to Files/iCloud, backup reminder
+- [x] JSON export/import to Files/iCloud
+- [ ] Gentle monthly backup reminder
 
 ## Phase 6 — Extras
 - [ ] Before-class recap, more tenses as the course advances
