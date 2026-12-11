@@ -1,4 +1,5 @@
 import type { Entry, WordType } from './db'
+import { isFeminineWithEl } from './entries'
 import { fixLookalikes, fold, hasCyrillic } from './text'
 
 /** One word found in a pasted list, before it's added to the notebook. */
@@ -55,7 +56,8 @@ export function analyseSpanish(raw: string): Spanish {
   // el/la/un/una + noun (only for 1–2 word nouns; "la semana que viene" stays a phrase)
   if ((m = s.match(/^(el|la|un|una)\s+(\S+(?:\s\S+)?)$/i))) {
     const art = m[1].toLowerCase()
-    return { spanish: m[2], gender: art === 'el' || art === 'un' ? 'm' : 'f', type: 'noun' }
+    const masc = (art === 'el' || art === 'un') && !isFeminineWithEl(m[2])
+    return { spanish: m[2], gender: masc ? 'm' : 'f', type: 'noun' }
   }
   // médico/médica · español/española
   if ((m = s.match(/^(\S+)\s*\/\s*(\S+)$/)) && fold(m[2]).startsWith(fold(m[1]).slice(0, 3))) {

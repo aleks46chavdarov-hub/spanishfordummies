@@ -10,6 +10,13 @@ describe('checkSpanish', () => {
     expect(checkSpanish('La casa', casa).verdict).toBe('correct')
     expect(checkSpanish('una casa', casa).verdict).toBe('correct')
   })
+  it('knows el agua (feminine, but el before a stressed a-)', () => {
+    const agua = { spanish: 'agua', type: 'noun' as const, gender: 'f' as const }
+    expect(checkSpanish('el agua', agua).verdict).toBe('correct')
+    const r = checkSpanish('la agua', agua)
+    expect(r.verdict).toBe('almost')
+    expect(r.note).toContain('el agua')
+  })
   it('flags a wrong article as almost', () => {
     const r = checkSpanish('el casa', casa)
     expect(r.verdict).toBe('almost')

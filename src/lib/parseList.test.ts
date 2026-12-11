@@ -25,6 +25,11 @@ vivir: живея
     ])
   })
 
+  it('keeps el agua feminine, el árbol masculine', () => {
+    expect(analyseSpanish('el agua')).toMatchObject({ spanish: 'agua', gender: 'f' })
+    expect(analyseSpanish('el árbol')).toMatchObject({ spanish: 'árbol', gender: 'm' })
+  })
+
   it('reads gender pairs and plural-only nouns', () => {
     expect(analyseSpanish('el médico/la médica')).toMatchObject({ spanish: 'médico', feminine: 'médica', gender: 'm', type: 'noun' })
     expect(analyseSpanish('el profesor/a')).toMatchObject({ spanish: 'profesor', feminine: 'profesora', type: 'noun' })

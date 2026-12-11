@@ -44,10 +44,17 @@ describe('entries', () => {
   })
 
   it('derives articles and display forms', () => {
-    expect(articleOf({ type: 'noun', gender: 'f' })).toBe('la')
-    expect(articleOf({ type: 'noun', gender: 'm', feminine: 'médica' })).toBe('el/la')
-    expect(articleOf({ type: 'noun', gender: 'm', article: 'los' })).toBe('los')
-    expect(articleOf({ type: 'verb' })).toBeUndefined()
+    expect(articleOf({ spanish: 'casa', type: 'noun', gender: 'f' })).toBe('la')
+    expect(articleOf({ spanish: 'médico', type: 'noun', gender: 'm', feminine: 'médica' })).toBe('el/la')
+    expect(articleOf({ spanish: 'padres', type: 'noun', gender: 'm', article: 'los' })).toBe('los')
+    expect(articleOf({ spanish: 'ir', type: 'verb' })).toBeUndefined()
+    // Feminine, but "el" before a stressed a-: el agua, el aula, el hambre, el águila; not la abuela, la habitación.
+    expect(articleOf({ spanish: 'agua', type: 'noun', gender: 'f' })).toBe('el')
+    expect(articleOf({ spanish: 'hambre', type: 'noun', gender: 'f' })).toBe('el')
+    expect(articleOf({ spanish: 'águila', type: 'noun', gender: 'f' })).toBe('el')
+    expect(articleOf({ spanish: 'abuela', type: 'noun', gender: 'f' })).toBe('la')
+    expect(articleOf({ spanish: 'habitación', type: 'noun', gender: 'f' })).toBe('la')
+    expect(articleOf({ spanish: 'aguas', type: 'noun', gender: 'f', article: 'las' })).toBe('las')
     expect(headword({ spanish: 'médico', feminine: 'médica' })).toBe('médico / médica')
     expect(spokenForm({ spanish: 'casa', type: 'noun', gender: 'f' })).toBe('la casa')
   })

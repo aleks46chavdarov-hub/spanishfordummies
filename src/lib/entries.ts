@@ -110,12 +110,28 @@ export function sortKey(e: Pick<Entry, 'spanishFolded'>): string {
   return e.spanishFolded.replace(/^[^\p{L}\p{N}]+/u, '')
 }
 
+/**
+ * Feminine nouns that start with a stressed a- / ha- take "el" and "un" in the singular (el agua, un aula),
+ * but stay feminine (el agua fría, las aguas).
+ */
+const STRESSED_A = new Set(
+  'agua aula alma arma ave ala alga ancla asa arca aspa alba ansia asma aura hacha hambre habla hada haba hampa'.split(' '),
+)
+/** A known feminine noun that takes "el" (so "el agua" in a pasted list is still feminine). */
+export function isFeminineWithEl(word: string): boolean {
+  return STRESSED_A.has(word.trim().toLowerCase())
+}
+/** For a feminine noun: does it take "el" in the singular? (known list, or a written á- / há- at the start) */
+export function takesEl(word: string): boolean {
+  return isFeminineWithEl(word) || /^h?á/.test(word.trim().toLowerCase())
+}
+
 /** The article shown on the chip: el, la, el/la, los, las (nouns only). */
-export function articleOf(e: Pick<Entry, 'type' | 'gender' | 'article' | 'feminine'>): string | undefined {
+export function articleOf(e: Pick<Entry, 'type' | 'gender' | 'article' | 'feminine' | 'spanish'>): string | undefined {
   if (e.type !== 'noun') return undefined
   if (e.article) return e.article
   if (e.gender === 'm') return e.feminine ? 'el/la' : 'el'
-  if (e.gender === 'f') return 'la'
+  if (e.gender === 'f') return takesEl(e.spanish) ? 'el' : 'la'
   if (e.gender === 'mf') return 'el/la'
   return undefined
 }

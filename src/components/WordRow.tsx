@@ -14,11 +14,11 @@ const typeShort: Record<Entry['type'], string> = {
   other: '·',
 }
 
-export function TypeChip({ e }: { e: Pick<Entry, 'type' | 'gender' | 'article' | 'feminine'> }) {
+export function TypeChip({ e }: { e: Pick<Entry, 'type' | 'gender' | 'article' | 'feminine' | 'spanish'> }) {
   const art = articleOf(e)
   const style = !art
     ? 'bg-surface-2 text-ink-soft'
-    : art === 'la' || art === 'las'
+    : art === 'la' || art === 'las' || e.gender === 'f'
       ? 'bg-fem-soft text-fem'
       : art === 'el/la'
         ? 'bg-accent-soft text-ink'

@@ -1,5 +1,5 @@
 import type { Entry } from './db'
-import { articleOf } from './entries'
+import { articleOf, takesEl } from './entries'
 import { fold } from './text'
 
 export type Verdict = 'correct' | 'accent' | 'almost' | 'wrong'
@@ -109,7 +109,11 @@ export function checkSpanish(
     const folded = variants.some((v) => fold(v) === fold(word))
     if (!exact && !folded) continue
     if (article && expectedArticle && !expectedArticle.split('/').includes(article.replace(/^un$/, 'el').replace(/^una$/, 'la'))) {
-      return { verdict: 'almost', note: `Mind the gender: ${expectedArticle} ${e.spanish}.` }
+      const note =
+        e.gender === 'f' && expectedArticle === 'el' && takesEl(e.spanish)
+          ? `It's feminine, but takes el before a stressed a-: el ${e.spanish}.`
+          : `Mind the gender: ${expectedArticle} ${e.spanish}.`
+      return { verdict: 'almost', note }
     }
     if (exact) return { verdict: 'correct' }
     return { verdict: 'accent', note: `Mind the accent: ${e.feminine ? `${e.spanish} / ${e.feminine}` : e.spanish}` }
