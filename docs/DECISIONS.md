@@ -20,3 +20,9 @@
 | 2026-12-11 | In dark mode illustrations sit on a cream "paper card" | Warm painted art on deep navy looks intentional instead of washed out |
 | 2026-12-11 | First-run welcome tour (hero + 3 slides, ends with "Import my starter pack") shown only when the notebook is empty | Fast start on a fresh phone; never bothers an existing notebook |
 | 2026-12-11 | Skipped the dark icon and "no search results" images | Owner's call: not essential. The light icon is used everywhere; search uses a small icon state |
+| 2026-12-11 | ts-fsrs **v6** with the FSRS-7 model (pinned), 90% target retention, fuzz on; loaded only when reviewing | Latest algorithm; pinning keeps existing cards on the same model if the library default changes |
+| 2026-12-11 | Cards per word × language × direction (id `entry|lang|direction`); in "Both" mode a new BG→ES card waits until the ES→BG card was seen once (another day) | Recognition before production; no two cards of one word in a session |
+| 2026-12-11 | Defaults: 20 cards per session, 10 new cards per day, direction Both, mode Flip | Short honest sessions (~5 min); 352 starter words take about a month to introduce without overload |
+| 2026-12-11 | Typed answers: accents forgiven but flagged, wrong article = "almost", 1 typo (2 for long words) = "almost"; the app suggests a rating, the learner decides | Encouraging but honest; FSRS needs the learner's own judgement |
+| 2026-12-11 | Backup format v2 adds cards + review logs; import only adds progress for words it adds | Never lose or overwrite review history |
+| 2026-12-11 | CI on Node 24 | ts-fsrs v6 requires Node ≥ 24 |

@@ -11,7 +11,7 @@ import { setPrefs, usePrefs, type StudyLang, type Theme } from '../lib/prefs'
 import { toast } from '../lib/toast'
 
 export function SettingsPage() {
-  const { theme, studyLang } = usePrefs()
+  const { theme, studyLang, sessionSize, newPerDay } = usePrefs()
   const { hash } = useLocation()
   const fileRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState<'import' | 'export' | null>(null)
@@ -71,6 +71,33 @@ export function SettingsPage() {
         />
       </Card>
 
+      <Card className="mt-3 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="font-medium">Cards per session</div>
+            <div className="text-sm text-ink-soft">About 4 cards a minute.</div>
+          </div>
+          <Segmented<string>
+            label="Cards per session"
+            value={String(sessionSize)}
+            onChange={(v) => setPrefs({ sessionSize: Number(v) })}
+            options={['10', '20', '30'].map((v) => ({ value: v, label: v }))}
+          />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="font-medium">New cards per day</div>
+            <div className="text-sm text-ink-soft">More new cards = more reviews in the next days.</div>
+          </div>
+          <Segmented<string>
+            label="New cards per day"
+            value={String(newPerDay)}
+            onChange={(v) => setPrefs({ newPerDay: Number(v) })}
+            options={['5', '10', '15', '20'].map((v) => ({ value: v, label: v }))}
+          />
+        </div>
+      </Card>
+
       <SectionTitle>Appearance</SectionTitle>
       <Card className="flex flex-wrap items-center justify-between gap-3">
         <span className="font-medium">Theme</span>
@@ -91,7 +118,7 @@ export function SettingsPage() {
       </div>
       <Card>
         <p className="text-[15px] leading-relaxed text-ink-soft">
-          Everything is stored on this device:{' '}
+          Everything is stored on this device, including your review progress:{' '}
           <b className="text-ink">
             {counts?.words ?? 0} words, {counts?.lessons ?? 0} lessons, {counts?.sheets ?? 0} grammar sheets
           </b>

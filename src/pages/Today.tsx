@@ -9,12 +9,15 @@ import { greeting, spanishLongDate } from '../lib/dates'
 import { db } from '../lib/db'
 import { createLesson, lessonDateLabel } from '../lib/lessons'
 import { useOnline } from '../lib/online'
+import { useQueueStats } from '../lib/useReview'
 import { usePrefs } from '../lib/prefs'
 
 export function Today() {
   const { openEntry } = useSheet()
-  const { studyLang, welcomed } = usePrefs()
+  const { studyLang, welcomed, sessionSize } = usePrefs()
   const online = useOnline()
+  const stats = useQueueStats()
+  const ready = stats ? stats.due + stats.fresh : 0
   const navigate = useNavigate()
   const count = useLiveQuery(() => db.entries.count(), [])
   const recent = useLiveQuery(() => db.entries.orderBy('createdAt').reverse().limit(5).toArray(), [])
@@ -54,13 +57,24 @@ export function Today() {
             <Layers className="size-6 text-ink" strokeWidth={1.8} aria-hidden="true" />
           </div>
           <div className="flex-1">
-            {count ? (
+            {count && ready > 0 ? (
+              <>
+                <h2 className="font-serif text-xl font-semibold">
+                  {ready} {ready === 1 ? 'card' : 'cards'} ready
+                </h2>
+                <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
+                  {stats!.due > 0 && `${stats!.due} to review`}
+                  {stats!.due > 0 && stats!.fresh > 0 && ' · '}
+                  {stats!.fresh > 0 && `${stats!.fresh} new`}. About {Math.max(1, Math.round(Math.min(ready, sessionSize) / 4))} min.
+                </p>
+              </>
+            ) : count ? (
               <>
                 <h2 className="font-serif text-xl font-semibold">
                   {count} {count === 1 ? 'word' : 'words'} in your notebook
                 </h2>
                 <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
-                  Daily flashcard reviews arrive in the next update. Keep adding words until then.
+                  {stats ? 'All caught up for now. ¡Muy bien! Add the words from your next lesson.' : ' '}
                 </p>
               </>
             ) : (
@@ -74,7 +88,16 @@ export function Today() {
           </div>
         </div>
         <div className="mt-5 flex flex-col gap-2">
-          <Button onClick={() => openEntry()}>Add a word</Button>
+          {count && ready > 0 ? (
+            <>
+              <Button onClick={() => navigate('/review/session')}>Start review</Button>
+              <Button variant="secondary" onClick={() => openEntry()}>
+                Add a word
+              </Button>
+            </>
+          ) : (
+            <Button onClick={() => openEntry()}>Add a word</Button>
+          )}
           {count === 0 && (
             <Link to="/settings#data" className="contents">
               <Button variant="secondary">Import starter pack</Button>

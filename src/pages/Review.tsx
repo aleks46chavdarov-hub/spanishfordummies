@@ -1,35 +1,110 @@
-import { useSheet } from '../components/sheet-context'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useNavigate } from 'react-router'
 import type { ArtName } from '../assets/art'
 import { Art } from '../components/Art'
 import { EmptyState } from '../components/EmptyState'
+import { useSheet } from '../components/sheet-context'
 import { Button, Card, PageHeader, SectionTitle, Segmented } from '../components/ui'
-import { setPrefs, usePrefs, type StudyLang } from '../lib/prefs'
+import { db } from '../lib/db'
+import { setPrefs, usePrefs, type DirectionPref, type ReviewMode, type StudyLang } from '../lib/prefs'
+import { formatInterval } from '../lib/review'
+import { useQueueStats } from '../lib/useReview'
+
+const modeHelp: Record<ReviewMode, string> = {
+  flip: 'See the card, think of the answer, flip it, then say how well you knew it.',
+  type: 'Type the answer. Accents are forgiven, but you’ll see a note.',
+  choice: 'Pick the right answer from four. Easiest: good for brand-new words.',
+}
 
 export function Review() {
   const { openEntry } = useSheet()
-  const { studyLang } = usePrefs()
+  const navigate = useNavigate()
+  const { studyLang, direction, mode, sessionSize } = usePrefs()
+  const stats = useQueueStats()
+  const wordCount = useLiveQuery(() => db.entries.count(), [])
+  const L = studyLang === 'bg' ? 'BG' : 'EN'
+  const ready = stats ? stats.due + stats.fresh : 0
+  const inSession = Math.min(ready, sessionSize)
 
   return (
     <>
       <PageHeader title="Review" subtitle="Repaso" />
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <span className="text-sm font-medium text-ink-soft">Study with</span>
-        <Segmented<StudyLang>
-          label="Translation language"
-          value={studyLang}
-          onChange={(v) => setPrefs({ studyLang: v })}
-          options={[
-            { value: 'bg', label: '🇧🇬 Български' },
-            { value: 'en', label: '🇬🇧 English' },
-          ]}
+
+      {wordCount === 0 ? (
+        <EmptyState
+          art="emptyNotebook"
+          title="Nothing to review yet"
+          text="Every word you add becomes a flashcard, scheduled right before you'd forget it."
+          action={<Button onClick={() => openEntry()}>Add a word</Button>}
         />
-      </div>
-      <EmptyState
-        art="emptyReviewDone"
-        title="Flashcards are coming"
-        text="Next update: every word becomes a flashcard, scheduled right before you'd forget it."
-        action={<Button onClick={() => openEntry()}>Add a word</Button>}
-      />
+      ) : (
+        <Card className="mt-4">
+          {stats === undefined ? (
+            <div className="h-40 animate-pulse rounded-2xl bg-surface-2" aria-hidden="true" />
+          ) : ready > 0 ? (
+            <>
+              <div className="grid grid-cols-2 gap-3 text-center">
+                <Count value={stats.due} label="to review" />
+                <Count value={stats.fresh} label="new today" />
+              </div>
+              <Button className="mt-5 w-full" onClick={() => navigate('/review/session')}>
+                Start · {inSession} {inSession === 1 ? 'card' : 'cards'}
+              </Button>
+              <p className="mt-3 text-center text-sm text-ink-soft">About {Math.max(1, Math.round(inSession / 4))} min</p>
+            </>
+          ) : (
+            <div className="flex flex-col items-center py-2 text-center">
+              <Art name="emptyReviewDone" className="w-40" />
+              <h2 className="mt-3 font-serif text-xl font-semibold">All caught up</h2>
+              <p className="mt-1 max-w-xs text-[15px] leading-relaxed text-ink-soft">
+                {stats.nextIn
+                  ? `Next review in ${formatInterval(stats.nextIn)}. New words unlock again tomorrow.`
+                  : 'New words unlock again tomorrow.'}
+              </p>
+            </div>
+          )}
+        </Card>
+      )}
+
+      <SectionTitle>How to study</SectionTitle>
+      <Card className="space-y-5">
+        <Row label="Study with">
+          <Segmented<StudyLang>
+            label="Translation language"
+            value={studyLang}
+            onChange={(v) => setPrefs({ studyLang: v })}
+            options={[
+              { value: 'bg', label: 'Български' },
+              { value: 'en', label: 'English' },
+            ]}
+          />
+        </Row>
+        <Row label="Direction">
+          <Segmented<DirectionPref>
+            label="Direction"
+            value={direction}
+            onChange={(v) => setPrefs({ direction: v })}
+            options={[
+              { value: 'from-es', label: `ES → ${L}` },
+              { value: 'to-es', label: `${L} → ES` },
+              { value: 'mixed', label: 'Both' },
+            ]}
+          />
+        </Row>
+        <Row label="Answer by">
+          <Segmented<ReviewMode>
+            label="Answer by"
+            value={mode}
+            onChange={(v) => setPrefs({ mode: v })}
+            options={[
+              { value: 'flip', label: 'Flip' },
+              { value: 'type', label: 'Typing' },
+              { value: 'choice', label: 'Choice' },
+            ]}
+          />
+        </Row>
+        <p className="text-sm leading-relaxed text-ink-soft">{modeHelp[mode]}</p>
+      </Card>
 
       <SectionTitle>Practice</SectionTitle>
       <div className="grid grid-cols-2 gap-3">
@@ -37,6 +112,24 @@ export function Review() {
         <PracticeCard art="numbersTime" title="Numbers & time" text="Write them in Spanish" />
       </div>
     </>
+  )
+}
+
+function Count({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="rounded-2xl bg-surface-2 py-4">
+      <div className="font-serif text-4xl font-semibold">{value}</div>
+      <div className="mt-0.5 text-xs font-semibold uppercase tracking-wider text-ink-soft">{label}</div>
+    </div>
+  )
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <span className="font-medium">{label}</span>
+      {children}
+    </div>
   )
 }
 

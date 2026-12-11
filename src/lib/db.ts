@@ -29,13 +29,32 @@ export interface Entry {
   archived: boolean
 }
 
+/** The FSRS-7 memory state of a card, as ts-fsrs v6 produces it. Dates stay Date objects in IndexedDB. */
+export interface FsrsCard {
+  stability: number
+  stabilityFast: number
+  difficulty: number
+  /** 0 new, 1 learning, 2 review, 3 relearning */
+  state: 0 | 1 | 2 | 3
+  scheduleStatus: string
+  dueAt: Date
+  lastReviewAt: Date | null
+  cardId: string | number
+  reps: number
+  lapses: number
+  scheduledDays: number
+  learningStep?: number
+}
+
+/** One flashcard: a word × translation language × direction. Id = `${entryId}|${lang}|${direction}`. */
 export interface Card {
   id: string
   entryId: string
   lang: Lang
+  /** from-es: see Spanish, recall the translation. to-es: see the translation, recall the Spanish. */
   direction: 'from-es' | 'to-es'
-  /** ts-fsrs card state; typed precisely in Phase 3. */
-  fsrs: Record<string, unknown>
+  fsrs: FsrsCard
+  /** Copy of fsrs.dueAt as a number, indexed. */
   due: number
   suspended: boolean
 }
@@ -43,7 +62,11 @@ export interface Card {
 export interface ReviewLog {
   id: string
   cardId: string
+  entryId?: string
+  /** 1 Again, 2 Hard, 3 Good, 4 Easy */
   rating: number
+  /** FSRS state before this review (0 = the card was new). */
+  prevState?: number
   reviewedAt: number
   elapsedMs: number
   mode: 'flip' | 'type' | 'choice'

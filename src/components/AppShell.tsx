@@ -3,6 +3,7 @@ import { NavLink, Outlet } from 'react-router'
 import { useSheet } from './sheet-context'
 import { Toaster } from './Toaster'
 import { Wordmark } from './Logo'
+import { useCardSync } from '../lib/useReview'
 
 const nav: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/', label: 'Today', icon: House },
@@ -13,6 +14,7 @@ const nav: { to: string; label: string; icon: LucideIcon }[] = [
 
 export function AppShell() {
   const { openMenu: openAdd } = useSheet()
+  useCardSync()
 
   return (
     <div className="min-h-dvh md:flex">

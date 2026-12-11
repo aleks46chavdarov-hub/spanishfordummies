@@ -31,7 +31,12 @@
 - [ ] ChatGPT bridge prompt
 
 ## Phase 3 — Review
-- [ ] FSRS cards per language/direction, session flow (flip / type / multiple choice), settings
+- [x] FSRS-7 (ts-fsrs v6, lazy-loaded): one card per word × language (BG/EN) × direction, created automatically
+- [x] Session: due first, then new words (daily limit), one card per word, "Again" comes back in the same session, undo
+- [x] Answer by flipping, typing (accent-tolerant with "mind the accent", article/gender check, typo = "almost") or multiple choice
+- [x] Review screen (counts, language, direction, mode), Today "cards ready", Settings (session size, new per day)
+- [x] Review progress included in backups (format v2); calendar shows review days; "Known" words count
+- [ ] Verify on the owner's iPhone (voice, keyboard, feel) and tune
 
 ## Phase 4 — Progress
 - [ ] Calendar (lessons, words added, reviews per day), level band, mastery per lesson, trouble words

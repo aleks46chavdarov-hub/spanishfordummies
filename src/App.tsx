@@ -6,6 +6,7 @@ import { LessonPage } from './pages/LessonPage'
 import { Notebook } from './pages/Notebook'
 import { Progress } from './pages/Progress'
 import { Review } from './pages/Review'
+import { ReviewSession } from './pages/ReviewSession'
 import { SettingsPage } from './pages/Settings'
 import { Today } from './pages/Today'
 import { Welcome } from './pages/Welcome'
@@ -16,6 +17,7 @@ export default function App() {
       <SheetProvider>
         <Routes>
           <Route path="welcome" element={<Welcome />} />
+          <Route path="review/session" element={<ReviewSession />} />
           <Route element={<AppShell />}>
             <Route index element={<Today />} />
             <Route path="notebook" element={<Notebook />} />

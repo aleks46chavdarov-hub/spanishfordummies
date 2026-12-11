@@ -2,16 +2,34 @@ import { useSyncExternalStore } from 'react'
 
 export type Theme = 'system' | 'light' | 'dark'
 export type StudyLang = 'en' | 'bg'
+export type DirectionPref = 'from-es' | 'to-es' | 'mixed'
+export type ReviewMode = 'flip' | 'type' | 'choice'
 
 export interface Prefs {
   theme: Theme
   studyLang: StudyLang
   /** The first-run welcome tour has been seen. */
   welcomed: boolean
+  /** Review: which way the cards go. */
+  direction: DirectionPref
+  /** Review: flip the card, type the answer, or multiple choice. */
+  mode: ReviewMode
+  /** Review: cards per session. */
+  sessionSize: number
+  /** Review: new cards introduced per day. */
+  newPerDay: number
 }
 
 const KEY = 'efd.prefs'
-const defaults: Prefs = { theme: 'system', studyLang: 'bg', welcomed: false }
+const defaults: Prefs = {
+  theme: 'system',
+  studyLang: 'bg',
+  welcomed: false,
+  direction: 'mixed',
+  mode: 'flip',
+  sessionSize: 20,
+  newPerDay: 10,
+}
 const listeners = new Set<() => void>()
 
 function read(): Prefs {

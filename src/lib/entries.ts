@@ -131,3 +131,11 @@ export function spokenForm(e: Pick<Entry, 'spanish' | 'type' | 'gender' | 'artic
   if (!a || a === 'el/la') return e.spanish
   return `${a} ${e.spanish}`
 }
+
+/** The Spanish as a learner should say it: "la casa", "el médico / la médica", "los padres", "¿Qué tal?". */
+export function spanishWithArticle(e: Pick<Entry, 'spanish' | 'type' | 'gender' | 'article' | 'feminine'>): string {
+  const a = articleOf(e)
+  if (!a) return headword(e)
+  if (a === 'el/la') return e.feminine ? `el ${e.spanish} / la ${e.feminine}` : `el/la ${e.spanish}`
+  return `${a} ${headword(e)}`
+}
