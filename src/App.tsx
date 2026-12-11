@@ -14,6 +14,7 @@ const ReviewSession = named(() => import('./pages/ReviewSession'), 'ReviewSessio
 const AddList = named(() => import('./pages/AddList'), 'AddList')
 const VerbTrainer = named(() => import('./pages/VerbTrainer'), 'VerbTrainer')
 const NumbersTrainer = named(() => import('./pages/NumbersTrainer'), 'NumbersTrainer')
+const Exercises = named(() => import('./pages/Exercises'), 'Exercises')
 const Progress = named(() => import('./pages/Progress'), 'Progress')
 const SettingsPage = named(() => import('./pages/Settings'), 'SettingsPage')
 const LessonPage = named(() => import('./pages/LessonPage'), 'LessonPage')
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="add/list" element={<AddList />} />
             <Route path="practice/verbs" element={<VerbTrainer />} />
             <Route path="practice/numbers" element={<NumbersTrainer />} />
+            <Route path="practice/exercises" element={<Exercises />} />
             <Route element={<AppShell />}>
               <Route index element={<Today />} />
               <Route path="notebook" element={<Notebook />} />

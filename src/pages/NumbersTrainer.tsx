@@ -1,6 +1,6 @@
 import { Volume2 } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { AccentBar } from '../components/AccentBar'
 import { Art } from '../components/Art'
 import { PracticeFrame } from '../components/PracticeFrame'
@@ -57,7 +57,8 @@ const pad = (n: number) => String(n).padStart(2, '0')
 /** Numbers & time: write numbers in Spanish, read them back as digits, and tell the time the Spanish way. */
 export function NumbersTrainer() {
   const navigate = useNavigate()
-  const [mode, setMode] = useState<Mode>('words')
+  const [params] = useSearchParams()
+  const [mode, setMode] = useState<Mode>(() => (['words', 'digits', 'time'].includes(params.get('mode') ?? '') ? (params.get('mode') as Mode) : 'words'))
   const [range, setRange] = useState<Range>('100')
   const [tasks, setTasks] = useState<Task[] | null>(null)
   const [results, setResults] = useState<Result[]>([])

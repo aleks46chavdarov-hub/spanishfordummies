@@ -4,6 +4,8 @@ import { Link, useParams } from 'react-router'
 import { Card } from '../components/ui'
 import { db, type GrammarBlock } from '../lib/db'
 import { canSpeak, speak } from '../lib/speech'
+import { practiceFor } from '../lib/sheetPractice'
+import { buttonClass } from '../components/button-class'
 import { ListSkeleton } from './Notebook'
 
 export function GrammarPage() {
@@ -35,6 +37,7 @@ export function GrammarPage() {
           <Block key={i} b={b} />
         ))}
       </div>
+      <Practice links={practiceFor(sheet)} />
     </article>
   )
 }
@@ -128,4 +131,20 @@ function Block({ b }: { b: GrammarBlock }) {
         </div>
       )
   }
+}
+
+function Practice({ links }: { links: ReturnType<typeof practiceFor> }) {
+  if (!links.length) return null
+  return (
+    <Card className="mt-6">
+      <h2 className="font-serif text-lg font-semibold">Practise this</h2>
+      <div className="mt-3 grid gap-2">
+        {links.map((l, i) => (
+          <Link key={l.to} to={l.to} className={buttonClass(i === 0 ? 'primary' : 'secondary')}>
+            {l.label}
+          </Link>
+        ))}
+      </div>
+    </Card>
+  )
 }

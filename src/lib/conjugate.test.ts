@@ -92,4 +92,12 @@ describe('checkForm', () => {
     expect(checkForm('levanto', 'me levanto')).toBe('pronoun')
     expect(checkForm('vivo', 'vives')).toBe('wrong')
   })
+
+  it('explains shoe verbs with their own forms', () => {
+    expect(conjugate('volver')!.rule).toBe('Shoe verb o → ue: vuelvo, vuelves…, but nosotros/vosotros keep o: volvemos, volvéis.')
+    expect(conjugate('jugar')!.rule).toBe('Shoe verb u → ue: juego, juegas…, but nosotros/vosotros keep u: jugamos, jugáis.')
+    expect(conjugate('acostarse')!.rule).toContain('acuesto, acuestas…')
+    expect(conjugate('acostarse')!.rule).toContain('Reflexive')
+    expect(conjugate('seguir')!.rule).toBe('Shoe verb e → i: sigo, sigues…, but nosotros/vosotros keep e: seguimos, seguís. Spelling: gu → g before o (sigo).')
+  })
 })

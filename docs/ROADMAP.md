@@ -24,7 +24,7 @@
 - [x] Grammar sheets section (rule, table, examples, traps)
 - [x] Verb trainer (present tense, vosotros): regular, reflexive, shoe verbs, -zco, -go, irregular; one form or whole table; rule hints
 - [x] Numbers & time trainer: number → words (up to 12 000), words → number (with audio), clock → Spanish time (y cuarto, menos cuarto, de la tarde)
-- [ ] Exercise types: fill-in-the-blank, translate BG→ES, choice, matching
+- [x] Exercises: self-check (12 mixed), choose the right word (14 topics), verbs in context, translate BG/EN→ES, el / la with your nouns, match the pairs; "Practise this" on grammar sheets
 - [x] Paste a list with checkbox review (Live Text workflow): articles, gender pairs, plural-only nouns, verb/phrase guess, look-alike fix, duplicates, lesson, undo
 - [ ] Importer for the owner's files (CSV/Excel/text)
 - [ ] Tesseract.js on-device OCR

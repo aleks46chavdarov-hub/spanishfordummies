@@ -157,24 +157,27 @@ export function conjugate(infinitive: string): Conjugation | undefined {
 
   // Spelling changes in "yo" only.
   let group: VerbGroup = change ? 'stem' : uir || ACCENTED.has(base) ? 'irregular' : 'regular'
-  let rule: string | undefined
+  let spelling: string | undefined
   const yoStem = stems[0]
   if (/[aeiou]c$/.test(stem) && (ending === 'er' || ending === 'ir') && !change) {
     forms[0] = yoStem.slice(0, -1) + 'zco' // conocer → conozco, traducir → traduzco
     group = 'zco'
   } else if (/[^aeiou]c$/.test(stem) && ending !== 'ar') {
     forms[0] = yoStem.slice(0, -1) + 'zo' // vencer → venzo, torcer → tuerzo
-    rule = `${RULES[change ?? 'regular']} Spelling: c → z before o (${forms[0]}).`
-    if (!change) group = 'irregular'
+    spelling = 'c → z before o'
   } else if (/g$/.test(stem) && ending !== 'ar') {
     forms[0] = yoStem.slice(0, -1) + 'jo' // coger → cojo, elegir → elijo
-    rule = `${RULES[change ?? 'regular']} Spelling: g → j before o (${forms[0]}).`
-    if (!change) group = 'irregular'
+    spelling = 'g → j before o'
   } else if (/gu$/.test(stem) && ending === 'ir') {
     forms[0] = yoStem.slice(0, -1) + 'o' // seguir → sigo, distinguir → distingo
-    rule = `${RULES[change ?? 'regular']} Spelling: gu → g before o (${forms[0]}).`
-    if (!change) group = 'irregular'
+    spelling = 'gu → g before o'
   }
+  if (spelling && !change) group = 'irregular'
+  // The rule in the verb's own forms: "Shoe verb o → ue: vuelvo, vuelves…, but nosotros/vosotros keep o: volvemos, volvéis."
+  const shoe = change
+    ? `Shoe verb ${STEM_VOWEL[change][0]} → ${STEM_VOWEL[change][1]}: ${forms[0]}, ${forms[1]}…, but nosotros/vosotros keep ${STEM_VOWEL[change][0]}: ${forms[3]}, ${forms[4]}`
+    : undefined
+  let rule = spelling ? `${shoe ?? RULES.regular}. Spelling: ${spelling} (${forms[0]})` : shoe
   if (uir) rule = 'Verbs in -uir add y: construyo, construyes, construye, construimos, construís, construyen.'
   if (ACCENTED.has(base)) rule = `Written accent on the stem in the singular and ellos: ${forms[0]}, ${forms[1]}, ${forms[5]}.`
   return result(forms, group, change, rule)

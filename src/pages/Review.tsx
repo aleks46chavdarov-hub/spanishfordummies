@@ -107,6 +107,16 @@ export function Review() {
       </Card>
 
       <SectionTitle>Practice</SectionTitle>
+      <Link
+        to="/practice/exercises"
+        className="mb-3 flex items-center gap-4 rounded-3xl border border-line bg-surface p-4 shadow-card transition hover:bg-surface-2"
+      >
+        <Art name="onboardingCapture" className="w-24 shrink-0" />
+        <span className="min-w-0">
+          <span className="block font-serif text-lg font-semibold leading-tight">Exercises</span>
+          <span className="mt-1 block text-sm text-ink-soft">Like your homework: choose, fill in, translate, match. Checked for you.</span>
+        </span>
+      </Link>
       <div className="grid grid-cols-2 gap-3">
         <PracticeCard art="verbs" title="Verb trainer" text="Conjugate yo … ellos" to="/practice/verbs" />
         <PracticeCard art="numbersTime" title="Numbers & time" text="Write them in Spanish" to="/practice/numbers" />
