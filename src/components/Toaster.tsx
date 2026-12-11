@@ -1,12 +1,15 @@
 import { dismissToast, useToast } from '../lib/toast'
 
-export function Toaster() {
+/** Toasts sit above the tab bar, or near the top on full-screen pages (where the main buttons are at the bottom). */
+export function Toaster({ top = false }: { top?: boolean }) {
   const t = useToast()
   return (
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 z-20 flex justify-center px-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] md:bottom-6"
+      className={`pointer-events-none fixed inset-x-0 z-20 flex justify-center px-4 ${
+        top ? 'top-[calc(env(safe-area-inset-top)+3.75rem)]' : 'bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] md:bottom-6'
+      }`}
     >
       {t && (
         <div

@@ -26,7 +26,7 @@
 - [x] Numbers & time trainer: number → words (up to 12 000), words → number (with audio), clock → Spanish time (y cuarto, menos cuarto, de la tarde)
 - [x] Exercises: self-check (12 mixed), choose the right word (14 topics), verbs in context, translate BG/EN→ES, el / la with your nouns, match the pairs; "Practise this" on grammar sheets
 - [x] Paste a list with checkbox review (Live Text workflow): articles, gender pairs, plural-only nouns, verb/phrase guess, look-alike fix, duplicates, lesson, undo
-- [ ] Importer for the owner's files (CSV/Excel/text)
+- [x] Importer for word lists: CSV / TSV / text / Excel .xlsx (header columns mapped, else languages detected) → checked in Paste a list; also via Settings → Import a file
 - [ ] Tesseract.js on-device OCR
 - [x] ChatGPT bridge prompt (copy prompt → ChatGPT with photo → paste the answer)
 

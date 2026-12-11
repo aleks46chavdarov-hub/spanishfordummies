@@ -40,3 +40,5 @@
 | 2026-12-11 | Sentence checking: punctuation/capitals ignored, subject pronoun optional, accents forgiven but flagged, small typo = "almost"; several accepted answers per sentence | Encouraging but honest, like the flashcards |
 | 2026-12-11 | Grammar sheets get a "Practise this" link chosen from keywords in the title (ser/estar, hay, предлози, часът…) | Works with any imported sheet; no personal data in the code |
 | 2026-12-11 | Feminine nouns with a stressed a- (agua, aula, hambre…) show and expect el / un, and keep the feminine colour | Correct Spanish ("el agua fría"); the notebook had "la agua" |
+| 2026-12-11 | Word-list files (CSV / TSV / text / Excel .xlsx) open in the Paste-a-list check screen; no spreadsheet library: .xlsx is unzipped with the browser's DecompressionStream and read with DOMParser; old .xls / .numbers → "export as CSV" | No new dependency (the npm "xlsx" package is outdated with known issues); every import is checked before adding |
+| 2026-12-11 | Toasts also show on full-screen pages (at the top, clear of the main buttons) | Messages like "Prompt copied" were invisible outside the tab-bar pages |

@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronDown, ClipboardPaste, Copy, ExternalLink, ScanText, Sparkles, X } from 'lucide-react'
-import { useId, useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { ChevronDown, ClipboardPaste, Copy, ExternalLink, FileUp, ScanText, Sparkles, X } from 'lucide-react'
+import { useId, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { TypeChip } from '../components/WordRow'
 import { Button, Card } from '../components/ui'
 import type { WordType } from '../lib/db'
@@ -9,6 +9,7 @@ import { db } from '../lib/db'
 import { addEntries, deleteEntries, spanishWithArticle, typeLabels } from '../lib/entries'
 import { createLesson, lessonDateLabel } from '../lib/lessons'
 import { CHATGPT_PROMPT, parseList, type ParsedItem } from '../lib/parseList'
+import { readWordFile, WORD_FILE_TYPES } from '../lib/fileImport'
 import { fold } from '../lib/text'
 import { toast } from '../lib/toast'
 
@@ -20,7 +21,11 @@ export function AddList() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const fromPhoto = params.has('photo')
-  const [text, setText] = useState('')
+  // Settings → Import a file sends CSV / Excel / text files here, already read.
+  const handedOver = useLocation().state as { text?: string; note?: string } | null
+  const [text, setText] = useState(handedOver?.text ?? '')
+  const [fileNote, setFileNote] = useState(handedOver?.note ?? '')
+  const fileRef = useRef<HTMLInputElement>(null)
   const [items, setItems] = useState<ParsedItem[] | null>(null)
   const [checked, setChecked] = useState<Set<string>>(new Set())
   const [editing, setEditing] = useState<string | null>(null)
@@ -45,6 +50,19 @@ export function AddList() {
       if (t) setText((old) => (old ? `${old}\n${t}` : t))
     } catch {
       toast('Tap the box, then Paste from the menu.')
+    }
+  }
+
+  const openFile = async (file: File | undefined) => {
+    if (!file) return
+    try {
+      const r = await readWordFile(file)
+      setText((old) => (old.trim() ? `${old.trimEnd()}\n${r.text}` : r.text))
+      setFileNote(r.note)
+    } catch (e) {
+      toast((e as Error).message)
+    } finally {
+      if (fileRef.current) fileRef.current.value = ''
     }
   }
 
@@ -129,17 +147,34 @@ export function AddList() {
             spellCheck={false}
             className="input min-h-56 resize-y font-mono text-[15px] leading-relaxed"
           />
+          {fileNote && (
+            <p role="status" className="mt-2 rounded-xl bg-success-soft px-3 py-2 text-sm font-medium text-success">
+              {fileNote}
+            </p>
+          )}
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-            Separate the parts with a dash, “|”, “=” or a tab. Spanish, Bulgarian and English can be in any order.
+            Separate the parts with a dash, “|”, “=” or a tab. Spanish, Bulgarian and English can be in any order. A CSV,
+            Excel or text file works too.
           </p>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Button variant="secondary" onClick={() => void pasteFromClipboard()}>
               <ClipboardPaste className="size-5" aria-hidden="true" /> Paste
             </Button>
-            <Button onClick={read} disabled={!text.trim()}>
+            <Button variant="secondary" onClick={() => fileRef.current?.click()}>
+              <FileUp className="size-5" aria-hidden="true" /> Open a file
+            </Button>
+            <Button className="col-span-2" onClick={read} disabled={!text.trim()}>
               Next
             </Button>
           </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept={WORD_FILE_TYPES}
+            className="hidden"
+            aria-label="Choose a CSV, Excel or text file"
+            onChange={(e) => void openFile(e.target.files?.[0])}
+          />
 
           {!fromPhoto && <PhotoHelp onCopyPrompt={copyPrompt} />}
         </div>

@@ -1,12 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Download, Loader2, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { Art } from '../components/Art'
 import { Button, Card, PageHeader, SectionTitle, Segmented } from '../components/ui'
 import { saveBackupFile } from '../lib/backup'
 import { agoLabel } from '../lib/backupReminder'
 import { importFromFile } from '../lib/importFile'
+import { readWordFile, WORD_FILE_TYPES } from '../lib/fileImport'
 import { db } from '../lib/db'
 import { setPrefs, usePrefs, type StudyLang, type Theme } from '../lib/prefs'
 import { toast } from '../lib/toast'
@@ -15,6 +16,7 @@ export function SettingsPage() {
   const { theme, studyLang, sessionSize, newPerDay, lastBackupAt } = usePrefs()
   const backupInfo = useLiveQuery(async () => (lastBackupAt ? agoLabel(lastBackupAt, Date.now()) : ''), [lastBackupAt])
   const { hash } = useLocation()
+  const navigate = useNavigate()
   const fileRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState<'import' | 'export' | null>(null)
   const [result, setResult] = useState<string | null>(null)
@@ -31,6 +33,18 @@ export function SettingsPage() {
     if (!file) return
     setBusy('import')
     setResult(null)
+    // Word lists (CSV, Excel, text) go to the Paste-a-list screen to be checked first.
+    if (!/\.json$/i.test(file.name) && file.type !== 'application/json') {
+      try {
+        navigate('/add/list', { state: await readWordFile(file) })
+      } catch (e) {
+        setResult((e as Error).message)
+      } finally {
+        setBusy(null)
+        if (fileRef.current) fileRef.current.value = ''
+      }
+      return
+    }
     try {
       setResult(await importFromFile(file))
       toast('¡Listo! Import finished')
@@ -145,9 +159,9 @@ export function SettingsPage() {
         <input
           ref={fileRef}
           type="file"
-          accept=".json,application/json"
+          accept={`.json,application/json,${WORD_FILE_TYPES}`}
           className="hidden"
-          aria-label="Choose a starter pack or backup file"
+          aria-label="Choose a starter pack, backup or word list file"
           onChange={(e) => void onFile(e.target.files?.[0])}
         />
         {result && (
@@ -156,7 +170,8 @@ export function SettingsPage() {
           </p>
         )}
         <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-          “Import a file” accepts your starter pack or a backup. Words you already have are never overwritten. If a
+          “Import a file” accepts your starter pack, a backup, or a word list (CSV, Excel, text) that you check before
+          adding. Words you already have are never overwritten. If a
           month goes by without a backup, Today shows a gentle reminder.
         </p>
       </Card>

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { AppShell } from './components/AppShell'
+import { FullScreen } from './components/FullScreen'
 import { SheetProvider } from './components/SheetProvider'
 import { Notebook } from './pages/Notebook'
 import { Review } from './pages/Review'
@@ -26,12 +27,14 @@ export default function App() {
       <SheetProvider>
         <Suspense fallback={<div className="min-h-dvh" />}>
           <Routes>
-            <Route path="welcome" element={<Welcome />} />
-            <Route path="review/session" element={<ReviewSession />} />
-            <Route path="add/list" element={<AddList />} />
-            <Route path="practice/verbs" element={<VerbTrainer />} />
-            <Route path="practice/numbers" element={<NumbersTrainer />} />
-            <Route path="practice/exercises" element={<Exercises />} />
+            <Route element={<FullScreen />}>
+              <Route path="welcome" element={<Welcome />} />
+              <Route path="review/session" element={<ReviewSession />} />
+              <Route path="add/list" element={<AddList />} />
+              <Route path="practice/verbs" element={<VerbTrainer />} />
+              <Route path="practice/numbers" element={<NumbersTrainer />} />
+              <Route path="practice/exercises" element={<Exercises />} />
+            </Route>
             <Route element={<AppShell />}>
               <Route index element={<Today />} />
               <Route path="notebook" element={<Notebook />} />
