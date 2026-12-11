@@ -9,7 +9,7 @@ export interface Prefs {
 }
 
 const KEY = 'efd.prefs'
-const defaults: Prefs = { theme: 'system', studyLang: 'en' }
+const defaults: Prefs = { theme: 'system', studyLang: 'bg' }
 const listeners = new Set<() => void>()
 
 function read(): Prefs {

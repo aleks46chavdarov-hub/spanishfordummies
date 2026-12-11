@@ -13,3 +13,6 @@
 | 2026-12-11 | Hosting on **GitHub Pages** via Actions; push to `main` deploys | Free, no extra accounts, Claude can deploy it |
 | 2026-12-11 | No streaks; a progress **calendar** + level estimate instead | Owner's preference |
 | 2026-12-11 | Fonts Lora + Inter (both with Cyrillic), replacing Fraunces | Fraunces has no Cyrillic glyphs for Bulgarian |
+| 2026-12-11 | Linter is oxlint (the current Vite template default), not ESLint | Faster, zero config |
+| 2026-12-11 | Default study language BG; grammar sheets, verb trainer, numbers & time trainer and homework-style exercises added to scope | The owner's notes (A1, Modules 1–2) are BG↔ES and mix grammar, conjugation and exercises |
+| 2026-12-11 | The owner's notes become a private import file, never committed | The repo is public |

@@ -15,7 +15,12 @@
 - [ ] Free translation suggestions (online only)
 
 ## Phase 2 — Your material + bulk/photo capture
-- [ ] Review the owner's existing notes → adjust the data model, estimate level
+- [x] Review the owner's existing notes → level estimate: A1 (second half); new needs listed in CLAUDE.md §3
+- [ ] Starter pack built from the notes (vocabulary + grammar sheets), delivered as a private import file, not committed
+- [ ] Grammar sheets section (rule, table, examples, traps)
+- [ ] Verb trainer (present tense: regular, reflexive, shoe verbs, -zco, -go, irregular)
+- [ ] Numbers & time trainer
+- [ ] Exercise types: fill-in-the-blank, translate BG→ES, choice, matching
 - [ ] Paste-a-list parser with checkbox review (Live Text workflow)
 - [ ] Importer for the owner's files (CSV/Excel/text)
 - [ ] Tesseract.js on-device OCR
@@ -31,4 +36,4 @@
 - [ ] JSON export/import to Files/iCloud, backup reminder
 
 ## Phase 6 — Extras
-- [ ] Conjugation tables/drills (Spain forms), before-class recap, grammar notes
+- [ ] Before-class recap, more tenses as the course advances
