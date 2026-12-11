@@ -90,7 +90,7 @@ Social features, leaderboards, streaks, paid AI, native App Store app.
 | Pronunciation | Web Speech API, `es-ES` voice |
 | Hosting | **GitHub Pages**, deployed by GitHub Actions on every push to `main` |
 | Tests | Vitest + Testing Library; Playwright screenshots (iPhone emulation + desktop) |
-| Quality | ESLint, `tsc --noEmit`, axe checks |
+| Quality | oxlint, `tsc -b`, axe checks |
 
 Fonts (self-hosted through `@fontsource`, work offline, **must include Cyrillic** for Bulgarian):
 **Lora** (headings, warm serif) + **Inter** (UI/body).
@@ -166,7 +166,7 @@ Gender cue: masculine = ink chip "el", feminine = terracotta chip "la" (text alw
 ## 8. Workflow rules for Claude
 
 - Small, reviewable steps; clear commit messages. **Push to `main`** once checks pass (the owner's choice). Every push deploys.
-- Before calling something done: `npm run typecheck && npm run lint && npm test && npm run build`.
+- Before calling something done: `npm run check` (typecheck + lint + tests + build).
 - For UI changes: take Playwright screenshots with **iPhone emulation (390×844)** and desktop 1440×900, light and dark mode, then look at them.
   Run axe on new screens.
 - Keep `docs/DECISIONS.md` and `docs/ROADMAP.md` up to date.

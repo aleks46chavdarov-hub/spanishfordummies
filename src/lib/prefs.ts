@@ -1,0 +1,47 @@
+import { useSyncExternalStore } from 'react'
+
+export type Theme = 'system' | 'light' | 'dark'
+export type StudyLang = 'en' | 'bg'
+
+export interface Prefs {
+  theme: Theme
+  studyLang: StudyLang
+}
+
+const KEY = 'efd.prefs'
+const defaults: Prefs = { theme: 'system', studyLang: 'en' }
+const listeners = new Set<() => void>()
+
+function read(): Prefs {
+  try {
+    return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
+  } catch {
+    return defaults
+  }
+}
+
+let current = read()
+
+export function applyTheme(theme: Theme) {
+  const root = document.documentElement
+  if (theme === 'system') delete root.dataset.theme
+  else root.dataset.theme = theme
+}
+
+export function setPrefs(patch: Partial<Prefs>) {
+  current = { ...current, ...patch }
+  localStorage.setItem(KEY, JSON.stringify(current))
+  if (patch.theme) applyTheme(patch.theme)
+  listeners.forEach((l) => l())
+}
+
+/** Small device-local preferences (theme, study language). Learning data lives in IndexedDB. */
+export function usePrefs(): Prefs {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l)
+      return () => listeners.delete(l)
+    },
+    () => current,
+  )
+}

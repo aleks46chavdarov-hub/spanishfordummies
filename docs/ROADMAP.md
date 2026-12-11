@@ -1,11 +1,11 @@
 # Roadmap
 
 ## Phase 0 — Foundations
-- [ ] Vite + React + TS scaffold, Tailwind v4, design tokens (light/dark), Lora + Inter fonts
-- [ ] App shell: iPhone bottom tab bar (safe areas) + desktop sidebar; 5 sections with empty states
-- [ ] Dexie database v1 + persistent storage request
-- [ ] PWA: manifest, apple-touch-icon, offline app shell, placeholder icon
-- [ ] GitHub Actions: checks + deploy to GitHub Pages
+- [x] Vite + React + TS scaffold, Tailwind v4, design tokens (light/dark), Lora + Inter fonts
+- [x] App shell: iPhone bottom tab bar (safe areas) + desktop sidebar; 5 sections with empty states
+- [x] Dexie database v1 + persistent storage request
+- [x] PWA: manifest, apple-touch-icon, offline app shell, placeholder icon
+- [x] GitHub Actions: checks + deploy to GitHub Pages
 
 ## Phase 1 — Notebook core
 - [ ] Quick Add sheet (ES + EN/BG, type, gender/article, plural, example), duplicate warning, accent bar
