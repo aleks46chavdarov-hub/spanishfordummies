@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Art } from '../components/Art'
 import { EmptyState } from '../components/EmptyState'
 import { useSheet } from '../components/sheet-context'
+import { buttonClass } from '../components/button-class'
 import { Button, Card, PageHeader, Segmented } from '../components/ui'
 import { WordRow } from '../components/WordRow'
 import { db, type Entry } from '../lib/db'
@@ -228,8 +229,8 @@ function Grammar() {
         title="No grammar sheets yet"
         text="Your grammar sheets (rules, tables, examples and traps) come with your starter pack."
         action={
-          <Link to="/settings#data">
-            <Button variant="secondary">Import starter pack</Button>
+          <Link to="/settings#data" className={buttonClass('secondary')}>
+            Import starter pack
           </Link>
         }
       />

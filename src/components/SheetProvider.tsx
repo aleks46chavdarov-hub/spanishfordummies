@@ -79,8 +79,24 @@ export function SheetProvider({ children }: { children: ReactNode }) {
             <ul className="space-y-1 px-4 pb-6">
               <MenuOption icon={Type} title="Type a word" text="Spanish, Bulgarian or English" onClick={() => api.openEntry()} />
               <MenuOption icon={NotebookPen} title="Log a lesson" text="Notes and words from today's class" onClick={logLesson} />
-              <MenuOption icon={ClipboardPaste} title="Paste a list" text="From your notes or iPhone Live Text" soon />
-              <MenuOption icon={Camera} title="From a photo" text="Scan a notebook or textbook page" soon />
+              <MenuOption
+                icon={ClipboardPaste}
+                title="Paste a list"
+                text="Many words at once, from your notes"
+                onClick={() => {
+                  setState(null)
+                  navigate('/add/list')
+                }}
+              />
+              <MenuOption
+                icon={Camera}
+                title="From a photo"
+                text="iPhone Live Text, or ChatGPT for handwriting"
+                onClick={() => {
+                  setState(null)
+                  navigate('/add/list?photo')
+                }}
+              />
             </ul>
           </div>
         )}

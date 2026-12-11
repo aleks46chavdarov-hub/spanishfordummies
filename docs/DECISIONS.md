@@ -26,3 +26,5 @@
 | 2026-12-11 | Typed answers: accents forgiven but flagged, wrong article = "almost", 1 typo (2 for long words) = "almost"; the app suggests a rating, the learner decides | Encouraging but honest; FSRS needs the learner's own judgement |
 | 2026-12-11 | Backup format v2 adds cards + review logs; import only adds progress for words it adds | Never lose or overwrite review history |
 | 2026-12-11 | CI on Node 24 | ts-fsrs v6 requires Node ≥ 24 |
+| 2026-12-11 | Paste a list is a two-step full screen (paste → check words), not a sheet | Lists need room to review and edit; nothing is added until the learner confirms |
+| 2026-12-11 | "From a photo" = Live Text + ChatGPT bridge guide on the same screen; on-device OCR later | Free and works today; Live Text is excellent for print, ChatGPT for handwriting |

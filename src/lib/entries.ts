@@ -139,3 +139,22 @@ export function spanishWithArticle(e: Pick<Entry, 'spanish' | 'type' | 'gender' 
   if (a === 'el/la') return e.feminine ? `el ${e.spanish} / la ${e.feminine}` : `el/la ${e.spanish}`
   return `${a} ${headword(e)}`
 }
+
+/** Adds several words at once (Paste a list). Returns the new ids, for Undo. */
+export async function addEntries(drafts: EntryDraft[], source: Entry['source']): Promise<string[]> {
+  const now = Date.now()
+  const rows: Entry[] = []
+  drafts.forEach((draft, i) => {
+    const d = clean(draft)
+    if (!d.spanish) return
+    // +i keeps the list order when sorting by "newest" or introducing new flashcards.
+    rows.push({ ...d, id: crypto.randomUUID(), spanishFolded: fold(d.spanish), source, createdAt: now + i, updatedAt: now + i, archived: false })
+  })
+  await db.entries.bulkAdd(rows)
+  return rows.map((r) => r.id)
+}
+
+/** Removes words added by mistake (Undo after Paste a list). */
+export async function deleteEntries(ids: string[]): Promise<void> {
+  await db.entries.bulkDelete(ids)
+}

@@ -25,10 +25,10 @@
 - [ ] Verb trainer (present tense: regular, reflexive, shoe verbs, -zco, -go, irregular)
 - [ ] Numbers & time trainer
 - [ ] Exercise types: fill-in-the-blank, translate BG→ES, choice, matching
-- [ ] Paste-a-list parser with checkbox review (Live Text workflow)
+- [x] Paste a list with checkbox review (Live Text workflow): articles, gender pairs, plural-only nouns, verb/phrase guess, look-alike fix, duplicates, lesson, undo
 - [ ] Importer for the owner's files (CSV/Excel/text)
 - [ ] Tesseract.js on-device OCR
-- [ ] ChatGPT bridge prompt
+- [x] ChatGPT bridge prompt (copy prompt → ChatGPT with photo → paste the answer)
 
 ## Phase 3 — Review
 - [x] FSRS-7 (ts-fsrs v6, lazy-loaded): one card per word × language (BG/EN) × direction, created automatically

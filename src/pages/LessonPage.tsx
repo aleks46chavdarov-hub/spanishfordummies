@@ -1,8 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, Plus, Trash2 } from 'lucide-react'
+import { ChevronLeft, ClipboardPaste, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useSheet } from '../components/sheet-context'
+import { buttonClass } from '../components/button-class'
 import { Button, Card, SectionTitle } from '../components/ui'
 import { WordRow } from '../components/WordRow'
 import { db, type Lesson } from '../lib/db'
@@ -117,6 +118,9 @@ function LessonEditor({ lesson }: { lesson: Lesson }) {
       <Button className="w-full" onClick={() => openEntry({ lessonId: lesson.id })}>
         <Plus className="size-5" aria-hidden="true" /> Add a word to this lesson
       </Button>
+      <Link to={`/add/list?lesson=${lesson.id}`} className={buttonClass('secondary', 'mt-2 w-full')}>
+        <ClipboardPaste className="size-5" aria-hidden="true" /> Paste a list or photo text
+      </Link>
 
       <button
         onClick={() => void remove()}

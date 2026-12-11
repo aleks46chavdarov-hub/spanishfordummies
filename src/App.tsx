@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { AppShell } from './components/AppShell'
+import { AddList } from './pages/AddList'
 import { SheetProvider } from './components/SheetProvider'
 import { GrammarPage } from './pages/GrammarPage'
 import { LessonPage } from './pages/LessonPage'
@@ -18,6 +19,7 @@ export default function App() {
         <Routes>
           <Route path="welcome" element={<Welcome />} />
           <Route path="review/session" element={<ReviewSession />} />
+          <Route path="add/list" element={<AddList />} />
           <Route element={<AppShell />}>
             <Route index element={<Today />} />
             <Route path="notebook" element={<Notebook />} />

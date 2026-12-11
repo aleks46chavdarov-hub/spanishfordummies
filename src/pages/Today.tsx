@@ -3,6 +3,7 @@ import { ChevronRight, Layers, NotebookPen, Settings } from 'lucide-react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { Art } from '../components/Art'
 import { useSheet } from '../components/sheet-context'
+import { buttonClass } from '../components/button-class'
 import { Button, Card, PageHeader, SectionTitle } from '../components/ui'
 import { WordRow } from '../components/WordRow'
 import { greeting, spanishLongDate } from '../lib/dates'
@@ -99,8 +100,8 @@ export function Today() {
             <Button onClick={() => openEntry()}>Add a word</Button>
           )}
           {count === 0 && (
-            <Link to="/settings#data" className="contents">
-              <Button variant="secondary">Import starter pack</Button>
+            <Link to="/settings#data" className={buttonClass('secondary')}>
+              Import starter pack
             </Link>
           )}
         </div>
