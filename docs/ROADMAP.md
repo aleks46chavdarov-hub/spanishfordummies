@@ -48,7 +48,7 @@
 
 ## Phase 5 — Backup
 - [x] JSON export/import to Files/iCloud
-- [ ] Gentle monthly backup reminder
+- [x] Gentle monthly backup reminder (Today card when overdue, "Later" = 2 weeks; last backup date in Settings)
 
 ## Phase 6 — Extras
 - [ ] Before-class recap, more tenses as the course advances

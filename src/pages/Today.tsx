@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronRight, Layers, NotebookPen, Settings } from 'lucide-react'
+import { ChevronRight, HardDriveDownload, Layers, Loader2, NotebookPen, Settings } from 'lucide-react'
+import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { Art } from '../components/Art'
 import { useSheet } from '../components/sheet-context'
@@ -11,7 +12,10 @@ import { db } from '../lib/db'
 import { createLesson, lessonDateLabel } from '../lib/lessons'
 import { useOnline } from '../lib/online'
 import { useQueueStats } from '../lib/useReview'
-import { usePrefs } from '../lib/prefs'
+import { setPrefs, usePrefs } from '../lib/prefs'
+import { agoLabel, SNOOZE_DAYS, useBackupNudge } from '../lib/backupReminder'
+import { saveBackupFile } from '../lib/backup'
+import { toast } from '../lib/toast'
 
 export function Today() {
   const { openEntry } = useSheet()
@@ -107,6 +111,8 @@ export function Today() {
         </div>
       </Card>
 
+      <BackupNudge />
+
       <SectionTitle
         action={
           count ? (
@@ -152,5 +158,49 @@ export function Today() {
         </Card>
       )}
     </>
+  )
+}
+
+/** The gentle monthly backup reminder (only when a backup is overdue and something changed). */
+function BackupNudge() {
+  const nudge = useBackupNudge()
+  const [busy, setBusy] = useState(false)
+  if (!nudge?.kind) return null
+
+  async function save() {
+    setBusy(true)
+    try {
+      const how = await saveBackupFile()
+      if (how !== 'cancelled') toast(how === 'shared' ? 'Backup ready. ¡Gracias!' : 'Backup downloaded')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card className="mt-4">
+      <div className="flex items-start gap-4">
+        <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-success-soft">
+          <HardDriveDownload className="size-6 text-success" strokeWidth={1.8} aria-hidden="true" />
+        </div>
+        <div className="flex-1">
+          <h2 className="font-serif text-xl font-semibold">Time for a backup?</h2>
+          <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
+            {nudge.kind === 'never'
+              ? 'Your notebook lives only on this phone. Save a copy to iCloud Drive or Files, just in case.'
+              : `Your last backup was ${agoLabel(nudge.lastBackupAt, nudge.now)}. Save a fresh copy to iCloud Drive or Files.`}
+          </p>
+        </div>
+      </div>
+      <div className="mt-5 grid grid-cols-2 gap-2">
+        <Button variant="secondary" onClick={() => setPrefs({ backupSnoozedUntil: nudge.now + SNOOZE_DAYS * 86_400_000 })}>
+          Later
+        </Button>
+        <Button onClick={() => void save()} disabled={busy}>
+          {busy && <Loader2 className="size-5 animate-spin" aria-hidden="true" />}
+          Save a backup
+        </Button>
+      </div>
+    </Card>
   )
 }

@@ -1,5 +1,6 @@
 import { db, type Card, type Entry, type GrammarSheet, type Lesson, type ReviewLog } from './db'
 import { fold, tidy } from './text'
+import { setPrefs } from './prefs'
 
 /** File format for backups and starter packs. */
 export interface BackupFile {
@@ -138,6 +139,12 @@ function reviveCard(c: Card): Card {
 
 /** Save a backup: the iPhone share sheet (to Files / iCloud Drive) when available, else a download. */
 export async function saveBackupFile(): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  const how = await shareOrDownload()
+  if (how !== 'cancelled') setPrefs({ lastBackupAt: Date.now(), backupSnoozedUntil: 0 })
+  return how
+}
+
+async function shareOrDownload(): Promise<'shared' | 'downloaded' | 'cancelled'> {
   const data = await exportBackup()
   const name = `espanol-backup-${data.exportedAt.slice(0, 10)}.json`
   const file = new File([JSON.stringify(data, null, 1)], name, { type: 'application/json' })

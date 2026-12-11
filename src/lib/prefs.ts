@@ -21,6 +21,10 @@ export interface Prefs {
   newPerDay: number
   /** Course level, first estimated from the owner's notes (A1, second half). */
   courseLevel: CourseLevel
+  /** When the last backup was saved (0 = never). */
+  lastBackupAt: number
+  /** "Later" on the backup reminder hides it until then. */
+  backupSnoozedUntil: number
 }
 
 const KEY = 'efd.prefs'
@@ -33,6 +37,8 @@ const defaults: Prefs = {
   sessionSize: 20,
   newPerDay: 10,
   courseLevel: 'A1.2',
+  lastBackupAt: 0,
+  backupSnoozedUntil: 0,
 }
 const listeners = new Set<() => void>()
 

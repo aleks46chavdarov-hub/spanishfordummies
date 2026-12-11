@@ -5,13 +5,15 @@ import { Link, useLocation } from 'react-router'
 import { Art } from '../components/Art'
 import { Button, Card, PageHeader, SectionTitle, Segmented } from '../components/ui'
 import { saveBackupFile } from '../lib/backup'
+import { agoLabel } from '../lib/backupReminder'
 import { importFromFile } from '../lib/importFile'
 import { db } from '../lib/db'
 import { setPrefs, usePrefs, type StudyLang, type Theme } from '../lib/prefs'
 import { toast } from '../lib/toast'
 
 export function SettingsPage() {
-  const { theme, studyLang, sessionSize, newPerDay } = usePrefs()
+  const { theme, studyLang, sessionSize, newPerDay, lastBackupAt } = usePrefs()
+  const backupInfo = useLiveQuery(async () => (lastBackupAt ? agoLabel(lastBackupAt, Date.now()) : ''), [lastBackupAt])
   const { hash } = useLocation()
   const fileRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState<'import' | 'export' | null>(null)
@@ -124,6 +126,12 @@ export function SettingsPage() {
           </b>
           . Save a backup to iCloud Drive now and then, so nothing is ever lost.
         </p>
+        <p className="mt-3 flex items-center gap-2 text-sm font-medium">
+          <span className={`size-2.5 rounded-full ${lastBackupAt ? 'bg-success' : 'bg-accent'}`} aria-hidden="true" />
+          {lastBackupAt
+            ? `Last backup: ${new Date(lastBackupAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} (${backupInfo ?? ''})`
+            : 'No backup yet on this device'}
+        </p>
         <div className="mt-5 grid gap-2 sm:grid-cols-2">
           <Button variant="secondary" onClick={() => fileRef.current?.click()} disabled={!!busy}>
             {busy === 'import' ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Upload className="size-5" aria-hidden="true" />}
@@ -148,7 +156,8 @@ export function SettingsPage() {
           </p>
         )}
         <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-          “Import a file” accepts your starter pack or a backup. Words you already have are never overwritten.
+          “Import a file” accepts your starter pack or a backup. Words you already have are never overwritten. If a
+          month goes by without a backup, Today shows a gentle reminder.
         </p>
       </Card>
 
