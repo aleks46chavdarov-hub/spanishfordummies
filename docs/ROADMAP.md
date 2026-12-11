@@ -39,7 +39,12 @@
 - [ ] Verify on the owner's iPhone (voice, keyboard, feel) and tune
 
 ## Phase 4 — Progress
-- [ ] Calendar (lessons, words added, reviews per day), level band, mastery per lesson, trouble words
+- [x] Calendar: dots for lessons, words added and reviews; tap a day for details (lesson links, words added, cards reviewed, % remembered, minutes)
+- [x] Stats: words, known, lessons, remembered (last 30 days); tiles open the matching Notebook view
+- [x] Level: course level from the notes (editable) + vocabulary band from known words
+- [x] Mastery per lesson (known / learning / new) and tricky words (tap to edit)
+- [x] Notebook filter: All · New · Learning · Known
+- [ ] Calibrate the level together with the owner as the course moves on
 
 ## Phase 5 — Backup
 - [x] JSON export/import to Files/iCloud

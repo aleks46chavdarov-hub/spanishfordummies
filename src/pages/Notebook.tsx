@@ -11,6 +11,7 @@ import { WordRow } from '../components/WordRow'
 import { db, type Entry } from '../lib/db'
 import { matchesQuery, sortKey } from '../lib/entries'
 import { createLesson, lessonDateLabel } from '../lib/lessons'
+import { statusByEntry, statusOf, type Status } from '../lib/progress'
 import { usePrefs } from '../lib/prefs'
 import { fold } from '../lib/text'
 
@@ -52,10 +53,22 @@ const typeFilters: { value: TypeFilter; label: string; match: (e: Entry) => bool
   { value: 'other', label: 'Other', match: (e) => e.type === 'adverb' || e.type === 'other' },
 ]
 
+type StatusFilter = 'all' | Status
+const statusFilters: { value: StatusFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'new', label: 'New' },
+  { value: 'learning', label: 'Learning' },
+  { value: 'known', label: 'Known' },
+]
+
 function Words() {
   const { openEntry } = useSheet()
   const { studyLang } = usePrefs()
+  const [params, setParams] = useSearchParams()
+  const status = (statusFilters.find((f) => f.value === params.get('status'))?.value ?? 'all') as StatusFilter
+  const setStatus = (v: StatusFilter) => setParams(v === 'all' ? {} : { status: v }, { replace: true })
   const entries = useLiveQuery(() => db.entries.toArray(), [])
+  const statuses = useLiveQuery(async () => statusByEntry(await db.cards.toArray()), [])
   const [query, setQuery] = useState('')
   const [type, setType] = useState<TypeFilter>('all')
   const [tag, setTag] = useState<string | null>(null)
@@ -71,10 +84,16 @@ function Words() {
     if (!entries) return []
     const q = fold(query)
     const match = typeFilters.find((f) => f.value === type)!.match
-    const out = entries.filter((e) => match(e) && (!tag || e.tags.includes(tag)) && matchesQuery(e, q))
+    const out = entries.filter(
+      (e) =>
+        match(e) &&
+        (!tag || e.tags.includes(tag)) &&
+        (status === 'all' || (statuses && statusOf(statuses, e.id) === status)) &&
+        matchesQuery(e, q),
+    )
     const az = (a: Entry, b: Entry) => sortKey(a).localeCompare(sortKey(b), 'es')
     return out.sort(sort === 'az' ? az : (a, b) => b.createdAt - a.createdAt || az(a, b))
-  }, [entries, query, type, tag, sort])
+  }, [entries, query, type, tag, sort, status, statuses])
 
   if (entries === undefined) return <ListSkeleton />
 
@@ -113,6 +132,12 @@ function Words() {
         />
       </label>
 
+      {statuses && statuses.size > 0 && (
+        <div className="mt-3">
+          <Segmented<StatusFilter> label="Filter by progress" value={status} onChange={setStatus} options={statusFilters} />
+        </div>
+      )}
+
       <div className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" role="group" aria-label="Filter by type">
         {typeFilters.map((f) => (
           <FilterChip key={f.value} pressed={type === f.value} onClick={() => setType(f.value)}>
@@ -146,12 +171,18 @@ function Words() {
         <EmptyState
           icon={SearchX}
           title="Nothing found"
-          text={query ? `No words match “${query}”. Want to add it?` : 'No words match these filters.'}
+          text={
+            query
+              ? `No words match “${query}”. Want to add it?`
+              : status === 'known'
+                ? 'No known words yet. A word counts as known once you remember it for 3+ weeks.'
+                : 'No words match these filters.'
+          }
           action={
             query ? (
               <Button onClick={() => openEntry()}>Add a word</Button>
             ) : (
-              <Button variant="secondary" onClick={() => (setType('all'), setTag(null))}>
+              <Button variant="secondary" onClick={() => (setType('all'), setTag(null), setStatus('all'))}>
                 Clear filters
               </Button>
             )

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { CourseLevel } from './progress'
 
 export type Theme = 'system' | 'light' | 'dark'
 export type StudyLang = 'en' | 'bg'
@@ -18,6 +19,8 @@ export interface Prefs {
   sessionSize: number
   /** Review: new cards introduced per day. */
   newPerDay: number
+  /** Course level, first estimated from the owner's notes (A1, second half). */
+  courseLevel: CourseLevel
 }
 
 const KEY = 'efd.prefs'
@@ -29,6 +32,7 @@ const defaults: Prefs = {
   mode: 'flip',
   sessionSize: 20,
   newPerDay: 10,
+  courseLevel: 'A1.2',
 }
 const listeners = new Set<() => void>()
 

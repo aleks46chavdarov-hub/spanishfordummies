@@ -11,7 +11,7 @@ review them with spaced repetition (FSRS), and track your progress.
 
 **Live app:** https://aleks46chavdarov-hub.github.io/spanishfordummies/
 
-Status: Phases 0, 1 and 3 done (notebook + FSRS flashcards). Next: verb trainer, numbers & time, exercises, paste-a-list. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+Status: Phases 0–4 done (notebook, paste/photo capture, FSRS flashcards, verb and numbers trainers, progress calendar). Next: backup reminder, exercises, file import, on-device OCR.
 
 ## Develop
 
