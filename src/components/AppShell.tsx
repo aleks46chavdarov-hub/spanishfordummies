@@ -1,4 +1,5 @@
 import { BookOpen, CalendarDays, House, Layers, Plus, Settings, type LucideIcon } from 'lucide-react'
+import { Suspense } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useSheet } from './sheet-context'
 import { Toaster } from './Toaster'
@@ -52,7 +53,9 @@ export function AppShell() {
 
       {/* Page content */}
       <main className="pt-safe mx-auto w-full max-w-2xl px-5 pb-32 md:px-10 md:pb-16">
-        <Outlet />
+        <Suspense fallback={<div className="min-h-[60dvh]" />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       <Toaster />
