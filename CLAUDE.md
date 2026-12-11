@@ -190,8 +190,9 @@ Gender cue: masculine = ink chip "el", feminine = terracotta chip "la" (text alw
 - Keep `docs/DECISIONS.md` and `docs/ROADMAP.md` up to date.
 - Never commit secrets or the owner's personal study files/photos (the repo is public; personal data lives only in the app on the phone).
 - Ask before adding a major dependency or changing §4.
-- Image assets: prompts live in `docs/IMAGE_PROMPTS.md` (+ PDF/TXT copies). Use placeholders until the real images arrive.
-  Final assets go in `public/brand/` and `src/assets/illustrations/`.
+- Image assets: prompts live in `docs/IMAGE_PROMPTS.md` (+ PDF/TXT copies). Originals live in `design/illustrations/`;
+  `python3 scripts/build-assets.py` (Pillow + numpy) generates `src/assets/illustrations/*.webp` (white → transparent),
+  the icons in `public/brand/` and the paper grain. Show art with the `<Art>` component (cream card in dark mode).
 - Explain things in plain language. The owner is the product owner, not a developer.
 
 ---

@@ -8,12 +8,14 @@ import { Progress } from './pages/Progress'
 import { Review } from './pages/Review'
 import { SettingsPage } from './pages/Settings'
 import { Today } from './pages/Today'
+import { Welcome } from './pages/Welcome'
 
 export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <SheetProvider>
         <Routes>
+          <Route path="welcome" element={<Welcome />} />
           <Route element={<AppShell />}>
             <Route index element={<Today />} />
             <Route path="notebook" element={<Notebook />} />

@@ -6,10 +6,12 @@ export type StudyLang = 'en' | 'bg'
 export interface Prefs {
   theme: Theme
   studyLang: StudyLang
+  /** The first-run welcome tour has been seen. */
+  welcomed: boolean
 }
 
 const KEY = 'efd.prefs'
-const defaults: Prefs = { theme: 'system', studyLang: 'bg' }
+const defaults: Prefs = { theme: 'system', studyLang: 'bg', welcomed: false }
 const listeners = new Set<() => void>()
 
 function read(): Prefs {

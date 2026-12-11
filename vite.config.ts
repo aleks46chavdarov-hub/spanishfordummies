@@ -14,7 +14,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['brand/favicon.svg', 'brand/apple-touch-icon.png'],
+      includeAssets: ['brand/favicon-64.png', 'brand/apple-touch-icon.png'],
       manifest: {
         id: base,
         name: 'Español for Dummies',
@@ -34,7 +34,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         navigateFallback: `${base}index.html`,
       },
     }),

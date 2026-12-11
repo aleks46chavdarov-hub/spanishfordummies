@@ -1,5 +1,8 @@
 # Español for Dummies — Image prompts for ChatGPT
 
+> **Status (2026-12-11):** 13 of 15 images received and in the app. Image 2 (dark icon) and image 10 (no search results)
+> were skipped on purpose. Originals: `design/illustrations/`. To rebuild web assets: `python3 scripts/build-assets.py`.
+
 Hi! Thank you for helping. These images are for a personal Spanish-learning app that runs on an iPhone.
 There are **15 images**. Each one has a detailed prompt you can copy and paste into ChatGPT as-is.
 

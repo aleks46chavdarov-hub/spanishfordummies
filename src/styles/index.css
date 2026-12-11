@@ -110,6 +110,10 @@ html {
 }
 body {
   @apply bg-paper font-sans text-ink antialiased;
+  /* Subtle paper grain: neutral grey texture, soft-light blended so it never shifts the colour. */
+  background-image: url('../assets/paper-grain.webp');
+  background-size: 256px;
+  background-blend-mode: soft-light;
   font-feature-settings: 'cv11', 'ss01';
   overscroll-behavior-y: none;
 }
@@ -150,6 +154,26 @@ dialog::backdrop {
     transition-duration: 1ms !important;
   }
 }
+
+/* ───────────── Illustrations ───────────── */
+/* The paintings' white paper is made transparent at build time (scripts/build-assets.py), so in light mode
+   they sit right on the page. Dark mode: they sit on a warm cream card, like a painted page laid on the desk. */
+:root[data-theme='dark'] .art {
+  background: #f3ead8;
+  border-radius: 1.5rem;
+  padding: 6%;
+}
+:root[data-theme='dark'] .art img { filter: brightness(0.97); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .art {
+    background: #f3ead8;
+    border-radius: 1.5rem;
+    padding: 6%;
+  }
+  :root:not([data-theme='light']) .art img { filter: brightness(0.97); }
+}
+/* Text that sits on an illustration stays dark ink in both themes. */
+.on-art { color: #1f2a44; }
 
 /* ───────────── Form controls ───────────── */
 @layer components {

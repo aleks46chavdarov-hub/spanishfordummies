@@ -1,21 +1,26 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronRight, Layers, NotebookPen, Settings } from 'lucide-react'
-import { Link, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
+import { Art } from '../components/Art'
 import { useSheet } from '../components/sheet-context'
 import { Button, Card, PageHeader, SectionTitle } from '../components/ui'
 import { WordRow } from '../components/WordRow'
 import { greeting, spanishLongDate } from '../lib/dates'
 import { db } from '../lib/db'
 import { createLesson, lessonDateLabel } from '../lib/lessons'
+import { useOnline } from '../lib/online'
 import { usePrefs } from '../lib/prefs'
 
 export function Today() {
   const { openEntry } = useSheet()
-  const { studyLang } = usePrefs()
+  const { studyLang, welcomed } = usePrefs()
+  const online = useOnline()
   const navigate = useNavigate()
   const count = useLiveQuery(() => db.entries.count(), [])
   const recent = useLiveQuery(() => db.entries.orderBy('createdAt').reverse().limit(5).toArray(), [])
   const lastLesson = useLiveQuery(() => db.lessons.orderBy('date').last(), [])
+
+  if (count === 0 && !welcomed) return <Navigate to="/welcome" replace />
 
   return (
     <>
@@ -32,6 +37,16 @@ export function Today() {
           </Link>
         }
       />
+
+      {!online && (
+        <Card className="mt-4 flex items-center gap-4 py-4" >
+          <Art name="offline" className="w-16 shrink-0" />
+          <p className="text-[15px] leading-relaxed text-ink-soft" role="status">
+            <b className="text-ink">You're offline.</b> Everything still works. Translation suggestions come back when
+            you're online.
+          </p>
+        </Card>
+      )}
 
       <Card className="mt-4">
         <div className="flex items-start gap-4">

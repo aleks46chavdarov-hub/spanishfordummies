@@ -16,3 +16,7 @@
 | 2026-12-11 | Linter is oxlint (the current Vite template default), not ESLint | Faster, zero config |
 | 2026-12-11 | Default study language BG; grammar sheets, verb trainer, numbers & time trainer and homework-style exercises added to scope | The owner's notes (A1, Modules 1–2) are BG↔ES and mix grammar, conjugation and exercises |
 | 2026-12-11 | The owner's notes become a private import file, never committed | The repo is public |
+| 2026-12-11 | Illustrations: originals kept in `design/illustrations/`; `scripts/build-assets.py` makes WebP (white → transparent), icons and paper grain | The generated art came on white; baking transparency in works on every background and needs no CSS blend tricks |
+| 2026-12-11 | In dark mode illustrations sit on a cream "paper card" | Warm painted art on deep navy looks intentional instead of washed out |
+| 2026-12-11 | First-run welcome tour (hero + 3 slides, ends with "Import my starter pack") shown only when the notebook is empty | Fast start on a fresh phone; never bothers an existing notebook |
+| 2026-12-11 | Skipped the dark icon and "no search results" images | Owner's call: not essential. The light icon is used everywhere; search uses a small icon state |

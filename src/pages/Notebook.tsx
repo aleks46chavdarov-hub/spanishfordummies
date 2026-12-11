@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpen, ChevronRight, GraduationCap, NotebookPen, Plus, Search, SearchX } from 'lucide-react'
+import { ChevronRight, Plus, Search, SearchX } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Art } from '../components/Art'
 import { EmptyState } from '../components/EmptyState'
 import { useSheet } from '../components/sheet-context'
 import { Button, Card, PageHeader, Segmented } from '../components/ui'
@@ -79,7 +80,7 @@ function Words() {
   if (entries.length === 0) {
     return (
       <EmptyState
-        icon={BookOpen}
+        art="emptyNotebook"
         title="Your notebook is empty"
         text="Every word you add lives here. Search works with or without accents, in Spanish, Bulgarian or English."
         action={
@@ -183,7 +184,7 @@ function Lessons() {
   if (lessons.length === 0) {
     return (
       <EmptyState
-        icon={NotebookPen}
+        art="onboardingProgress"
         title="No lessons yet"
         text="After each class, log a lesson: the date, your notes and the new words, all in one place."
         action={<Button onClick={newLesson}>Log a lesson</Button>}
@@ -223,7 +224,7 @@ function Grammar() {
   if (sheets.length === 0) {
     return (
       <EmptyState
-        icon={GraduationCap}
+        art="grammar"
         title="No grammar sheets yet"
         text="Your grammar sheets (rules, tables, examples and traps) come with your starter pack."
         action={
@@ -235,6 +236,14 @@ function Grammar() {
     )
   }
   return (
+    <>
+    <div className="relative mt-4">
+      <Art name="grammar" className="w-full" />
+      <div className="on-art absolute left-[6%] top-[11%] max-w-[38%]">
+        <p className="font-serif text-2xl font-semibold leading-tight md:text-3xl">Gramática</p>
+        <p className="mt-1 text-sm leading-snug md:text-base">{sheets.length} sheets from your notes</p>
+      </div>
+    </div>
     <ul className="mt-4 space-y-3">
       {sheets.map((s, i) => (
         <li key={s.id}>
@@ -253,6 +262,7 @@ function Grammar() {
         </li>
       ))}
     </ul>
+    </>
   )
 }
 

@@ -4,7 +4,8 @@
 - [x] Vite + React + TS scaffold, Tailwind v4, design tokens (light/dark), Lora + Inter fonts
 - [x] App shell: iPhone bottom tab bar (safe areas) + desktop sidebar; 5 sections with empty states
 - [x] Dexie database v1 + persistent storage request
-- [x] PWA: manifest, apple-touch-icon, offline app shell, placeholder icon
+- [x] PWA: manifest, apple-touch-icon, offline app shell
+- [x] Brand art: real app icon + 11 illustrations (welcome tour, empty states, Grammar header, offline notice, practice cards), paper grain
 - [x] GitHub Actions: checks + deploy to GitHub Pages
 
 ## Phase 1 — Notebook core

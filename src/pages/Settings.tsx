@@ -1,9 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Download, Loader2, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
+import { Art } from '../components/Art'
 import { Button, Card, PageHeader, SectionTitle, Segmented } from '../components/ui'
-import { importBackup, parseBackup, saveBackupFile } from '../lib/backup'
+import { saveBackupFile } from '../lib/backup'
+import { importFromFile } from '../lib/importFile'
 import { db } from '../lib/db'
 import { setPrefs, usePrefs, type StudyLang, type Theme } from '../lib/prefs'
 import { toast } from '../lib/toast'
@@ -28,12 +30,7 @@ export function SettingsPage() {
     setBusy('import')
     setResult(null)
     try {
-      const r = await importBackup(parseBackup(await file.text()))
-      const parts = [`${r.words} words`, r.lessons && `${r.lessons} lessons`, r.sheets && `${r.sheets} grammar sheets`]
-      setResult(
-        `Imported ${parts.filter(Boolean).join(', ')}.` +
-          (r.skipped ? ` Skipped ${r.skipped} you already had.` : ''),
-      )
+      setResult(await importFromFile(file))
       toast('¡Listo! Import finished')
     } catch (e) {
       setResult((e as Error).message)
@@ -129,10 +126,16 @@ export function SettingsPage() {
       </Card>
 
       <SectionTitle>About</SectionTitle>
-      <Card>
-        <p className="text-[15px] leading-relaxed text-ink-soft">
-          Español for Dummies works offline. Always open it from your home-screen icon so it's always the same notebook.
-        </p>
+      <Card className="flex items-center gap-4">
+        <Art name="logomark" className="w-20 shrink-0" />
+        <div>
+          <p className="text-[15px] leading-relaxed text-ink-soft">
+            Español for Dummies works offline. Always open it from your home-screen icon so it's always the same notebook.
+          </p>
+          <Link to="/welcome" className="mt-2 inline-block min-h-9 py-1 text-sm font-semibold text-primary">
+            Show the welcome tour
+          </Link>
+        </div>
       </Card>
     </>
   )
