@@ -1,0 +1,12 @@
+# Libreta (working name): a Spanish learning notebook
+
+A personal, installable web app for learning Spanish alongside real lessons:
+capture words by typing or photographing your notes, organise them by lesson,
+review them with spaced repetition (FSRS), and track your progress.
+
+- **Project instructions:** [`CLAUDE.md`](CLAUDE.md)
+- **Kickoff prompt:** [`docs/KICKOFF_PROMPT.md`](docs/KICKOFF_PROMPT.md)
+- **Image prompts (ChatGPT):** [`docs/IMAGE_PROMPTS.md`](docs/IMAGE_PROMPTS.md)
+- **Decisions log:** [`docs/DECISIONS.md`](docs/DECISIONS.md)
+
+Status: planning. Phase 0 (foundations) has not started yet.
