@@ -109,7 +109,7 @@ export function Review() {
       <SectionTitle>Practice</SectionTitle>
       <div className="grid grid-cols-2 gap-3">
         <PracticeCard art="verbs" title="Verb trainer" text="Conjugate yo … ellos" to="/practice/verbs" />
-        <PracticeCard art="numbersTime" title="Numbers & time" text="Write them in Spanish" />
+        <PracticeCard art="numbersTime" title="Numbers & time" text="Write them in Spanish" to="/practice/numbers" />
       </div>
     </>
   )

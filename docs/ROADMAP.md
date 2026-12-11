@@ -23,7 +23,7 @@
 - [x] Starter pack built from the notes (352 words + 12 grammar sheets), delivered as a private import file, not committed
 - [x] Grammar sheets section (rule, table, examples, traps)
 - [x] Verb trainer (present tense, vosotros): regular, reflexive, shoe verbs, -zco, -go, irregular; one form or whole table; rule hints
-- [ ] Numbers & time trainer
+- [x] Numbers & time trainer: number → words (up to 12 000), words → number (with audio), clock → Spanish time (y cuarto, menos cuarto, de la tarde)
 - [ ] Exercise types: fill-in-the-blank, translate BG→ES, choice, matching
 - [x] Paste a list with checkbox review (Live Text workflow): articles, gender pairs, plural-only nouns, verb/phrase guess, look-alike fix, duplicates, lesson, undo
 - [ ] Importer for the owner's files (CSV/Excel/text)
