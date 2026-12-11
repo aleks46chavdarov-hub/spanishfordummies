@@ -2,8 +2,14 @@
 
 | Date | Decision | Why |
 |---|---|---|
-| 2026-12-11 | Build as a local-first PWA (Vite + React + TS), not a native app | Works on phone and desktop from one codebase, installable, offline, free to host |
+| 2026-12-11 | Local-first PWA (Vite + React + TS), not a native app | One codebase, installable on iPhone, offline, free |
 | 2026-12-11 | FSRS (`ts-fsrs`) for scheduling, not SM-2 | Better recall prediction and fewer reviews for the same retention; Anki now offers FSRS |
-| 2026-12-11 | Photo → words through a vision LLM (Claude API) behind a serverless function; manual entry always available | Tesseract-style OCR is weak on handwriting; the API key must never reach the browser |
-| 2026-12-11 | Working name "Libreta"; avoid "For Dummies" in public branding | "For Dummies" is a Wiley trademark |
-| 2026-12-11 | Personal study files are not committed to the repo | The repo is public |
+| 2026-12-11 | Personal study files are never committed | The repo is public |
+| 2026-12-11 | Name: "Español for Dummies" (owner's choice); our own visual identity, no Wiley trade dress | Personal, non-commercial use |
+| 2026-12-11 | iPhone-first; secondary desktop | Owner uses it mostly on iPhone |
+| 2026-12-11 | Translations in EN **and** BG; the learner chooses the study language | Owner is a Bulgarian speaker who also uses English |
+| 2026-12-11 | Spain Spanish (`es-ES`, vosotros) | Owner learns Spain Spanish |
+| 2026-12-11 | **Free only**: no paid APIs, no backend. Photo capture = Live Text paste + Tesseract.js + ChatGPT bridge | Owner's budget; vision LLM API dropped |
+| 2026-12-11 | Hosting on **GitHub Pages** via Actions; push to `main` deploys | Free, no extra accounts, Claude can deploy it |
+| 2026-12-11 | No streaks; a progress **calendar** + level estimate instead | Owner's preference |
+| 2026-12-11 | Fonts Lora + Inter (both with Cyrillic), replacing Fraunces | Fraunces has no Cyrillic glyphs for Bulgarian |

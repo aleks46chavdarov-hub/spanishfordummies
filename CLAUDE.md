@@ -8,16 +8,19 @@
 
 ## 1. Product in one sentence
 
-A personal, installable web app (PWA) that is **the best notebook for learning Spanish**:
+A personal, installable web app (PWA) that is **the best notebook for learning Spanish (Spain)**:
 capture words in seconds (typed or from a photo), keep them organised by lesson,
-review them with a modern spaced-repetition algorithm, and see real progress over time.
+review them with a modern spaced-repetition algorithm, and see on a calendar where your knowledge stands.
 
-**Working name:** `Libreta` (Spanish for "little notebook"). Placeholder until the owner confirms.
-Do **not** use "For Dummies" in the public product name or branding — it is a registered trademark of John Wiley & Sons.
-The repo name is fine.
+**Name:** **Español for Dummies** (owner's choice, personal non-commercial use). Home-screen short name: **Español**.
+Do not imitate the trade dress of the Wiley "For Dummies" books (yellow/black covers, the "Dummies man" character).
+Our own visual identity is in §6.
 
-**Primary user:** one adult learner who takes Spanish lessons and wants a companion app
-for notes, vocabulary, and progress tracking. Mobile (in class, on the go) **and** desktop (at home).
+**User:** one adult learner (the owner), taking Spanish lessons, native Bulgarian speaker who also uses English.
+- Uses it **almost entirely on iPhone**, installed to the home screen (Safari PWA). Desktop is secondary.
+- Translations in **English and Bulgarian**. The learner chooses which one to study: ES↔EN or ES↔BG.
+- Variant: **Spain Spanish** (vosotros, Spain vocabulary, `es-ES` voice).
+- Level: unknown for now. The owner will send their notes later; we estimate the level from them.
 
 ---
 
@@ -27,163 +30,159 @@ for notes, vocabulary, and progress tracking. Mobile (in class, on the go) **and
    Never lose input: autosave drafts, work offline, undo instead of "Are you sure?" dialogs.
 2. **It's *my* words.** Content comes from the learner's own lessons, not a generic course.
    Personal context (lesson, date, example sentence, photo) is kept with every word.
-3. **Short, honest review.** Review sessions are short (default 20 cards, about 5 minutes) and
-   scheduled by FSRS. No guilt mechanics. Streaks are optional, with "rest days".
-4. **Spanish-aware everywhere.** Accents, ñ, ¿¡, gender/articles, verb forms, and regional variants
-   are handled properly, not as an afterthought.
-5. **Calm, premium UI.** Feels like a beautiful paper notebook, not an arcade game.
-   Mobile-first, thumb-friendly, accessible (WCAG 2.2 AA), fast, works offline.
+3. **Short, honest review.** Review sessions are short (default 20 cards, about 5 minutes) and scheduled by FSRS.
+   **No streaks, no guilt mechanics.** Progress is shown on a calendar plus level indicators instead.
+4. **Spanish-aware everywhere.** Accents, ñ, ¿¡, gender/articles, verb forms, vosotros: handled properly.
+5. **Calm, premium, iPhone-native feel.** Like a beautiful paper notebook. Thumb-friendly, accessible (WCAG 2.2 AA), fast, offline.
+6. **Free forever.** No paid services, no API keys. Everything runs on the phone or uses free, keyless services.
+7. **Iterate.** The owner expects to refine features as we go. Ship small, show it, adjust.
 
 ---
 
 ## 3. Feature scope
 
-### MVP (must-have)
-- **Quick Add**: type Spanish *or* English. The app detects which language you typed and suggests the translation,
-  part of speech, gender + article (el/la), plural, and an example sentence. All suggestions are editable before saving.
-  It warns about duplicates.
-- **Photo Capture**: take or upload a photo (notebook page, whiteboard, textbook, worksheet). The app extracts
-  word pairs and phrases into a **review list with checkboxes**. You fix or deselect items, then save them in bulk to a lesson.
-  The original photo stays attached to the lesson.
-- **Notebook**: browse by Lesson, Tag, Type (noun/verb/adjective/phrase/expression), Status (new/learning/known).
-  Instant search ignores accents (`manana` finds `mañana`) and works in both directions.
-- **Lessons**: each lesson has a date, title/topic, free-form rich-text notes (grammar explanations, teacher tips),
-  photos, and its words.
-- **Review (flashcards)**: FSRS scheduling (`ts-fsrs`). Both directions (ES→EN, EN→ES). Modes: flip card, type the answer
-  (accent-tolerant, but flags "mind the accent"), multiple choice. Audio pronunciation through the Web Speech API.
-- **Progress**: words added, words "known" (mature), reviews per day (heatmap), retention rate,
-  mastery per lesson, and a list of "trouble words".
-- **Accent bar**: on-screen buttons for á é í ó ú ü ñ ¿ ¡ above every Spanish input (essential on desktop).
-- **Import / Export**: import the learner's existing material (CSV/Excel/text, or photos in bulk); export everything as JSON + CSV.
-- **Offline + installable**: works without internet (except AI features, which queue).
+### MVP
+- **Quick Add**: type a Spanish word (or EN/BG). Fill in EN and/or BG translations, type, gender + article (el/la), plural, example.
+  Free translation suggestions when online (see §7). Everything stays editable. Duplicate warning.
+- **Photo / bulk capture (free)**, with three ways in:
+  1. **Paste a list**: the user copies text from a photo with iPhone **Live Text** (Camera/Photos → select text → Copy),
+     pastes it, and the app parses lines like `la casa - house - къща` into a **checkbox review list**.
+  2. **On-device OCR** with Tesseract.js (Spanish model, lazy-loaded, cached offline). Good for printed text, weak on handwriting.
+  3. **ChatGPT bridge**: the app copies a ready-made prompt; the user sends it plus the photo to ChatGPT (free account works).
+     ChatGPT returns a formatted list, which the user pastes back in way 1. Best for handwriting.
+  The original photo can be attached to the lesson.
+- **Notebook**: browse by Lesson, Tag, Type, Status (new/learning/known). Instant search that ignores accents
+  (`manana` finds `mañana`) in ES, EN and BG (Cyrillic).
+- **Lessons**: date, title/topic, free-form notes (grammar, teacher tips), photos, words.
+- **Review (flashcards)**: FSRS (`ts-fsrs`). The user picks the language (EN or BG) and the direction (ES→X, X→ES, mixed).
+  Modes: flip, type the answer (accent-tolerant but flags "mind the accent"), multiple choice. `es-ES` pronunciation.
+- **Progress, with a calendar instead of streaks**: a month calendar where each day shows lessons attended, words added and
+  reviews done (tap a day to see details). Also: total words, known words, retention, mastery per lesson,
+  trouble words, and an estimated CEFR level band that we calibrate together.
+- **Accent bar**: buttons for á é í ó ú ü ñ ¿ ¡ above Spanish inputs.
+- **Backup**: export/import everything as a JSON file (saved to iPhone Files / iCloud Drive). Import from CSV/Excel/text.
+- **Offline + installable** on iPhone.
 
-### Later (nice-to-have, in rough order)
-- Sync across devices and an account (see §5, depends on the owner's answers).
-- Verb conjugation tables and drills (generated by AI, then stored).
-- "Before class" recap: what you learned last lesson, plus words that are due.
-- AI-generated practice from *your own* words: fill-in-the-blank, sentence building, short reading texts.
-- Grammar notes library (ser/estar, por/para, subjunctive…) linked to the example words.
-- Voice capture (speech-to-text for adding words).
+### Later
+- Optional sync (free) through backup files in iCloud Drive; a real account/sync only if ever needed.
+- Verb conjugation tables + drills (Spain forms incl. vosotros), from a free bundled data set.
+- "Before class" recap. Grammar notes library linked to words. Voice capture (iOS dictation already works in inputs).
 
-### Explicit non-goals (for now)
-Social features, leaderboards, public course content, native iOS/Android apps.
-
----
-
-## 4. Tech stack (decided defaults; change only with a logged decision)
-
-| Concern | Choice | Why |
-|---|---|---|
-| Framework | **Vite + React + TypeScript (strict)** | Fast, simple, huge ecosystem |
-| Styling | **Tailwind CSS v4** + design tokens (CSS variables) | Consistent design system, dark mode |
-| UI primitives | **Radix UI** (shadcn/ui-style components, owned in repo) | Accessible by default |
-| Icons | **Lucide** | Consistent UI icons. Never use AI-generated images for UI icons |
-| Local data | **Dexie.js (IndexedDB)**, local-first | Instant, offline, no server needed for core use |
-| Spaced repetition | **ts-fsrs** (FSRS) | More accurate than SM-2 (Anki's default now) |
-| PWA | **vite-plugin-pwa** (Workbox) | Installable on phone home screen, offline |
-| Routing | React Router | |
-| State | Dexie live queries + small Zustand store for UI state | |
-| AI (photo → words, enrichment) | **Claude API** via a serverless function (key never in the browser) | Vision LLMs read handwriting far better than Tesseract |
-| Pronunciation | Web Speech API (`speechSynthesis`, es-ES / es-MX voice) | Free, offline on most devices |
-| Hosting | **Vercel** (or Cloudflare Pages) | Free tier, serverless functions, preview URLs per branch |
-| Sync (phase 5) | **Supabase** (Postgres + Auth + Storage) | Only if multi-device is wanted |
-| Tests | **Vitest** + Testing Library; **Playwright** for e2e and screenshots | |
-| Quality | ESLint, Prettier, `tsc --noEmit`, axe accessibility checks | |
-
-Fonts: self-hosted through `@fontsource` (works offline). Proposed: **Fraunces** (headings, warm serif) + **Inter** (UI/body).
-Both have full Spanish diacritic support.
+### Non-goals
+Social features, leaderboards, streaks, paid AI, native App Store app.
 
 ---
 
-## 5. Data model (initial; evolves via migrations in Dexie)
+## 4. Tech stack (change only with a logged decision)
+
+| Concern | Choice |
+|---|---|
+| Framework | **Vite + React + TypeScript (strict)** |
+| Styling | **Tailwind CSS v4** + design tokens (CSS variables), light + dark |
+| UI primitives | Radix UI where needed (dialogs, menus), components owned in repo |
+| Icons | **Lucide** (never AI-generated images for UI icons) |
+| Local data | **Dexie.js (IndexedDB)**, local-first, `navigator.storage.persist()` |
+| Spaced repetition | **ts-fsrs** |
+| PWA | **vite-plugin-pwa** (Workbox), offline app shell |
+| Routing | React Router (`BrowserRouter` with `basename` = Vite `BASE_URL`, `404.html` SPA fallback) |
+| OCR | **Tesseract.js** (lazy-loaded, Spanish traineddata) |
+| Translation suggestions | Free keyless API (MyMemory) called from the browser, only when online; manual entry always works |
+| Pronunciation | Web Speech API, `es-ES` voice |
+| Hosting | **GitHub Pages**, deployed by GitHub Actions on every push to `main` |
+| Tests | Vitest + Testing Library; Playwright screenshots (iPhone emulation + desktop) |
+| Quality | ESLint, `tsc --noEmit`, axe checks |
+
+Fonts (self-hosted through `@fontsource`, work offline, **must include Cyrillic** for Bulgarian):
+**Lora** (headings, warm serif) + **Inter** (UI/body).
+
+---
+
+## 5. Data model (initial; evolves via Dexie migrations)
 
 ```ts
-Entry {            // one word / phrase / expression
-  id, spanish, english, type: 'noun'|'verb'|'adjective'|'adverb'|'phrase'|'expression'|'other',
+Entry {
+  id, spanish, en?: string, bg?: string,
+  type: 'noun'|'verb'|'adjective'|'adverb'|'phrase'|'expression'|'other',
   gender?: 'm'|'f'|'mf', article?: 'el'|'la'|'los'|'las', plural?,
-  exampleEs?, exampleEn?, notes?, tags: string[], lessonId?,
-  source: 'typed'|'photo'|'import'|'ai', region?: 'es'|'latam'|'both',
-  createdAt, updatedAt, archived: boolean
+  exampleEs?, exampleEn?, exampleBg?, notes?, tags: string[], lessonId?,
+  source: 'typed'|'paste'|'ocr'|'import', createdAt, updatedAt, archived: boolean
 }
-Card { id, entryId, direction: 'es-en'|'en-es', fsrs: <ts-fsrs Card fields>, suspended: boolean }
-ReviewLog { id, cardId, rating, reviewedAt, elapsedMs, mode: 'flip'|'type'|'choice' }
-Lesson { id, date, title, notesRichText, photoIds: string[], createdAt }
-Photo { id, blob, lessonId?, extractedAt?, extractionStatus }
-Settings { targetRetention: 0.9, dailyNewLimit, sessionSize, voice, theme, region, streaksEnabled }
+Card { id, entryId, lang: 'en'|'bg', direction: 'from-es'|'to-es', fsrs: <ts-fsrs Card>, suspended }
+  // Created only for languages that have a translation.
+ReviewLog { id, cardId, rating, reviewedAt, elapsedMs, mode }
+Lesson { id, date, title, notes, photoIds, createdAt }
+Photo { id, blob, lessonId?, createdAt }
+DayLog (derived from logs, for the calendar)
+Settings { studyLang: 'en'|'bg', direction, targetRetention: 0.9, dailyNewLimit, sessionSize, theme }
 ```
-
-Rules:
-- Accent-insensitive comparisons use `normalize('NFD').replace(/\p{Diacritic}/gu,'')` and are lower-cased.
-  The **stored** text always keeps the accents.
-- Each Entry creates two Cards (both directions). Suspend either direction separately.
-- Every schema change gets a Dexie version bump with a migration. Never drop user data.
+- Accent-insensitive comparisons: `s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase()`.
+  Careful: NFD would turn Bulgarian **й** into **и**. Normalise Spanish/Latin text only, or recompose Cyrillic.
+  Stored text always keeps its accents.
+- Every schema change = a Dexie version bump with a migration. Never drop user data.
 
 ---
 
-## 6. UX / UI standards ("master level" checklist)
+## 6. UX / UI standards
 
-**Navigation (mobile):** bottom tab bar with `Today · Notebook · (+) Add · Review · Progress`.
-The central **+** opens Quick Add as a bottom sheet, with a "📷 Photo" option. Desktop: left sidebar and the same 5 areas.
-Keyboard shortcuts on desktop: `N` = new word, `/` = search, `Space` = flip, `1–4` = rate.
+**Identity:** a warm "Spanish paper notebook": cream paper, ink navy, terracotta (Spanish roof tiles) and saffron (paella, sun).
+Palette: Paper `#F7F1E5`, Ink `#1F2A44`, Terracotta `#C8553D` (primary), Saffron `#E9A23B`, Olive `#6B8F4E` (success),
+Brick `#A23B2A` (error). Dark mode: deep ink background, warm cream text. All text meets AA contrast
+(use the darker terracotta `#B2472F` for text on cream when needed).
 
-**Today screen:** one clear primary action ("Review 14 cards · ~4 min"), then "Recently added", then "Last lesson".
+**Navigation (iPhone):** bottom tab bar `Today · Notebook · (+) · Review · Progress`. The central **+** opens the Add sheet
+(Type · Paste list · Photo). Desktop: left sidebar with the same areas, plus shortcuts (`N` new, `/` search, `Space` flip, `1–4` rate).
 
-**Every screen must have:**
-- A designed **empty state** (illustration, one sentence, one action). No dead ends.
-- Loading skeletons (not spinners) for anything over 300 ms.
-- Clear error states with a recovery action.
-- Undo toasts for destructive actions.
+**iPhone specifics (must-do):**
+- `viewport-fit=cover` and safe-area padding (`env(safe-area-inset-*)`) around the notch and home indicator.
+- Inputs use a font-size of **≥ 16px** (otherwise iOS zooms in). Use correct `lang`, `autocapitalize`, `autocorrect` and `inputmode` per field
+  (Spanish fields: `lang="es"`, autocorrect off).
+- Apple touch icon (180px), `apple-mobile-web-app-capable`, status bar style, theme-color for light and dark.
+- Camera: `<input type="file" accept="image/*" capture="environment">`.
+- `speechSynthesis` only starts from a user tap.
+- Data lives in the **installed** app's storage: always open it from the home-screen icon. Remind the user to export backups
+  (a monthly gentle reminder in Settings, not a nag).
 
-**Visual system:**
-- Palette (proposed): Paper `#F7F1E5`, Ink `#1F2A44`, Terracotta `#C8553D` (primary), Saffron `#E9A23B` (highlight),
-  Olive `#6B8F4E` (success), Brick `#A23B2A` (error). Dark mode has an ink background with warm text.
-  All text must meet contrast AA.
-- Spacing on an 4/8px scale. Radius 12–16px on cards. Soft shadows. Generous whitespace.
-- Motion: 150–250 ms ease-out, card flip about 300 ms; respect `prefers-reduced-motion`.
-- Tap targets ≥ 44×44 px. Primary actions sit in the thumb zone (bottom of the screen).
-- Noun gender colour cue (subtle): masculine = ink-blue chip, feminine = terracotta chip. This must **also** use text (el/la), not colour alone.
+**Every screen:** a designed empty state (illustration, one sentence, one action), skeletons for loads over 300 ms,
+error states with a recovery action, undo toasts for destructive actions.
 
-**Copy tone:** friendly, short, encouraging, never guilt-tripping. UI language is English, with Spanish flavour in small touches ("¡Bien hecho!").
+**Feel:** 4/8px spacing, 14–20px radii, soft shadows, generous whitespace. Motion 150–250 ms ease-out,
+card flip about 300 ms, respect `prefers-reduced-motion`. Tap targets ≥ 44px; primary actions in the thumb zone.
+Gender cue: masculine = ink chip "el", feminine = terracotta chip "la" (text always present, not colour alone).
+
+**Copy tone:** friendly, short, encouraging. UI in English with small Spanish touches ("¡Bien hecho!").
 
 ---
 
-## 7. AI features — rules
+## 7. Free-only rules
 
-- All AI calls go through a serverless endpoint (`/api/*`). The API key lives only in the host's environment variables.
-  **Never** put it in client code, the repo, or chat.
-- Photo extraction prompt returns **strict JSON** (validated with zod): `[{spanish, english, type, gender?, confidence}]`.
-  Low-confidence items are highlighted for the user to check. Never silently save AI output: the user always confirms.
-- Resize/compress photos client-side (max ~1600px, JPEG ~0.8) before upload to save cost.
-- Cache enrichment results; never call the AI twice for the same word.
-- If offline or the AI is unavailable: manual entry still works fully, and photos are queued for later.
-- Model choice: use the current recommended Claude model for vision + JSON (check the `claude-api` skill before writing API code).
+- **No paid APIs, no API keys, no backend.** The app is a static site on GitHub Pages.
+- Free external services (e.g. the MyMemory translation API) are called from the browser only when online, only send the single word/phrase,
+  and must fail gracefully: manual entry always works. Cache results locally.
+- Heavy assets (Tesseract model) are lazy-loaded and cached for offline use.
+- The owner has ChatGPT (and a friend with ChatGPT Pro). Use it as an optional "bridge": the app generates prompts, and the user pastes back the results.
 
 ---
 
 ## 8. Workflow rules for Claude
 
-- Work in small, reviewable steps. One feature = one commit (or a few), with clear messages.
-- Before calling a task done, run: `npm run typecheck && npm run lint && npm test && npm run build`.
-- For any UI change: take Playwright screenshots at **mobile 390×844** and **desktop 1440×900**, in light **and** dark mode,
-  and look at them before saying it's done. Run an axe accessibility check on new screens.
-- Keep `docs/DECISIONS.md` (short log: date, decision, why) and `docs/ROADMAP.md` (phase checklist) up to date.
-- Never commit secrets, `.env` files, or the owner's personal study files/photos (the repo is **public**; personal data goes into the app, not the repo).
-- Ask before adding any paid service, a new major dependency, or changing the stack in §4.
-- When an image asset is needed, write a ChatGPT prompt into `docs/IMAGE_PROMPTS.md` and tell the owner. Use a placeholder until it arrives.
+- Small, reviewable steps; clear commit messages. **Push to `main`** once checks pass (the owner's choice). Every push deploys.
+- Before calling something done: `npm run typecheck && npm run lint && npm test && npm run build`.
+- For UI changes: take Playwright screenshots with **iPhone emulation (390×844)** and desktop 1440×900, light and dark mode, then look at them.
+  Run axe on new screens.
+- Keep `docs/DECISIONS.md` and `docs/ROADMAP.md` up to date.
+- Never commit secrets or the owner's personal study files/photos (the repo is public; personal data lives only in the app on the phone).
+- Ask before adding a major dependency or changing §4.
+- Image assets: prompts live in `docs/IMAGE_PROMPTS.md` (+ PDF/TXT copies). Use placeholders until the real images arrive.
   Final assets go in `public/brand/` and `src/assets/illustrations/`.
-- Explain things in plain language to the owner: they are the product owner, not necessarily a developer.
+- Explain things in plain language. The owner is the product owner, not a developer.
 
 ---
 
-## 9. Roadmap (phases)
+## 9. Roadmap
 
-- **Phase 0, Foundations:** scaffold, design tokens, app shell + navigation, PWA manifest/offline, deploy pipeline, CI checks.
-- **Phase 1, Notebook core:** Quick Add (manual), word list, search, edit, lessons, accent bar, pronunciation.
-- **Phase 2, Your material + Photo Capture:** importer for the owner's existing files; AI photo → word list; AI enrichment.
-- **Phase 3, Review:** FSRS flashcards (flip/type/choice), session flow, settings.
-- **Phase 4, Progress:** dashboard, heatmap, per-lesson mastery, trouble words.
-- **Phase 5, Sync & backup:** export/import, optional Supabase account + multi-device sync.
-- **Phase 6, Extras:** conjugation drills, before-class recap, AI practice from your words.
+See `docs/ROADMAP.md` for the live checklist.
+0. Foundations · 1. Notebook core · 2. Your material + bulk/photo capture · 3. Review (FSRS) ·
+4. Progress calendar + level · 5. Backup/sync · 6. Extras.
 
-Definition of done for each phase: features work on a phone and a desktop, offline where applicable, checks pass,
-screenshots reviewed, deployed preview URL shared with the owner.
+Definition of done for each phase: works on iPhone (installed) and desktop, offline where it applies, checks pass,
+screenshots reviewed, deployed to GitHub Pages, and the owner told what to try.
