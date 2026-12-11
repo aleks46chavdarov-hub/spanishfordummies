@@ -22,7 +22,7 @@
 - [x] Review the owner's existing notes → level estimate: A1 (second half); new needs listed in CLAUDE.md §3
 - [x] Starter pack built from the notes (352 words + 12 grammar sheets), delivered as a private import file, not committed
 - [x] Grammar sheets section (rule, table, examples, traps)
-- [ ] Verb trainer (present tense: regular, reflexive, shoe verbs, -zco, -go, irregular)
+- [x] Verb trainer (present tense, vosotros): regular, reflexive, shoe verbs, -zco, -go, irregular; one form or whole table; rule hints
 - [ ] Numbers & time trainer
 - [ ] Exercise types: fill-in-the-blank, translate BG→ES, choice, matching
 - [x] Paste a list with checkbox review (Live Text workflow): articles, gender pairs, plural-only nouns, verb/phrase guess, look-alike fix, duplicates, lesson, undo

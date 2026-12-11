@@ -28,3 +28,5 @@
 | 2026-12-11 | CI on Node 24 | ts-fsrs v6 requires Node ≥ 24 |
 | 2026-12-11 | Paste a list is a two-step full screen (paste → check words), not a sheet | Lists need room to review and edit; nothing is added until the learner confirms |
 | 2026-12-11 | "From a photo" = Live Text + ChatGPT bridge guide on the same screen; on-device OCR later | Free and works today; Live Text is excellent for print, ChatGPT for handwriting |
+| 2026-12-11 | Conjugation engine: rules for regular verbs, explicit lists for stem-changers (no guessing: presentar stays regular), tables for irregulars; compounds only for safe roots (mantener, devolver, despedir…) | Correctness over coverage; every verb from the owner's notes verified |
+| 2026-12-11 | Verb trainer uses the notebook's verbs plus ~28 essential ones; no FSRS for conjugations (drills, not cards) | Keeps flashcards about vocabulary; drills are quick, repeatable practice |

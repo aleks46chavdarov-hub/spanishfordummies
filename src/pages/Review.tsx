@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import type { ArtName } from '../assets/art'
 import { Art } from '../components/Art'
 import { EmptyState } from '../components/EmptyState'
@@ -108,7 +108,7 @@ export function Review() {
 
       <SectionTitle>Practice</SectionTitle>
       <div className="grid grid-cols-2 gap-3">
-        <PracticeCard art="verbs" title="Verb trainer" text="Conjugate yo … ellos" />
+        <PracticeCard art="verbs" title="Verb trainer" text="Conjugate yo … ellos" to="/practice/verbs" />
         <PracticeCard art="numbersTime" title="Numbers & time" text="Write them in Spanish" />
       </div>
     </>
@@ -133,13 +133,21 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   )
 }
 
-function PracticeCard({ art, title, text }: { art: ArtName; title: string; text: string }) {
-  return (
-    <Card className="flex flex-col items-center p-4 text-center">
+function PracticeCard({ art, title, text, to }: { art: ArtName; title: string; text: string; to?: string }) {
+  const body = (
+    <>
       <Art name={art} className="w-28" />
       <h3 className="mt-2 font-serif text-lg font-semibold leading-tight">{title}</h3>
       <p className="mt-1 text-sm text-ink-soft">{text}</p>
-      <span className="mt-2 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-ink">Soon</span>
-    </Card>
+      {!to && <span className="mt-2 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-ink">Soon</span>}
+    </>
+  )
+  const style = 'flex h-full flex-col items-center rounded-3xl border border-line bg-surface p-4 text-center shadow-card'
+  return to ? (
+    <Link to={to} className={`${style} transition hover:bg-surface-2`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={style}>{body}</div>
   )
 }
