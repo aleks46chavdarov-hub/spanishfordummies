@@ -59,3 +59,16 @@
 - [x] One-time repair of words saved with the old form (escuchar saved as a noun → verb; "la casa" typed in the field → casa, feminine); pasted lists use the same engine
 - [x] Flashcard backs show the grammar at a glance (la casa → las casas; Regular -ar verb · yo escucho)
 - [ ] More tenses as the course advances (with the owner)
+
+## Phase 7 — Lessons page (the owner's request, 2026-12-12)
+- [x] A Lessons tab of its own (phone tab bar: Today · Notebook · (+) · Review · Lessons; Progress opens from Today's calendar icon and the Lessons page)
+- [x] Now studying: the latest lesson with its date ("Today", "3 days ago"), words, photos, files, how well its words are known, one-tap Photo · File · Word · Recap, and "Practise this lesson" (this lesson's verbs, matching exercises)
+- [x] Where you're at: course level, known words, lessons logged, and grammar practice scores per topic (weakest first, from the trainers and exercises), "Quick self-check"
+- [x] Grammar: the grammar sheets plus your own files (a grammar library, or kept with a lesson)
+- [x] Files for each lesson: Word, PDF, PowerPoint, Excel, text, pictures, recordings (up to 25 MB each); rename, move to another lesson or the library, delete with undo, share/open in another app
+- [x] Word files open inside the app, drawn like the page: headings with a contents list, lists, tables (merged cells, the table's own design and colours), colours and highlights (kept readable), pictures, text boxes, links; slides and Excel sheets as text; PDFs shown as they are
+- [x] "Find words" in a file → the Paste-a-list check screen (into its lesson)
+- [x] Search across lesson notes, grammar sheets, file names and the text inside Word / PowerPoint / Excel / text files (accents ignored)
+- [x] Verb trainer with only one lesson's verbs
+- [x] Backups include files and practice scores (format v4); deleting a lesson keeps its files in the library
+- [ ] Try with the owner's real Word files on the iPhone and tune

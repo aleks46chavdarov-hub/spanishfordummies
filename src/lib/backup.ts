@@ -1,14 +1,16 @@
-import { db, type Card, type Entry, type GrammarSheet, type Lesson, type Photo, type ReviewLog } from './db'
+import { db, type Card, type Entry, type FileKind, type GrammarSheet, type Lesson, type LessonFile, type Photo, type PracticeLog, type ReviewLog } from './db'
+import { fileKind, readFileText } from './files'
 import { blobToDataUrl, dataUrlToBlob } from './images'
 import { fold, tidy } from './text'
 import { setPrefs } from './prefs'
 import { fixWordDetails } from './wordFix'
+import { shareOrDownload } from './share'
 
 /** File format for backups and starter packs. */
 export interface BackupFile {
   format: 'espanol-for-dummies'
-  /** 1: words, lessons, grammar. 2: + flashcard progress (cards, review logs). 3: + lesson photos. */
-  version: 1 | 2 | 3
+  /** 1: words, lessons, grammar. 2: + flashcard progress (cards, review logs). 3: + lesson photos. 4: + lesson files, practice answers. */
+  version: 1 | 2 | 3 | 4
   kind: 'backup' | 'starter-pack'
   exportedAt: string
   entries: Partial<Entry>[]
@@ -17,6 +19,8 @@ export interface BackupFile {
   cards?: Card[]
   reviewLogs?: ReviewLog[]
   photos?: BackupPhoto[]
+  files?: BackupAttachment[]
+  practiceLogs?: PracticeLog[]
 }
 
 /** A lesson photo in a backup file: the picture (and its thumbnail) as data: URLs. */
@@ -28,6 +32,18 @@ export interface BackupPhoto {
   thumb?: string
 }
 
+/** A lesson or library file in a backup file: the file as a data: URL, plus the text read from it. */
+export interface BackupAttachment {
+  id: string
+  lessonId?: string
+  name: string
+  type: string
+  kind: FileKind
+  createdAt: number
+  data: string
+  text?: string
+}
+
 export interface ImportResult {
   words: number
   lessons: number
@@ -35,21 +51,24 @@ export interface ImportResult {
   skipped: number
   cards: number
   photos: number
+  files: number
 }
 
 export async function exportBackup(): Promise<BackupFile> {
-  const [entries, lessons, grammarSheets, cards, reviewLogs, photos] = await Promise.all([
+  const [entries, lessons, grammarSheets, cards, reviewLogs, photos, files, practiceLogs] = await Promise.all([
     db.entries.toArray(),
     db.lessons.toArray(),
     db.grammarSheets.toArray(),
     db.cards.toArray(),
     db.reviewLogs.toArray(),
     db.photos.toArray(),
+    db.files.toArray(),
+    db.practiceLogs.toArray(),
   ])
   const ids = new Set(entries.map((e) => e.id))
   return {
     format: 'espanol-for-dummies',
-    version: 3,
+    version: 4,
     kind: 'backup',
     exportedAt: new Date().toISOString(),
     entries,
@@ -58,7 +77,30 @@ export async function exportBackup(): Promise<BackupFile> {
     cards: cards.filter((c) => ids.has(c.entryId)),
     reviewLogs,
     photos: await Promise.all(photos.map(encodePhoto)),
+    files: await Promise.all(files.map(encodeAttachment)),
+    practiceLogs,
   }
+}
+
+export async function encodeAttachment(f: LessonFile): Promise<BackupAttachment> {
+  return { id: f.id, lessonId: f.lessonId, name: f.name, type: f.type, kind: f.kind, createdAt: f.createdAt, data: await blobToDataUrl(f.blob), text: f.text }
+}
+
+/** A file from a backup, or null when it's damaged. Its text is read again if the backup didn't have it. */
+export async function decodeAttachment(a: BackupAttachment): Promise<LessonFile | null> {
+  if (!a?.id || !a.name || !a.data) return null
+  let blob: Blob
+  try {
+    blob = dataUrlToBlob(a.data)
+  } catch {
+    return null
+  }
+  const kind = a.kind ?? fileKind(a.name, a.type)
+  const f: LessonFile = { id: a.id, name: a.name, type: a.type ?? blob.type, size: blob.size, blob, kind, createdAt: a.createdAt ?? Date.now() }
+  if (a.lessonId) f.lessonId = a.lessonId
+  const text = a.text ?? (await readFileText(blob, kind))
+  if (text) f.text = text
+  return f
 }
 
 export async function encodePhoto(p: Photo): Promise<BackupPhoto> {
@@ -108,10 +150,16 @@ export function parseBackup(text: string): BackupFile {
  * Grammar sheets from the file replace older copies of the same sheet.
  */
 export async function importBackup(file: BackupFile): Promise<ImportResult> {
-  const result: ImportResult = { words: 0, lessons: 0, sheets: 0, skipped: 0, cards: 0, photos: 0 }
+  const result: ImportResult = { words: 0, lessons: 0, sheets: 0, skipped: 0, cards: 0, photos: 0, files: 0 }
   const now = Date.now()
+  // Files are unpacked first: reading a Word file's text can't happen inside a database transaction.
+  const incoming: LessonFile[] = []
+  for (const raw of file.files ?? []) {
+    const f = await decodeAttachment(raw)
+    if (f) incoming.push(f)
+  }
 
-  await db.transaction('rw', [db.entries, db.lessons, db.grammarSheets, db.cards, db.reviewLogs, db.photos], async () => {
+  await db.transaction('rw', [db.entries, db.lessons, db.grammarSheets, db.cards, db.reviewLogs, db.photos, db.files, db.practiceLogs], async () => {
     const existing = await db.entries.toArray()
     const ids = new Set(existing.map((e) => e.id))
     const keys = new Set(existing.map((e) => `${e.spanishFolded}|${e.type}`))
@@ -136,6 +184,18 @@ export async function importBackup(file: BackupFile): Promise<ImportResult> {
       if (!lesson.photoIds.includes(photo.id)) await db.lessons.update(lesson.id, { photoIds: [...lesson.photoIds, photo.id] })
       result.photos++
     }
+    // Lesson files: added when new. A file whose lesson isn't here goes to the grammar library.
+    const haveFiles = new Set(await db.files.toCollection().primaryKeys())
+    for (const f of incoming) {
+      if (haveFiles.has(f.id)) continue
+      if (f.lessonId && !(await db.lessons.get(f.lessonId))) delete f.lessonId
+      await db.files.add(f)
+      haveFiles.add(f.id)
+      result.files++
+    }
+    const havePractice = new Set(await db.practiceLogs.toCollection().primaryKeys())
+    await db.practiceLogs.bulkAdd((file.practiceLogs ?? []).filter((l) => l?.id && l.topic && !havePractice.has(l.id)))
+
     // New lessons only list photos that really arrived (older backups had no photos in them).
     for (const id of addedLessons) {
       const lesson = await db.lessons.get(id)
@@ -204,28 +264,13 @@ function reviveCard(c: Card): Card {
 
 /** Save a backup: the iPhone share sheet (to Files / iCloud Drive) when available, else a download. */
 export async function saveBackupFile(): Promise<'shared' | 'downloaded' | 'cancelled'> {
-  const how = await shareOrDownload()
+  const how = await shareBackup()
   if (how !== 'cancelled') setPrefs({ lastBackupAt: Date.now(), backupSnoozedUntil: 0 })
   return how
 }
 
-async function shareOrDownload(): Promise<'shared' | 'downloaded' | 'cancelled'> {
+async function shareBackup(): Promise<'shared' | 'downloaded' | 'cancelled'> {
   const data = await exportBackup()
   const name = `espanol-backup-${data.exportedAt.slice(0, 10)}.json`
-  const file = new File([JSON.stringify(data, null, 1)], name, { type: 'application/json' })
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: 'Español for Dummies backup' })
-      return 'shared'
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return 'cancelled'
-    }
-  }
-  const url = URL.createObjectURL(file)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
-  return 'downloaded'
+  return shareOrDownload(new File([JSON.stringify(data, null, 1)], name, { type: 'application/json' }), 'Español for Dummies backup')
 }

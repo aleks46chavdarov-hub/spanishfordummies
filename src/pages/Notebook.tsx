@@ -1,44 +1,27 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronRight, Plus, Search, SearchX } from 'lucide-react'
+import { Search, SearchX } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
-import { Art } from '../components/Art'
+import { Link, Navigate, useSearchParams } from 'react-router'
 import { EmptyState } from '../components/EmptyState'
 import { useSheet } from '../components/sheet-context'
-import { buttonClass } from '../components/button-class'
 import { Button, Card, PageHeader, Segmented } from '../components/ui'
 import { WordRow } from '../components/WordRow'
 import { db, type Entry } from '../lib/db'
 import { matchesQuery, sortKey } from '../lib/entries'
-import { createLesson, lessonDateLabel } from '../lib/lessons'
 import { statusByEntry, statusOf, type Status } from '../lib/progress'
 import { usePrefs } from '../lib/prefs'
 import { fold } from '../lib/text'
 
-type Tab = 'words' | 'lessons' | 'grammar'
-
 export function Notebook() {
-  const [params, setParams] = useSearchParams()
-  const tab = (params.get('tab') as Tab) || 'words'
-
+  const [params] = useSearchParams()
+  // Lessons and grammar moved to their own page (old links still work).
+  const tab = params.get('tab')
+  if (tab === 'lessons') return <Navigate to="/lessons" replace />
+  if (tab === 'grammar') return <Navigate to="/lessons#grammar" replace />
   return (
     <>
       <PageHeader title="Notebook" subtitle="Tu libreta" />
-      <div className="mt-3">
-        <Segmented<Tab>
-          label="Notebook section"
-          value={tab}
-          onChange={(v) => setParams(v === 'words' ? {} : { tab: v }, { replace: true })}
-          options={[
-            { value: 'words', label: 'Words' },
-            { value: 'lessons', label: 'Lessons' },
-            { value: 'grammar', label: 'Grammar' },
-          ]}
-        />
-      </div>
-      {tab === 'words' && <Words />}
-      {tab === 'lessons' && <Lessons />}
-      {tab === 'grammar' && <Grammar />}
+      <Words />
     </>
   )
 }
@@ -199,103 +182,6 @@ function Words() {
           </ul>
         </Card>
       )}
-    </>
-  )
-}
-
-function Lessons() {
-  const navigate = useNavigate()
-  const lessons = useLiveQuery(() => db.lessons.orderBy('date').reverse().toArray(), [])
-  const counts = useLiveQuery(async () => {
-    const m = new Map<string, number>()
-    await db.entries.each((e) => e.lessonId && m.set(e.lessonId, (m.get(e.lessonId) ?? 0) + 1))
-    return m
-  }, [])
-
-  const newLesson = async () => navigate(`/lessons/${await createLesson()}`)
-
-  if (lessons === undefined) return <ListSkeleton />
-  if (lessons.length === 0) {
-    return (
-      <EmptyState
-        art="onboardingProgress"
-        title="No lessons yet"
-        text="After each class, log a lesson: the date, your notes and the new words, all in one place."
-        action={<Button onClick={newLesson}>Log a lesson</Button>}
-      />
-    )
-  }
-  return (
-    <>
-      <Button variant="secondary" className="mt-4 w-full" onClick={newLesson}>
-        <Plus className="size-5" aria-hidden="true" /> Log a lesson
-      </Button>
-      <ul className="mt-4 space-y-3">
-        {lessons.map((l) => (
-          <li key={l.id}>
-            <Link to={`/lessons/${l.id}`} className="block">
-              <Card className="flex items-center gap-4 py-4 transition hover:bg-surface-2">
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium text-ink-soft">{lessonDateLabel(l.date)}</div>
-                  <div className="truncate font-serif text-lg font-semibold">{l.title}</div>
-                  <div className="text-sm text-ink-soft">
-                    {counts?.get(l.id) ?? 0} words{l.notes.trim() ? ' · notes' : ''}
-                  </div>
-                </div>
-                <ChevronRight className="size-5 shrink-0 text-ink-soft" aria-hidden="true" />
-              </Card>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
-  )
-}
-
-function Grammar() {
-  const sheets = useLiveQuery(() => db.grammarSheets.orderBy('order').toArray(), [])
-  if (sheets === undefined) return <ListSkeleton />
-  if (sheets.length === 0) {
-    return (
-      <EmptyState
-        art="grammar"
-        title="No grammar sheets yet"
-        text="Your grammar sheets (rules, tables, examples and traps) come with your starter pack."
-        action={
-          <Link to="/settings#data" className={buttonClass('secondary')}>
-            Import starter pack
-          </Link>
-        }
-      />
-    )
-  }
-  return (
-    <>
-    <div className="relative mt-4">
-      <Art name="grammar" className="w-full" />
-      <div className="on-art absolute left-[6%] top-[11%] max-w-[38%]">
-        <p className="font-serif text-2xl font-semibold leading-tight md:text-3xl">Gramática</p>
-        <p className="mt-1 text-sm leading-snug md:text-base">{sheets.length} sheets from your notes</p>
-      </div>
-    </div>
-    <ul className="mt-4 space-y-3">
-      {sheets.map((s, i) => (
-        <li key={s.id}>
-          <Link to={`/grammar/${s.id}`} className="block">
-            <Card className="flex items-center gap-4 py-4 transition hover:bg-surface-2">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft font-serif text-lg font-semibold">
-                {i + 1}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold leading-snug">{s.title}</div>
-                {s.subtitle && <div className="truncate text-sm text-ink-soft">{s.subtitle}</div>}
-              </div>
-              <ChevronRight className="size-5 shrink-0 text-ink-soft" aria-hidden="true" />
-            </Card>
-          </Link>
-        </li>
-      ))}
-    </ul>
     </>
   )
 }

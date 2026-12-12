@@ -19,6 +19,8 @@ const Exercises = named(() => import('./pages/Exercises'), 'Exercises')
 const Progress = named(() => import('./pages/Progress'), 'Progress')
 const SettingsPage = named(() => import('./pages/Settings'), 'SettingsPage')
 const LessonPage = named(() => import('./pages/LessonPage'), 'LessonPage')
+const Lessons = named(() => import('./pages/Lessons'), 'Lessons')
+const FilePage = named(() => import('./pages/FilePage'), 'FilePage')
 const GrammarPage = named(() => import('./pages/GrammarPage'), 'GrammarPage')
 
 export default function App() {
@@ -41,7 +43,9 @@ export default function App() {
               <Route path="review" element={<Review />} />
               <Route path="progress" element={<Progress />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="lessons" element={<Lessons />} />
               <Route path="lessons/:id" element={<LessonPage />} />
+              <Route path="files/:id" element={<FilePage />} />
               <Route path="grammar/:id" element={<GrammarPage />} />
               <Route path="*" element={<Today />} />
             </Route>

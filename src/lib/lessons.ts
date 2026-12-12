@@ -35,28 +35,51 @@ export interface DeletedLesson {
   lesson: Lesson
   entryIds: string[]
   photos: Photo[]
+  /** Files that moved to the grammar library. */
+  fileIds: string[]
 }
 
-/** Deletes a lesson and its photos (its words stay in the notebook). Returns what's needed for Undo. */
+/**
+ * Deletes a lesson and its photos. Its words stay in the notebook and its files move to the grammar library,
+ * so nothing you typed or saved is lost. Returns what's needed for Undo.
+ */
 export async function deleteLesson(id: string): Promise<DeletedLesson | undefined> {
-  const deleted = await db.transaction('rw', db.lessons, db.entries, db.photos, async () => {
+  const deleted = await db.transaction('rw', [db.lessons, db.entries, db.photos, db.files], async () => {
     const lesson = await db.lessons.get(id)
     if (!lesson) return undefined
     const entries = await db.entries.where('lessonId').equals(id).toArray()
     await db.entries.bulkPut(entries.map((e): Entry => ({ ...e, lessonId: undefined })))
     const photos = await db.photos.where('lessonId').equals(id).toArray()
     await db.photos.bulkDelete(photos.map((p) => p.id))
+    const fileIds = (await db.files.where('lessonId').equals(id).primaryKeys()) as string[]
+    await db.files.where('id').anyOf(fileIds).modify((f) => {
+      delete f.lessonId
+    })
     await db.lessons.delete(id)
-    return { lesson, entryIds: entries.map((e) => e.id), photos }
+    return { lesson, entryIds: entries.map((e) => e.id), photos, fileIds }
   })
   if (deleted) forgetPhotoUrls(deleted.photos.map((p) => p.id))
   return deleted
 }
 
-export async function restoreLesson({ lesson, entryIds, photos }: DeletedLesson) {
-  await db.transaction('rw', db.lessons, db.entries, db.photos, async () => {
+export async function restoreLesson({ lesson, entryIds, photos, fileIds }: DeletedLesson) {
+  await db.transaction('rw', [db.lessons, db.entries, db.photos, db.files], async () => {
     await db.lessons.put(lesson)
     await db.entries.where('id').anyOf(entryIds).modify({ lessonId: lesson.id })
     await db.photos.bulkPut(photos)
+    await db.files.where('id').anyOf(fileIds).modify({ lessonId: lesson.id })
   })
+}
+
+/** "Today", "Yesterday", "3 days ago", "2 weeks ago"… for a lesson date (yyyy-mm-dd). */
+export function lessonAgo(iso: string, now = new Date()): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() - new Date(y, m - 1, d).getTime()) / 86_400_000)
+  if (days === 0) return 'Today'
+  if (days === 1) return 'Yesterday'
+  if (days === -1) return 'Tomorrow'
+  if (days < 0) return `In ${-days} days`
+  if (days < 14) return `${days} days ago`
+  if (days < 60) return `${Math.round(days / 7)} weeks ago`
+  return `${Math.round(days / 30)} months ago`
 }

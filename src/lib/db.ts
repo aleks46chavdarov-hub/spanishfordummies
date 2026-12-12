@@ -111,6 +111,33 @@ export interface Photo {
   createdAt: number
 }
 
+export type FileKind = 'word' | 'pdf' | 'slides' | 'sheet' | 'text' | 'image' | 'audio' | 'other'
+
+/** A file kept with a lesson (Word, PDF, PowerPoint…), or in the grammar library when it has no lesson. */
+export interface LessonFile {
+  id: string
+  lessonId?: string
+  /** The file's name, e.g. "Ser y estar.docx". */
+  name: string
+  /** MIME type, e.g. application/pdf ('' when unknown). */
+  type: string
+  size: number
+  blob: Blob
+  kind: FileKind
+  /** The file's text (Word, PowerPoint, Excel and text files), for search and "Find words". */
+  text?: string
+  createdAt: number
+}
+
+/** One answer in a practice drill (exercises, verbs, numbers). Grammar scores on the Lessons page come from these. */
+export interface PracticeLog {
+  id: string
+  /** What was practised: 'ex:ser-estar', 'ex:verbs', 'verb:stem', 'num:time'… (see practiceLog.ts) */
+  topic: string
+  right: boolean
+  at: number
+}
+
 export const db = new Dexie('espanol-for-dummies') as Dexie & {
   entries: EntityTable<Entry, 'id'>
   cards: EntityTable<Card, 'id'>
@@ -118,6 +145,8 @@ export const db = new Dexie('espanol-for-dummies') as Dexie & {
   lessons: EntityTable<Lesson, 'id'>
   photos: EntityTable<Photo, 'id'>
   grammarSheets: EntityTable<GrammarSheet, 'id'>
+  files: EntityTable<LessonFile, 'id'>
+  practiceLogs: EntityTable<PracticeLog, 'id'>
 }
 
 // Every schema change = a new version with a migration. Never drop user data.
@@ -142,6 +171,11 @@ db.version(3)
         fixWordDetails(e)
       }),
   )
+// 4: lesson files (Word, PDF…) and practice answers.
+db.version(4).stores({
+  files: 'id, lessonId, createdAt',
+  practiceLogs: 'id, topic, at',
+})
 
 /** Ask the browser to keep our data even when the device is low on space. */
 export async function requestPersistentStorage(): Promise<boolean> {

@@ -34,3 +34,17 @@ export function practiceFor(sheet: { title: string; subtitle?: string }): Practi
   const rule = RULES.find((r) => r.test.test(text))
   return rule?.links ?? []
 }
+
+/**
+ * Every practice that fits a piece of material (a lesson's title, notes and files), in a fixed order,
+ * without repeats. Used for "Practise this" on lessons and files.
+ */
+export function practiceForText(text: string, limit = 4): PracticeLink[] {
+  const t = fold(text)
+  const out: PracticeLink[] = []
+  for (const rule of RULES) {
+    if (!rule.test.test(t)) continue
+    for (const link of rule.links) if (!out.some((l) => l.to === link.to)) out.push(link)
+  }
+  return out.slice(0, limit)
+}

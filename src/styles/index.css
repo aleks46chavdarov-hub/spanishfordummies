@@ -24,7 +24,7 @@
   --fem: #963722;          /* gender chip: la (AA on fem-soft) */
   --fem-soft: #f4dcd3;
   --shadow: 0 1px 2px rgb(31 42 68 / 0.06), 0 8px 24px -12px rgb(31 42 68 / 0.18);
-  --tabbar: rgb(255 253 248 / 0.86);
+  --tabbar: rgb(255 253 248 / 0.94);
 }
 
 
@@ -49,7 +49,7 @@
   --fem: #e58a6f;
   --fem-soft: #3a2a33;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
-  --tabbar: rgb(28 36 56 / 0.86);
+  --tabbar: rgb(28 36 56 / 0.94);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -74,7 +74,7 @@
     --fem: #e58a6f;
     --fem-soft: #3a2a33;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
-    --tabbar: rgb(28 36 56 / 0.86);
+    --tabbar: rgb(28 36 56 / 0.94);
   }
 }
 
@@ -187,6 +187,26 @@ dialog::backdrop {
 }
 /* Text that sits on an illustration stays dark ink in both themes. */
 .on-art { color: #1f2a44; }
+
+/* ───────────── Documents (Word files, slides, text) ───────────── */
+/* A document reads like a printed page in both themes: its own colours (a teacher's red, a yellow highlight)
+   were chosen for paper, so the page stays paper. Dark mode gets the warm cream of the illustration cards. */
+.paper {
+  --doc-ink: #1f2a44;
+  --doc-soft: #5a6275;
+  --doc-line: #ddd2bc;
+  --doc-fill: #efe6d4;
+  --doc-link: #b2472f;
+  background: #fffdf8;
+  color: var(--doc-ink);
+  color-scheme: light;
+}
+:root[data-theme='dark'] .paper { background: #f3ead8; --doc-fill: #e6dcc6; --doc-line: #d3c7ad; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .paper { background: #f3ead8; --doc-fill: #e6dcc6; --doc-line: #d3c7ad; }
+}
+.paper a { color: var(--doc-link); text-decoration: underline; text-underline-offset: 2px; }
+.paper :focus-visible { outline: 2px solid var(--doc-link); outline-offset: 2px; }
 
 /* ───────────── Form controls ───────────── */
 @layer components {

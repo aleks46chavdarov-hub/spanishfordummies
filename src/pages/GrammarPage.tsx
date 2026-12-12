@@ -16,7 +16,7 @@ export function GrammarPage() {
     return (
       <div className="py-16 text-center">
         <p className="font-serif text-xl font-semibold">Sheet not found.</p>
-        <Link to="/notebook?tab=grammar" className="mt-4 inline-block font-semibold text-primary">
+        <Link to="/lessons#grammar" className="mt-4 inline-block font-semibold text-primary">
           Back to grammar
         </Link>
       </div>
@@ -24,10 +24,7 @@ export function GrammarPage() {
   }
   return (
     <article className="pb-6">
-      <Link
-        to="/notebook?tab=grammar"
-        className="-ml-2 mt-3 inline-flex min-h-11 items-center gap-1 rounded-xl px-2 font-semibold text-primary md:mt-8"
-      >
+      <Link to="/lessons#grammar" className="-ml-2 mt-3 inline-flex min-h-11 items-center gap-1 rounded-xl px-2 font-semibold text-primary md:mt-8">
         <ChevronLeft className="size-5" aria-hidden="true" /> Grammar
       </Link>
       <h1 className="mt-1 font-serif text-[28px] font-semibold leading-tight">{sheet.title}</h1>

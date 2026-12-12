@@ -26,6 +26,7 @@ import {
   type Question,
   type Topic,
 } from '../lib/exercises'
+import { logPractice } from '../lib/practiceLog'
 import { usePrefs, type StudyLang } from '../lib/prefs'
 import { canSpeak, speak } from '../lib/speech'
 
@@ -85,7 +86,15 @@ export function Exercises() {
     if (i >= questions.length) return <Summary results={results} kind={kind} onAgain={start} onClose={backToSetup} />
     return (
       <PracticeFrame progress={i / questions.length} count={`${i + 1} / ${questions.length}`} onClose={backToSetup}>
-        <QuestionView key={i} q={questions[i]} lang={studyLang} onDone={(r) => setResults((rs) => [...rs, r])} />
+        <QuestionView
+          key={i}
+          q={questions[i]}
+          lang={studyLang}
+          onDone={(r) => {
+            setResults((rs) => [...rs, r])
+            void logPractice(`ex:${r.q.topic}`, r.right)
+          }}
+        />
       </PracticeFrame>
     )
   }

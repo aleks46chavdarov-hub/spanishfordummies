@@ -75,7 +75,7 @@ export function Progress() {
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat value={entries?.length} label="Words" to="/notebook" />
         <Stat value={entries && known} label="Known" to="/notebook?status=known" />
-        <Stat value={lessons?.length} label="Lessons" to="/notebook?tab=lessons" />
+        <Stat value={lessons?.length} label="Lessons" to="/lessons" />
         <Stat
           value={logs && (recent.pct === undefined ? '–' : pct(recent.pct))}
           label="Remembered"

@@ -57,7 +57,12 @@ Our own visual identity is in §6.
   The original photo can be attached to the lesson.
 - **Notebook**: browse by Lesson, Tag, Type, Status (new/learning/known). Instant search that ignores accents
   (`manana` finds `mañana`) in ES, EN and BG (Cyrillic).
-- **Lessons**: date, title/topic, free-form notes (grammar, teacher tips), photos, words.
+- **Lessons** (its own tab): date, title/topic, free-form notes (grammar, teacher tips), photos, files, words.
+  The Lessons page shows what you're studying now (with one-tap Photo · File · Word · Recap and matching practice),
+  where you're at (course level, known words, grammar practice scores per topic), the grammar sheets plus your own files,
+  and every lesson by month. Files (Word, PDF, PowerPoint, Excel, text, pictures, recordings) are kept with a lesson or in
+  the grammar library; Word files open inside the app with their headings, tables and colours; search covers notes,
+  sheets, file names and the text inside files; "Find words" turns a file's lines into the paste-list check screen.
 - **Review (flashcards)**: FSRS (`ts-fsrs`). The user picks the language (EN or BG) and the direction (ES→X, X→ES, mixed).
   Modes: flip, type the answer (accent-tolerant but flags "mind the accent"), multiple choice. `es-ES` pronunciation.
 - **Progress, with a calendar instead of streaks**: a month calendar where each day shows lessons attended, words added and
@@ -132,6 +137,8 @@ ReviewLog { id, cardId, rating, reviewedAt, elapsedMs, mode }
 Lesson { id, date, title, notes, photoIds, createdAt }
 GrammarSheet { id, order, title, subtitle?, blocks: (h | p | tip | table | ex | trap)[], tags }
 Photo { id, blob (≤ 2000 px), thumb? (360 px), lessonId?, createdAt }
+LessonFile { id, lessonId? (none = grammar library), name, type, size, blob (≤ 25 MB), kind: 'word'|'pdf'|'slides'|'sheet'|'text'|'image'|'audio'|'other', text? (read once, for search), createdAt }
+PracticeLog { id, topic ('ex:<topic>', 'verb:<group>', 'num:<mode>'), right, at }   // grammar practice scores
 DayLog (derived from logs, for the calendar)
 Settings { studyLang: 'en'|'bg', direction, targetRetention: 0.9, dailyNewLimit, sessionSize, theme }
 ```
@@ -139,7 +146,7 @@ Settings { studyLang: 'en'|'bg', direction, targetRetention: 0.9, dailyNewLimit,
   Careful: NFD would turn Bulgarian **й** into **и**. Normalise Spanish/Latin text only, or recompose Cyrillic.
   Stored text always keeps its accents.
 - Every schema change = a Dexie version bump with a migration. Never drop user data.
-- Backup/starter-pack file format: `src/lib/backup.ts` (`format: 'espanol-for-dummies'`, version 3 includes lesson photos). Import never overwrites existing words or photos.
+- Backup/starter-pack file format: `src/lib/backup.ts` (`format: 'espanol-for-dummies'`, version 3 adds lesson photos, version 4 adds lesson files and practice logs). Import never overwrites existing words, photos or files.
 - The owner's starter pack is generated outside the repo (private) and imported on the phone.
 
 ---
@@ -151,7 +158,8 @@ Palette: Paper `#F7F1E5`, Ink `#1F2A44`, Terracotta `#C8553D` (primary), Saffron
 Brick `#A23B2A` (error). Dark mode: deep ink background, warm cream text. All text meets AA contrast
 (use the darker terracotta `#B2472F` for text on cream when needed).
 
-**Navigation (iPhone):** bottom tab bar `Today · Notebook · (+) · Review · Progress`. The central **+** opens the Add sheet
+**Navigation (iPhone):** bottom tab bar `Today · Notebook · (+) · Review · Lessons` (Progress opens from Today's calendar icon
+and the Lessons page). The central **+** opens the Add sheet
 (Type · Paste list · Photo). Desktop: left sidebar with the same areas, plus shortcuts (`N` new, `/` search, `Space` flip, `1–4` rate).
 
 **iPhone specifics (must-do):**

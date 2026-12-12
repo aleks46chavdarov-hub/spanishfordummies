@@ -19,6 +19,7 @@ import {
 import { db } from '../lib/db'
 import { usePrefs } from '../lib/prefs'
 import { canSpeak, speak } from '../lib/speech'
+import { logPractice } from '../lib/practiceLog'
 
 type Filter = VerbGroup | 'reflexive'
 type TrainerMode = 'one' | 'table'
@@ -59,18 +60,25 @@ export function VerbTrainer() {
   const [results, setResults] = useState<Result[]>([])
 
   const notebookVerbs = useLiveQuery(() => db.entries.where('type').equals('verb').toArray(), [])
+  // ?lesson= comes from "This lesson's verbs" on the Lessons page: only that lesson's verbs.
+  const [lessonId, setLessonId] = useState(() => params.get('lesson'))
+  const lesson = useLiveQuery(() => (lessonId ? db.lessons.get(lessonId) : undefined), [lessonId])
   const verbs = useMemo<Verb[]>(() => {
     const out = new Map<string, Verb>()
     for (const e of notebookVerbs ?? []) {
+      if (lessonId && e.lessonId !== lessonId) continue
       const c = conjugate(e.spanish)
       if (c && !e.archived) out.set(c.infinitive, { c, meaning: (studyLang === 'bg' ? e.bg : e.en) ?? e.bg ?? e.en ?? '' })
     }
-    for (const v of CORE_VERBS) {
-      const c = conjugate(v.es)
-      if (c && !out.has(c.infinitive)) out.set(c.infinitive, { c, meaning: studyLang === 'bg' ? v.bg : v.en })
+    if (!lessonId || !out.size) {
+      for (const v of CORE_VERBS) {
+        const c = conjugate(v.es)
+        if (c && !out.has(c.infinitive)) out.set(c.infinitive, { c, meaning: studyLang === 'bg' ? v.bg : v.en })
+      }
     }
     return [...out.values()]
-  }, [notebookVerbs, studyLang])
+  }, [notebookVerbs, studyLang, lessonId])
+  const fromLesson = !!lessonId && !!lesson && verbs.length > 0 && (notebookVerbs ?? []).some((e) => e.lessonId === lessonId)
 
   const matches = (v: Verb) => filters.has(v.c.group) || (filters.has('reflexive') && v.c.reflexive)
   const pool = verbs.filter(matches)
@@ -103,7 +111,14 @@ export function VerbTrainer() {
     if (i >= tasks.length) return <Summary results={results} onAgain={start} onDone={() => setTasks(null)} />
     return (
       <Frame progress={i / tasks.length} count={`${i + 1} / ${tasks.length}`} onClose={() => setTasks(null)}>
-        <Drill key={i} task={tasks[i]} onDone={(r) => setResults((rs) => [...rs, r])} />
+        <Drill
+          key={i}
+          task={tasks[i]}
+          onDone={(r) => {
+            setResults((rs) => [...rs, r])
+            for (const v of r.verdicts) void logPractice(`verb:${r.task.verb.c.group}`, ok(v))
+          }}
+        />
       </Frame>
     )
   }
@@ -120,6 +135,16 @@ export function VerbTrainer() {
         </div>
 
         <h2 className="label mt-8">Which verbs</h2>
+        {fromLesson && (
+          <p className="mb-3 flex flex-wrap items-center gap-x-3 text-[15px]">
+            <span>
+              From <b>{lesson!.title}</b>
+            </span>
+            <button onClick={() => setLessonId(null)} className="min-h-9 font-semibold text-primary">
+              Use all verbs
+            </button>
+          </p>
+        )}
         <div className="flex flex-wrap gap-2" role="group" aria-label="Verb groups">
           {FILTERS.map((f) => (
             <button
@@ -158,9 +183,9 @@ export function VerbTrainer() {
         </div>
 
         <Button className="mt-8 w-full" disabled={!pool.length} onClick={start}>
-          Start · {pool.length} verbs
+          Start · {pool.length} {pool.length === 1 ? 'verb' : 'verbs'}
         </Button>
-        <p className="mt-3 text-center text-sm text-ink-soft">Your notebook's verbs, plus a few essential ones.</p>
+        <p className="mt-3 text-center text-sm text-ink-soft">{fromLesson ? 'Only this lesson’s verbs.' : 'Your notebook’s verbs, plus a few essential ones.'}</p>
       </div>
     </Frame>
   )

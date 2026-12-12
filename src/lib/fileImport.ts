@@ -53,8 +53,8 @@ async function inflate(data: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
-/** The files inside a zip (only the ones asked for), as text. */
-export async function unzip(buf: ArrayBuffer, wanted: (name: string) => boolean): Promise<Map<string, string>> {
+/** The files inside a zip (only the ones asked for), as bytes. Word, Excel and PowerPoint files are zips. */
+export async function unzipBytes(buf: ArrayBuffer, wanted: (name: string) => boolean): Promise<Map<string, Uint8Array>> {
   const b = new Uint8Array(buf)
   let eocd = -1
   for (let i = b.length - 22; i >= Math.max(0, b.length - 22 - 65535); i--) {
@@ -64,23 +64,31 @@ export async function unzip(buf: ArrayBuffer, wanted: (name: string) => boolean)
     }
   }
   if (eocd < 0) throw new Error('Not a zip file')
-  const out = new Map<string, string>()
+  const out = new Map<string, Uint8Array>()
   const dec = new TextDecoder()
   let p = u32(b, eocd + 16)
   for (let n = u16(b, eocd + 10); n > 0; n--) {
-    if (u32(b, p) !== 0x02014b50) break
+    if (p + 46 > b.length || u32(b, p) !== 0x02014b50) break
     const method = u16(b, p + 10)
     const size = u32(b, p + 20)
     const nameLen = u16(b, p + 28)
     const local = u32(b, p + 42)
     const name = dec.decode(b.subarray(p + 46, p + 46 + nameLen))
     p += 46 + nameLen + u16(b, p + 30) + u16(b, p + 32)
-    if (!wanted(name)) continue
+    if (!wanted(name) || local + 30 > b.length) continue
     const start = local + 30 + u16(b, local + 26) + u16(b, local + 28)
     const raw = b.subarray(start, start + size)
-    if (method === 0) out.set(name, dec.decode(raw))
-    else if (method === 8) out.set(name, dec.decode(await inflate(raw)))
+    if (method === 0) out.set(name, raw)
+    else if (method === 8) out.set(name, await inflate(raw))
   }
+  return out
+}
+
+/** The files inside a zip (only the ones asked for), as text. */
+export async function unzip(buf: ArrayBuffer, wanted: (name: string) => boolean): Promise<Map<string, string>> {
+  const dec = new TextDecoder()
+  const out = new Map<string, string>()
+  for (const [name, bytes] of await unzipBytes(buf, wanted)) out.set(name, dec.decode(bytes))
   return out
 }
 

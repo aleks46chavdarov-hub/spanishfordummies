@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronRight, HardDriveDownload, Layers, Loader2, NotebookPen, Settings } from 'lucide-react'
+import { CalendarDays, ChevronRight, GraduationCap, HardDriveDownload, Layers, Loader2, Settings } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { Art } from '../components/Art'
@@ -35,14 +35,15 @@ export function Today() {
       <PageHeader
         subtitle={spanishLongDate()}
         title={`${greeting()} 👋`}
-        action={
-          <Link
-            to="/settings"
-            aria-label="Settings"
-            className="mt-1 grid size-11 place-items-center rounded-full text-ink-soft hover:bg-surface-2 md:hidden"
-          >
-            <Settings className="size-6" strokeWidth={1.8} />
-          </Link>
+        tools={
+          <div className="flex md:hidden">
+            <Link to="/progress" aria-label="Progress and calendar" className="grid size-11 place-items-center rounded-full text-ink-soft hover:bg-surface-2">
+              <CalendarDays className="size-6" strokeWidth={1.8} />
+            </Link>
+            <Link to="/settings" aria-label="Settings" className="grid size-11 place-items-center rounded-full text-ink-soft hover:bg-surface-2">
+              <Settings className="size-6" strokeWidth={1.8} />
+            </Link>
+          </div>
         }
       />
 
@@ -136,11 +137,19 @@ export function Today() {
         <Card className="py-4 text-[15px] text-ink-soft">New words will show up here.</Card>
       )}
 
-      <SectionTitle>Last lesson</SectionTitle>
+      <SectionTitle
+        action={
+          <Link to="/lessons" className="text-sm font-semibold text-primary">
+            All lessons
+          </Link>
+        }
+      >
+        Last lesson
+      </SectionTitle>
       {lastLesson ? (
         <Link to={`/lessons/${lastLesson.id}`} className="block">
           <Card className="flex items-center gap-4 py-4 transition hover:bg-surface-2">
-            <NotebookPen className="size-6 shrink-0 text-primary" strokeWidth={1.8} aria-hidden="true" />
+            <GraduationCap className="size-6 shrink-0 text-primary" strokeWidth={1.8} aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <div className="text-sm text-ink-soft">{lessonDateLabel(lastLesson.date)}</div>
               <div className="truncate font-semibold">{lastLesson.title}</div>
@@ -150,7 +159,7 @@ export function Today() {
         </Link>
       ) : (
         <Card className="flex items-center gap-4 py-4">
-          <NotebookPen className="size-6 shrink-0 text-ink-soft" strokeWidth={1.6} aria-hidden="true" />
+          <GraduationCap className="size-6 shrink-0 text-ink-soft" strokeWidth={1.6} aria-hidden="true" />
           <p className="flex-1 text-[15px] text-ink-soft">Log a lesson to keep notes and words together.</p>
           <Button variant="secondary" className="px-4" onClick={async () => navigate(`/lessons/${await createLesson()}`)}>
             Log

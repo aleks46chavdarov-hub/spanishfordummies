@@ -15,6 +15,7 @@ import {
   type NumCheck,
 } from '../lib/numbers'
 import { canSpeak, speak } from '../lib/speech'
+import { logPractice } from '../lib/practiceLog'
 
 type Mode = 'words' | 'digits' | 'time'
 type Range = '20' | '100' | '1000' | '12000'
@@ -112,7 +113,15 @@ export function NumbersTrainer() {
     }
     return (
       <PracticeFrame progress={i / tasks.length} count={`${i + 1} / ${tasks.length}`} onClose={() => setTasks(null)}>
-        <Drill key={i} mode={mode} task={tasks[i]} onDone={(r) => setResults((rs) => [...rs, r])} />
+        <Drill
+          key={i}
+          mode={mode}
+          task={tasks[i]}
+          onDone={(r) => {
+            setResults((rs) => [...rs, r])
+            void logPractice(`num:${mode}`, right(r.check))
+          }}
+        />
       </PracticeFrame>
     )
   }

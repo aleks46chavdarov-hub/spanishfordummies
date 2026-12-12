@@ -8,6 +8,7 @@ export async function importFromFile(file: File): Promise<string> {
     n(r.words, 'word'),
     r.lessons && n(r.lessons, 'lesson'),
     r.photos && n(r.photos, 'photo'),
+    r.files && n(r.files, 'file'),
     r.sheets && n(r.sheets, 'grammar sheet'),
   ]
   return `Imported ${parts.filter(Boolean).join(', ')}.` + (r.skipped ? ` Skipped ${r.skipped} you already had.` : '')
