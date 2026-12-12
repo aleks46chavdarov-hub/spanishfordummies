@@ -2,7 +2,19 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { importBackup, type BackupFile } from './backup'
 import { db } from './db'
-import { addEntry, articleOf, deleteEntry, emptyDraft, findDuplicates, headword, matchesQuery, restoreEntry, spokenForm } from './entries'
+import {
+  addEntry,
+  articleOf,
+  deleteEntry,
+  emptyDraft,
+  findDuplicates,
+  headword,
+  matchesQuery,
+  patchEntry,
+  restoreEntry,
+  saveExample,
+  spokenForm,
+} from './entries'
 import { fold } from './text'
 
 beforeEach(async () => {
@@ -32,6 +44,19 @@ describe('entries', () => {
     expect(await db.entries.count()).toBe(0)
     await restoreEntry(removed!)
     expect(await db.entries.count()).toBe(1)
+  })
+
+  it('patches a word from the word page and replaces its example', async () => {
+    const id = await addEntry({ ...emptyDraft(), spanish: 'casa', exampleEs: 'Mi casa.', exampleBg: 'Моята къща.' })
+    await patchEntry(id, { bg: ' къща ', gender: 'f' })
+    await saveExample(id, { exampleEs: 'La casa es grande.', exampleEn: 'The house is big.', exampleBg: undefined })
+    const e = await db.entries.get(id)
+    expect(e?.bg).toBe('къща')
+    expect(e?.gender).toBe('f')
+    expect(e?.exampleEs).toBe('La casa es grande.')
+    expect(e?.exampleEn).toBe('The house is big.')
+    expect(e?.exampleBg).toBeUndefined()
+    expect(e?.spanish).toBe('casa')
   })
 
   it('searches Spanish, Bulgarian and English without accents', () => {

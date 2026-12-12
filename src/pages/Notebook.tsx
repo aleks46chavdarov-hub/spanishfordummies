@@ -62,7 +62,7 @@ const statusFilters: { value: StatusFilter; label: string }[] = [
 ]
 
 function Words() {
-  const { openEntry } = useSheet()
+  const { openEntry, openWord } = useSheet()
   const { studyLang } = usePrefs()
   const [params, setParams] = useSearchParams()
   const status = (statusFilters.find((f) => f.value === params.get('status'))?.value ?? 'all') as StatusFilter
@@ -71,7 +71,8 @@ function Words() {
   const statuses = useLiveQuery(async () => statusByEntry(await db.cards.toArray()), [])
   const [query, setQuery] = useState('')
   const [type, setType] = useState<TypeFilter>('all')
-  const [tag, setTag] = useState<string | null>(null)
+  // ?tag= comes from a topic tapped on a word's page.
+  const [tag, setTag] = useState<string | null>(() => params.get('tag'))
   const [sort, setSort] = useState<'recent' | 'az'>('recent')
 
   const tags = useMemo(() => {
@@ -193,7 +194,7 @@ function Words() {
         <Card className="overflow-hidden p-0">
           <ul className="divide-y divide-line">
             {list.map((e) => (
-              <WordRow key={e.id} e={e} studyLang={studyLang} onOpen={() => openEntry({ entryId: e.id })} />
+              <WordRow key={e.id} e={e} studyLang={studyLang} onOpen={() => openWord(e.id)} />
             ))}
           </ul>
         </Card>

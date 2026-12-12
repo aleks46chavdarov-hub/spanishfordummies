@@ -54,4 +54,8 @@
 
 ## Phase 6 — Extras
 - [x] Before-class recap: the latest lesson's words as a short flashcard round (Review screen card, or "Recap these words" on any lesson), whatever their schedule
+- [x] Word page (tap any word): kind of word, gender with the reason, el/la · un/una · singular/plural table, a + el = al; adjective forms; verbs: regular or irregular (shoe verb, -go, -zco…), present tense with the irregular part underlined, "Practise verbs like this"; a simple example sentence (Tatoeba, offline) with Another / Keep it / In Bulgarian; dictionary links (RAE, WordReference)
+- [x] Relaxed Add form: only the Spanish is required; kind of word, gender and article worked out as you type ("Change" to set them); Bulgarian suggested automatically when online ("Suggested · check it"); English, example, lesson, notes under "More"
+- [x] One-time repair of words saved with the old form (escuchar saved as a noun → verb; "la casa" typed in the field → casa, feminine); pasted lists use the same engine
+- [x] Flashcard backs show the grammar at a glance (la casa → las casas; Regular -ar verb · yo escucho)
 - [ ] More tenses as the course advances (with the owner)

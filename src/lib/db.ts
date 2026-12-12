@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import { fixWordDetails } from './wordFix'
 
 export type WordType = 'noun' | 'verb' | 'adjective' | 'adverb' | 'phrase' | 'expression' | 'other'
 export type Lang = 'en' | 'bg'
@@ -130,6 +131,17 @@ db.version(1).stores({
 db.version(2).stores({
   grammarSheets: 'id, order',
 })
+// 3: words saved before the app worked out word details get the right kind of word and gender (see wordFix.ts).
+db.version(3)
+  .stores({})
+  .upgrade((tx) =>
+    tx
+      .table<Entry, string>('entries')
+      .toCollection()
+      .modify((e) => {
+        fixWordDetails(e)
+      }),
+  )
 
 /** Ask the browser to keep our data even when the device is low on space. */
 export async function requestPersistentStorage(): Promise<boolean> {

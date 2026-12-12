@@ -32,7 +32,7 @@ export function LessonPage() {
 
 function LessonEditor({ lesson }: { lesson: Lesson }) {
   const navigate = useNavigate()
-  const { openEntry } = useSheet()
+  const { openEntry, openWord } = useSheet()
   const { studyLang } = usePrefs()
   const [title, setTitle] = useState(lesson.title)
   const [notes, setNotes] = useState(lesson.notes)
@@ -136,7 +136,7 @@ function LessonEditor({ lesson }: { lesson: Lesson }) {
         <Card className="mb-3 overflow-hidden p-0">
           <ul className="divide-y divide-line">
             {words.map((e) => (
-              <WordRow key={e.id} e={e} studyLang={studyLang} onOpen={() => openEntry({ entryId: e.id })} />
+              <WordRow key={e.id} e={e} studyLang={studyLang} onOpen={() => openWord(e.id)} />
             ))}
           </ul>
         </Card>

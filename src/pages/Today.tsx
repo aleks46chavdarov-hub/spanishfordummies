@@ -18,7 +18,7 @@ import { saveBackupFile } from '../lib/backup'
 import { toast } from '../lib/toast'
 
 export function Today() {
-  const { openEntry } = useSheet()
+  const { openEntry, openWord } = useSheet()
   const { studyLang, welcomed, sessionSize } = usePrefs()
   const online = useOnline()
   const stats = useQueueStats()
@@ -128,7 +128,7 @@ export function Today() {
         <Card className="overflow-hidden p-0">
           <ul className="divide-y divide-line">
             {recent.map((e) => (
-              <WordRow key={e.id} e={e} studyLang={studyLang} onOpen={() => openEntry({ entryId: e.id })} />
+              <WordRow key={e.id} e={e} studyLang={studyLang} onOpen={() => openWord(e.id)} />
             ))}
           </ul>
         </Card>

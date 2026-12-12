@@ -10,7 +10,7 @@ export const PERSONS_BG = ['аз', 'ти', 'той / тя / Вие', 'ние', '
 const REFLEXIVE = ['me', 'te', 'se', 'nos', 'os', 'se']
 
 export type VerbGroup = 'regular' | 'stem' | 'zco' | 'go' | 'irregular'
-export type StemChange = 'e-ie' | 'o-ue' | 'e-i' | 'u-ue'
+export type StemChange = 'e-ie' | 'o-ue' | 'e-i' | 'u-ue' | 'i-ie'
 
 export interface Conjugation {
   infinitive: string
@@ -20,6 +20,11 @@ export interface Conjugation {
   reflexive: boolean
   /** A short rule reminder shown after an answer. */
   rule: string
+  /**
+   * What makes an 'irregular' verb irregular: learnt from the table (ser, ir…), a spelling change only in yo
+   * (coger → cojo), y added (construyo) or a written accent on the stem (envío).
+   */
+  quirk?: 'table' | 'spelling' | 'uir' | 'accent'
 }
 
 const ENDINGS: Record<'ar' | 'er' | 'ir', string[]> = {
@@ -66,15 +71,23 @@ const STEM: Record<StemChange, string[]> = {
   'e-ie': (
     'pensar empezar comenzar querer entender preferir cerrar despertar sentir perder mentir divertir nevar recomendar ' +
     'calentar sentar atravesar encender defender regar fregar negar merendar confesar gobernar sugerir referir ' +
-    'convertir advertir hervir tender extender descender ascender apretar acertar temblar herir consentir'
+    'convertir advertir hervir tender extender descender ascender apretar acertar temblar herir consentir ' +
+    'atender manifestar tropezar helar plegar desplegar enmendar encomendar requerir digerir transferir inferir ' +
+    'interferir conferir diferir invertir presentir arrepentir verter discernir alentar quebrar reventar sembrar ' +
+    'tentar encerrar desconcertar concertar enterrar'
   ).split(' '),
   'o-ue': (
     'poder dormir volver contar encontrar costar recordar mover morir llover soñar acostar probar mostrar almorzar ' +
     'resolver doler colgar volar sonar aprobar rogar tostar torcer soler renovar demostrar morder' +
-    ' devolver envolver promover'
+    ' devolver envolver promover acordar comprobar consolar forzar esforzar reforzar rodar soltar tronar volcar ' +
+    'avergonzar colar descolgar apostar resonar absolver disolver conmover remover moler encontrar'
   ).split(' '),
-  'e-i': 'pedir servir repetir vestir seguir conseguir elegir corregir medir despedir competir impedir perseguir reñir teñir'.split(' '),
+  'e-i': (
+    'pedir servir repetir vestir seguir conseguir elegir corregir medir despedir competir impedir perseguir reñir teñir ' +
+    'gemir rendir regir expedir derretir desvestir concebir embestir reelegir proseguir'
+  ).split(' '),
   'u-ue': ['jugar'],
+  'i-ie': ['adquirir', 'inquirir'],
 }
 const STEM_OF = new Map<string, StemChange>(Object.entries(STEM).flatMap(([k, vs]) => vs.map((v) => [v, k as StemChange])))
 
@@ -86,7 +99,13 @@ const ACCENTED = new Set(
 /** Verb-final words that make compounds conjugated the same way. */
 const COMPOUND_ROOTS = ['tener', 'venir', 'poner', 'hacer', 'traer', 'decir', 'salir', 'caer', 'valer', 'volver', 'mover', 'pedir', 'seguir', 'contar']
 
-const STEM_VOWEL: Record<StemChange, [string, string]> = { 'e-ie': ['e', 'ie'], 'o-ue': ['o', 'ue'], 'e-i': ['e', 'i'], 'u-ue': ['u', 'ue'] }
+const STEM_VOWEL: Record<StemChange, [string, string]> = {
+  'e-ie': ['e', 'ie'],
+  'o-ue': ['o', 'ue'],
+  'e-i': ['e', 'i'],
+  'u-ue': ['u', 'ue'],
+  'i-ie': ['i', 'ie'],
+}
 const BOOT = [0, 1, 2, 5] // the "shoe": everyone except nosotros and vosotros
 
 function replaceLast(s: string, from: string, to: string): string {
@@ -110,6 +129,7 @@ const RULES: Record<VerbGroup | StemChange, string> = {
   'o-ue': 'Shoe verb o → ue (puedo, puedes…), but nosotros/vosotros keep o (podemos, podéis).',
   'e-i': 'Shoe verb e → i (pido, pides…), but nosotros/vosotros keep e (pedimos, pedís).',
   'u-ue': 'jugar: u → ue (juego, juegas…), but jugamos, jugáis.',
+  'i-ie': 'Shoe verb i → ie (adquiero, adquieres…), but nosotros/vosotros keep i (adquirimos, adquirís).',
   zco: 'Only yo changes: -zco (conozco, traduzco). Everything else is regular.',
   go: 'Irregular yo in -go (tengo, hago, salgo, digo). tener/venir also change e → ie, decir e → i.',
   irregular: 'Irregular verb: learn its forms by heart.',
@@ -122,16 +142,17 @@ export function conjugate(infinitive: string): Conjugation | undefined {
   const base = reflexive ? inf.slice(0, -2) : inf
   if (!/^\p{L}*(ar|er|ir|ír)$/u.test(base)) return undefined
   const withPronouns = (forms: string[]) => (reflexive ? forms.map((f, i) => `${REFLEXIVE[i]} ${f}`) : forms)
-  const result = (forms: string[], group: VerbGroup, stem?: StemChange, rule?: string): Conjugation => ({
+  const result = (forms: string[], group: VerbGroup, stem?: StemChange, rule?: string, quirk?: Conjugation['quirk']): Conjugation => ({
     infinitive: inf,
     forms: withPronouns(forms),
     group,
     stem,
     reflexive,
     rule: (rule ?? RULES[stem ?? group]).replace(/\.?$/, '.') + (reflexive ? ' Reflexive: me, te, se, nos, os, se + verb.' : ''),
+    ...(quirk ? { quirk } : {}),
   })
 
-  if (IRREGULAR[base]) return result(IRREGULAR[base].split(' '), 'irregular')
+  if (IRREGULAR[base]) return result(IRREGULAR[base].split(' '), 'irregular', undefined, undefined, 'table')
   if (GO[base]) return result(GO[base].split(' '), 'go')
   const compound = compoundOf(base)
   if (compound && GO[compound.root]) return result(GO[compound.root].split(' ').map((f) => compound.prefix + f), 'go')
@@ -178,9 +199,16 @@ export function conjugate(infinitive: string): Conjugation | undefined {
     ? `Shoe verb ${STEM_VOWEL[change][0]} → ${STEM_VOWEL[change][1]}: ${forms[0]}, ${forms[1]}…, but nosotros/vosotros keep ${STEM_VOWEL[change][0]}: ${forms[3]}, ${forms[4]}`
     : undefined
   let rule = spelling ? `${shoe ?? RULES.regular}. Spelling: ${spelling} (${forms[0]})` : shoe
-  if (uir) rule = 'Verbs in -uir add y: construyo, construyes, construye, construimos, construís, construyen.'
-  if (ACCENTED.has(base)) rule = `Written accent on the stem in the singular and ellos: ${forms[0]}, ${forms[1]}, ${forms[5]}.`
-  return result(forms, group, change, rule)
+  let quirk: Conjugation['quirk'] = spelling && !change ? 'spelling' : undefined
+  if (uir) {
+    rule = 'Verbs in -uir add y: construyo, construyes, construye, construimos, construís, construyen.'
+    quirk = 'uir'
+  }
+  if (ACCENTED.has(base)) {
+    rule = `Written accent on the stem in the singular and ellos: ${forms[0]}, ${forms[1]}, ${forms[5]}.`
+    quirk = 'accent'
+  }
+  return result(forms, group, change, rule, quirk)
 }
 
 export const groupLabels: Record<VerbGroup, string> = {

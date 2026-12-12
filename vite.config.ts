@@ -73,7 +73,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
+        // json = the example sentences (assets/es-en-*.json), so word pages work offline from the start.
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,json}'],
         globIgnores: ['ocr/**'],
         navigateFallback: `${base}index.html`,
         runtimeCaching: [

@@ -1,12 +1,20 @@
 import { Camera, ClipboardPaste, NotebookPen, Type, X, type LucideIcon } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { db, type Entry } from '../lib/db'
 import { createLesson } from '../lib/lessons'
 import { EntryForm } from './EntryForm'
 import { SheetContext, type SheetApi } from './sheet-context'
 
-type State = null | { kind: 'menu' } | { kind: 'entry'; entry?: Entry; lessonId?: string; key: number }
+// The word page loads on first use (it's not needed to start the app).
+const WordDetails = lazy(() => import('./WordDetails').then((m) => ({ default: m.WordDetails })))
+
+type State =
+  | null
+  | { kind: 'menu' }
+  | { kind: 'word'; entryId: string; key: number }
+  /** `back`: the word page to return to after editing. */
+  | { kind: 'entry'; entry?: Entry; lessonId?: string; focus?: string; back?: string; key: number }
 
 export function SheetProvider({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -20,10 +28,21 @@ export function SheetProvider({ children }: { children: ReactNode }) {
         const entry = opts?.entryId ? await db.entries.get(opts.entryId) : undefined
         setState({ kind: 'entry', entry, lessonId: opts?.lessonId ?? entry?.lessonId, key: Date.now() })
       },
+      openWord: (entryId) => setState({ kind: 'word', entryId, key: Date.now() }),
       close: () => setState(null),
     }),
     [],
   )
+
+  const editWord = useCallback(async (entryId: string, focus?: string) => {
+    const entry = await db.entries.get(entryId)
+    if (entry) setState({ kind: 'entry', entry, lessonId: entry.lessonId, focus, back: entryId, key: Date.now() })
+  }, [])
+
+  /** Leaves the edit form: back to the word page it came from, or closed. */
+  const leaveForm = useCallback(() => {
+    setState((s) => (s?.kind === 'entry' && s.back ? { kind: 'word', entryId: s.back, key: Date.now() } : null))
+  }, [])
 
   useEffect(() => {
     const d = ref.current
@@ -63,7 +82,7 @@ export function SheetProvider({ children }: { children: ReactNode }) {
       {children}
       <dialog
         ref={ref}
-        aria-label={state?.kind === 'entry' ? (state.entry ? 'Edit word' : 'New word') : 'Add'}
+        aria-label={state?.kind === 'entry' ? (state.entry ? 'Edit word' : 'New word') : state?.kind === 'word' ? 'Word' : 'Add'}
         onClose={() => setState(null)}
         onClick={(e) => e.target === ref.current && setState(null)}
         className="m-0 mt-auto max-h-none w-full max-w-none bg-transparent p-0 text-ink md:m-auto md:max-w-lg"
@@ -110,9 +129,25 @@ export function SheetProvider({ children }: { children: ReactNode }) {
             key={state.key}
             initial={state.entry}
             lessonId={state.lessonId}
-            onClose={() => setState(null)}
-            onOpenEntry={(id) => api.openEntry({ entryId: id })}
+            focusField={state.focus}
+            onClose={leaveForm}
+            onDeleted={() => setState(null)}
+            onOpenWord={api.openWord}
           />
+        )}
+        {state?.kind === 'word' && (
+          <Suspense fallback={<div className="h-[60dvh] rounded-t-[28px] bg-paper md:rounded-[28px]" aria-busy="true" />}>
+            <WordDetails
+            key={state.key}
+            entryId={state.entryId}
+            onClose={() => setState(null)}
+            onEdit={(focus) => void editWord(state.entryId, focus)}
+            onGo={(to) => {
+              setState(null)
+              navigate(to)
+            }}
+          />
+          </Suspense>
         )}
       </dialog>
     </SheetContext.Provider>

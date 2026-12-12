@@ -13,6 +13,13 @@ review them with spaced repetition (FSRS), and track your progress.
 
 Status: Phases 0–5 done (notebook, paste/photo capture, FSRS flashcards, verb and numbers trainers, progress calendar, backups with a monthly reminder). Exercises, word-list import (CSV/Excel/text), on-device photo scanning (Spanish + Bulgarian, offline after the first scan), lesson photos and a before-class recap are in too. Next: verification on the iPhone.
 
+## Credits
+
+- Example sentences: [Tatoeba](https://tatoeba.org), as prepared by [manythings.org/anki](https://www.manythings.org/anki/)
+  (Creative Commons Attribution 2.0). Built into the app by `scripts/build-examples.mjs`.
+- Translation suggestions: [MyMemory](https://mymemory.translated.net) (free, keyless; only the single word is sent).
+- Photo scanning: [Tesseract.js](https://tesseract.projectnaptha.com), on the device.
+
 ## Develop
 
 ```bash

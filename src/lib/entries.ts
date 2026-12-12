@@ -1,4 +1,5 @@
 import { db, type Entry, type WordType } from './db'
+import { STRESSED_A } from './lexicon'
 import { fold, tidy } from './text'
 
 /** What the form edits. The rest of an Entry is managed here. */
@@ -74,6 +75,20 @@ export async function updateEntry(id: string, draft: EntryDraft): Promise<void> 
   await db.entries.put({ ...existing, ...d, spanishFolded: fold(d.spanish), updatedAt: Date.now() })
 }
 
+/** Small changes made on the word page: a translation, a gender, an example sentence. */
+export type EntryPatch = Partial<Pick<Entry, 'en' | 'bg' | 'gender' | 'exampleEs' | 'exampleEn' | 'exampleBg'>>
+
+export async function patchEntry(id: string, patch: EntryPatch): Promise<void> {
+  const tidied: EntryPatch = { ...patch }
+  for (const k of ['en', 'bg', 'exampleEs', 'exampleEn', 'exampleBg'] as const) if (k in patch) tidied[k] = tidy(patch[k])
+  await db.entries.update(id, { ...tidied, updatedAt: Date.now() })
+}
+
+/** Keeps an example sentence with the word (replacing the one it had). */
+export function saveExample(id: string, ex: Pick<Entry, 'exampleEs' | 'exampleEn' | 'exampleBg'>): Promise<void> {
+  return patchEntry(id, { exampleEs: ex.exampleEs, exampleEn: ex.exampleEn, exampleBg: ex.exampleBg })
+}
+
 /** Deletes a word and returns it, so the caller can offer Undo. */
 export async function deleteEntry(id: string): Promise<Entry | undefined> {
   const e = await db.entries.get(id)
@@ -111,13 +126,9 @@ export function sortKey(e: Pick<Entry, 'spanishFolded'>): string {
 }
 
 /**
- * Feminine nouns that start with a stressed a- / ha- take "el" and "un" in the singular (el agua, un aula),
- * but stay feminine (el agua fría, las aguas).
+ * A known feminine noun that takes "el": nouns that start with a stressed a- / ha- take "el" and "un" in the
+ * singular (el agua, un aula), but stay feminine (el agua fría, las aguas).
  */
-const STRESSED_A = new Set(
-  'agua aula alma arma ave ala alga ancla asa arca aspa alba ansia asma aura hacha hambre habla hada haba hampa'.split(' '),
-)
-/** A known feminine noun that takes "el" (so "el agua" in a pasted list is still feminine). */
 export function isFeminineWithEl(word: string): boolean {
   return STRESSED_A.has(word.trim().toLowerCase())
 }

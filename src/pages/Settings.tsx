@@ -188,6 +188,17 @@ export function SettingsPage() {
           </Link>
         </div>
       </Card>
+      <p className="mt-3 px-1 text-sm leading-relaxed text-ink-soft">
+        Thanks to: example sentences from{' '}
+        <a href="https://tatoeba.org" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">
+          Tatoeba
+        </a>{' '}
+        (prepared by{' '}
+        <a href="https://www.manythings.org/anki/" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">
+          manythings.org/anki
+        </a>
+        , CC BY 2.0). Translation suggestions from MyMemory. Photo scanning with Tesseract.
+      </p>
     </>
   )
 }

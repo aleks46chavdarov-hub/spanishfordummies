@@ -42,8 +42,12 @@ Our own visual identity is in §6.
 ## 3. Feature scope
 
 ### MVP
-- **Quick Add**: type a Spanish word (or EN/BG). Fill in EN and/or BG translations, type, gender + article (el/la), plural, example.
-  Free translation suggestions when online (see §7). Everything stays editable. Duplicate warning.
+- **Quick Add**: type a Spanish word (or EN/BG). **Only the Spanish is required**: the kind of word, gender and article are
+  worked out as you type (tap "Change" to set them), and the study-language translation is suggested when online (see §7).
+  EN, example, lesson, notes and tags are optional ("More"). Everything stays editable. Duplicate warning.
+- **Word page** (tap any word): gender with the reason, el/la · un/una · singular/plural, adjective forms, verbs regular or
+  irregular with the present tense (irregular part underlined), a simple example sentence (bundled, offline), dictionary links.
+  Worked out on the phone by `src/lib/grammar.ts` + `lexicon.ts` (rules + exceptions), never by paid AI.
 - **Photo / bulk capture (free)**, with three ways in:
   1. **Paste a list**: the user copies text from a photo with iPhone **Live Text** (Camera/Photos → select text → Copy),
      pastes it, and the app parses lines like `la casa - house - къща` into a **checkbox review list**.
@@ -177,6 +181,8 @@ Gender cue: masculine = ink chip "el", feminine = terracotta chip "la" (text alw
 - Free external services (e.g. the MyMemory translation API) are called from the browser only when online, only send the single word/phrase,
   and must fail gracefully: manual entry always works. Cache results locally.
 - Heavy assets (Tesseract model) are lazy-loaded and cached for offline use.
+- Example sentences are open data (Tatoeba via manythings.org/anki, CC BY 2.0), bundled by `scripts/build-examples.mjs`
+  and credited in Settings → About and the README.
 - The owner has ChatGPT (and a friend with ChatGPT Pro). Use it as an optional "bridge": the app generates prompts, and the user pastes back the results.
 
 ---

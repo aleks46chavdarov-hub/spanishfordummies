@@ -9,6 +9,7 @@ import { Button } from '../components/ui'
 import { checkSpanish, checkTranslation, type Check as AnswerCheck } from '../lib/answer'
 import { db, type Entry } from '../lib/db'
 import { spanishWithArticle, spokenForm } from '../lib/entries'
+import { analyze, summaryLine } from '../lib/grammar'
 import { usePrefs, type ReviewMode, type StudyLang } from '../lib/prefs'
 import {
   buildLessonSession,
@@ -303,6 +304,8 @@ function CardView({
 
   const otherLang = card.lang === 'bg' ? 'en' : 'bg'
   const example = e.exampleEs ? { es: e.exampleEs, tr: card.lang === 'bg' ? e.exampleBg : e.exampleEn } : null
+  // "la casa → las casas", "Regular -ar verb · yo escucho": the grammar at a glance.
+  const grammar = summaryLine(analyze(e))
   const isNew = card.fsrs.state === 0
 
   return (
@@ -339,12 +342,11 @@ function CardView({
                 {e[otherLang]}
               </p>
             )}
-            {(e.plural || example || e.notes) && (
+            {(grammar || example || e.notes) && (
               <div className="mt-4 space-y-2 rounded-2xl bg-surface-2 p-4 text-left text-[15px] leading-relaxed">
-                {e.plural && (
-                  <p>
-                    <span className="font-semibold text-ink-soft">Plural: </span>
-                    <span lang="es">{e.plural}</span>
+                {grammar && (
+                  <p className="font-medium" lang="es">
+                    {grammar}
                   </p>
                 )}
                 {example && (

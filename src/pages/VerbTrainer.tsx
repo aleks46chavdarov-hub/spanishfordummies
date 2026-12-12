@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { AccentBar } from '../components/AccentBar'
 import { Art } from '../components/Art'
 import { PracticeFrame as Frame } from '../components/PracticeFrame'
@@ -48,7 +48,12 @@ const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 export function VerbTrainer() {
   const { studyLang } = usePrefs()
   const navigate = useNavigate()
-  const [filters, setFilters] = useState<Set<Filter>>(new Set(FILTERS))
+  const [params] = useSearchParams()
+  // ?group= comes from "Practise verbs like this" on a word's page.
+  const [filters, setFilters] = useState<Set<Filter>>(() => {
+    const g = params.get('group') as Filter | null
+    return new Set(g && FILTERS.includes(g) ? [g] : FILTERS)
+  })
   const [mode, setMode] = useState<TrainerMode>('one')
   const [tasks, setTasks] = useState<Task[] | null>(null)
   const [results, setResults] = useState<Result[]>([])

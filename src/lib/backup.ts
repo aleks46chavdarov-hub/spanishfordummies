@@ -2,6 +2,7 @@ import { db, type Card, type Entry, type GrammarSheet, type Lesson, type Photo, 
 import { blobToDataUrl, dataUrlToBlob } from './images'
 import { fold, tidy } from './text'
 import { setPrefs } from './prefs'
+import { fixWordDetails } from './wordFix'
 
 /** File format for backups and starter packs. */
 export interface BackupFile {
@@ -150,27 +151,28 @@ export async function importBackup(file: BackupFile): Promise<ImportResult> {
         result.skipped++
         continue
       }
-      const type = raw.type ?? 'other'
-      const key = `${fold(spanish)}|${type}`
-      const id = raw.id ?? crypto.randomUUID()
-      if (ids.has(id) || keys.has(key)) {
-        result.skipped++
-        continue
-      }
-      ids.add(id)
-      keys.add(key)
-      toAdd.push({
+      const entry: Entry = {
         ...raw,
-        id,
+        id: raw.id ?? crypto.randomUUID(),
         spanish,
         spanishFolded: fold(spanish),
-        type,
+        type: raw.type ?? 'other',
         tags: raw.tags ?? [],
         source: raw.source ?? 'import',
         createdAt: raw.createdAt ?? now,
         updatedAt: raw.updatedAt ?? now,
         archived: raw.archived ?? false,
-      })
+      }
+      // A backup from an older version of the app gets the same repair as the words on the phone.
+      fixWordDetails(entry)
+      const key = `${entry.spanishFolded}|${entry.type}`
+      if (ids.has(entry.id) || keys.has(key)) {
+        result.skipped++
+        continue
+      }
+      ids.add(entry.id)
+      keys.add(key)
+      toAdd.push(entry)
     }
     await db.entries.bulkAdd(toAdd)
     result.words = toAdd.length

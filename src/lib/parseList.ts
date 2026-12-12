@@ -1,5 +1,6 @@
 import type { Entry, WordType } from './db'
-import { isFeminineWithEl } from './entries'
+import { detectType, guessGender } from './grammar'
+import { STRESSED_A } from './lexicon'
 import { fixLookalikes, fold, hasCyrillic } from './text'
 
 /** One word found in a pasted list, before it's added to the notebook. */
@@ -58,7 +59,8 @@ export function analyseSpanish(raw: string): Spanish {
   // el/la/un/una + noun (only for 1–2 word nouns; "la semana que viene" stays a phrase)
   if ((m = s.match(/^(el|la|un|una)\s+(\S+(?:\s\S+)?)$/i))) {
     const art = m[1].toLowerCase()
-    const masc = (art === 'el' || art === 'un') && !isFeminineWithEl(m[2])
+    // el agua, un aula: feminine words that take el / un
+    const masc = (art === 'el' || art === 'un') && !STRESSED_A.has(m[2].toLowerCase())
     return { spanish: m[2], gender: masc ? 'm' : 'f', type: 'noun' }
   }
   // médico/médica · español/española
@@ -70,13 +72,18 @@ export function analyseSpanish(raw: string): Spanish {
   return { spanish: s }
 }
 
-function guessType(es: string, bg?: string, en?: string): WordType {
-  const words = es.split(' ').length
-  if (/[¿¡?!]/.test(es) || words >= 3) return 'phrase'
-  const infinitive = /^\p{L}+(ar|er|ir|ír)(se)?$/u.test(es)
-  if (infinitive && (/^to\s/i.test(en ?? '') || /(ам|ям|ем|им|я)(\s(се|си))?$/u.test(bg ?? '') || (!bg && !en))) return 'verb'
-  if (words === 2) return 'expression'
-  return 'other'
+/** The kind of word, worked out from the Spanish (and its gender when that's certain). */
+function details(a: Spanish): Pick<ParsedItem, 'type' | 'gender'> {
+  let type = a.type
+  // "médico/a" looks like an adjective pair, but médico names a person: el médico / la médica.
+  if (type === 'adjective' && a.feminine) {
+    const d = detectType(a.spanish)
+    if (d.type === 'noun' && d.sure) type = 'noun'
+  }
+  type ??= detectType(a.spanish).type
+  if (type !== 'noun' || a.gender) return { type, gender: a.gender }
+  const g = guessGender(a.spanish)
+  return { type, gender: g.sure ? g.gender : undefined }
 }
 
 /**
@@ -123,8 +130,7 @@ export function parseList(text: string): ParsedItem[] {
       spanish: a.spanish,
       bg,
       en,
-      type: a.type ?? guessType(a.spanish, bg, en),
-      gender: a.gender,
+      ...details(a),
       article: a.article,
       feminine: a.feminine,
       fixed: fixed || undefined,

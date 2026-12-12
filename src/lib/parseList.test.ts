@@ -59,6 +59,18 @@ vivir: живея
     expect(lugar.type).not.toBe('verb')
   })
 
+  it('works out the kind of word and a certain gender without an article', () => {
+    const items = parseList('escuchar - слушам\ncanción - песен\nmédico/a - лекар\nrápidamente - бързо\nhotel - хотел')
+    expect(items.map((i) => [i.spanish, i.type, i.gender])).toEqual([
+      ['escuchar', 'verb', undefined],
+      ['canción', 'noun', 'f'],
+      ['médico', 'noun', 'm'],
+      ['rápidamente', 'adverb', undefined],
+      // -l is only "usually masculine": left for the learner to confirm
+      ['hotel', 'noun', undefined],
+    ])
+  })
+
   it('reads the ChatGPT bridge format', () => {
     const items = parseList('el médico/la médica | лекар / лекарка | doctor\nlevantarse | ставам | to get up')
     expect(items[0]).toMatchObject({ spanish: 'médico', feminine: 'médica', bg: 'лекар / лекарка', en: 'doctor' })
