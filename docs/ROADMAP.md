@@ -27,7 +27,7 @@
 - [x] Exercises: self-check (12 mixed), choose the right word (14 topics), verbs in context, translate BG/EN→ES, el / la with your nouns, match the pairs; "Practise this" on grammar sheets
 - [x] Paste a list with checkbox review (Live Text workflow): articles, gender pairs, plural-only nouns, verb/phrase guess, look-alike fix, duplicates, lesson, undo
 - [x] Importer for word lists: CSV / TSV / text / Excel .xlsx (header columns mapped, else languages detected) → checked in Paste a list; also via Settings → Import a file
-- [ ] Tesseract.js on-device OCR
+- [x] On-device photo scan (Tesseract.js, Spanish + Bulgarian, self-hosted): Camera / Photos → check list; offline after the first scan; fixes Bulgarian words read with Latin letters
 - [x] ChatGPT bridge prompt (copy prompt → ChatGPT with photo → paste the answer)
 
 ## Phase 3 — Review

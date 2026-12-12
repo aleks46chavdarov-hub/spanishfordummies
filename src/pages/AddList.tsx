@@ -1,15 +1,16 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronDown, ClipboardPaste, Copy, ExternalLink, FileUp, ScanText, Sparkles, X } from 'lucide-react'
+import { Camera, ChevronDown, ClipboardPaste, Copy, ExternalLink, FileUp, ImageUp, ScanText, Sparkles, X } from 'lucide-react'
 import { useId, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { TypeChip } from '../components/WordRow'
 import { Button, Card } from '../components/ui'
-import type { WordType } from '../lib/db'
+import type { Entry, WordType } from '../lib/db'
 import { db } from '../lib/db'
 import { addEntries, deleteEntries, spanishWithArticle, typeLabels } from '../lib/entries'
 import { createLesson, lessonDateLabel } from '../lib/lessons'
 import { CHATGPT_PROMPT, parseList, type ParsedItem } from '../lib/parseList'
 import { readWordFile, WORD_FILE_TYPES } from '../lib/fileImport'
+import { OcrError, readPhoto, type OcrProgress } from '../lib/ocr'
 import { fold } from '../lib/text'
 import { toast } from '../lib/toast'
 
@@ -25,7 +26,10 @@ export function AddList() {
   const handedOver = useLocation().state as { text?: string; note?: string } | null
   const [text, setText] = useState(handedOver?.text ?? '')
   const [fileNote, setFileNote] = useState(handedOver?.note ?? '')
+  // Where the words came from, kept with each word: the last way text was brought in wins.
+  const [source, setSource] = useState<Entry['source']>(handedOver?.text ? 'import' : 'paste')
   const fileRef = useRef<HTMLInputElement>(null)
+  const [scan, setScan] = useState<OcrProgress | null>(null)
   const [items, setItems] = useState<ParsedItem[] | null>(null)
   const [checked, setChecked] = useState<Set<string>>(new Set())
   const [editing, setEditing] = useState<string | null>(null)
@@ -36,8 +40,8 @@ export function AddList() {
   const lessons = useLiveQuery(() => db.lessons.orderBy('date').reverse().limit(20).toArray(), [])
   const isDup = (i: ParsedItem) => !!existing?.has(fold(i.spanish))
 
-  const read = () => {
-    const parsed = parseList(text)
+  const read = (source = text) => {
+    const parsed = parseList(source)
     setItems(parsed)
     // Pre-select words that are new and have a translation.
     setChecked(new Set(parsed.filter((i) => !existing?.has(fold(i.spanish)) && (i.bg || i.en)).map((i) => i.key)))
@@ -47,7 +51,10 @@ export function AddList() {
   const pasteFromClipboard = async () => {
     try {
       const t = await navigator.clipboard.readText()
-      if (t) setText((old) => (old ? `${old}\n${t}` : t))
+      if (t) {
+        setText((old) => (old ? `${old}\n${t}` : t))
+        setSource('paste')
+      }
     } catch {
       toast('Tap the box, then Paste from the menu.')
     }
@@ -59,10 +66,41 @@ export function AddList() {
       const r = await readWordFile(file)
       setText((old) => (old.trim() ? `${old.trimEnd()}\n${r.text}` : r.text))
       setFileNote(r.note)
+      setSource('import')
     } catch (e) {
       toast((e as Error).message)
     } finally {
       if (fileRef.current) fileRef.current.value = ''
+    }
+  }
+
+  const scanPhoto = async (file: File | undefined) => {
+    if (!file || scan) return
+    setScan({ stage: 'loading', progress: 0 })
+    try {
+      const found = await readPhoto(file, setScan)
+      if (!found) {
+        toast('No text found. Try a sharper photo, closer to the page.')
+        return
+      }
+      const lines = found.split('\n').length
+      const merged = text.trim() ? `${text.trimEnd()}\n${found}` : found
+      const note = `Read ${lines} ${lines === 1 ? 'line' : 'lines'} from the photo. Check them: scanning can misread letters.`
+      setText(merged)
+      setFileNote(note)
+      setSource('ocr')
+      read(merged) // straight to the check list; "Edit text" goes back to what was read
+      toast(note)
+    } catch (e) {
+      toast(
+        e instanceof OcrError && e.kind === 'read'
+          ? 'Couldn’t read this photo. Try another one, or use Live Text below.'
+          : navigator.onLine
+            ? 'Couldn’t load the photo reader. Check your connection and try again.'
+            : 'You’re offline. The photo reader downloads once (about 7 MB), then works offline.',
+      )
+    } finally {
+      setScan(null)
     }
   }
 
@@ -105,7 +143,7 @@ export function AddList() {
           tags: [],
           lessonId,
         })),
-        'paste',
+        source,
       )
       toast(`¡Listo! Added ${ids.length} ${ids.length === 1 ? 'word' : 'words'}`, { label: 'Undo', run: () => void deleteEntries(ids) }, 8000)
       navigate(lessonId ? `/lessons/${lessonId}` : '/notebook', { replace: true })
@@ -130,7 +168,7 @@ export function AddList() {
 
       {!items ? (
         <div className="animate-fade pb-10">
-          {fromPhoto && <PhotoHelp onCopyPrompt={copyPrompt} open />}
+          {fromPhoto && <PhotoHelp onCopyPrompt={copyPrompt} onScan={scanPhoto} scan={scan} open />}
 
           <label htmlFor="list" className="label mt-4">
             Your list, one word per line
@@ -140,6 +178,7 @@ export function AddList() {
             data-autofocus
             value={text}
             onChange={(e) => setText(e.target.value)}
+            readOnly={!!scan} // the scan adds to this text when it's done
             placeholder={EXAMPLE}
             rows={9}
             autoCorrect="off"
@@ -163,7 +202,7 @@ export function AddList() {
             <Button variant="secondary" onClick={() => fileRef.current?.click()}>
               <FileUp className="size-5" aria-hidden="true" /> Open a file
             </Button>
-            <Button className="col-span-2" onClick={read} disabled={!text.trim()}>
+            <Button className="col-span-2" onClick={() => read()} disabled={!text.trim()}>
               Next
             </Button>
           </div>
@@ -176,7 +215,7 @@ export function AddList() {
             onChange={(e) => void openFile(e.target.files?.[0])}
           />
 
-          {!fromPhoto && <PhotoHelp onCopyPrompt={copyPrompt} />}
+          {!fromPhoto && <PhotoHelp onCopyPrompt={copyPrompt} onScan={scanPhoto} scan={scan} />}
         </div>
       ) : (
         <div className="animate-fade flex flex-1 flex-col pb-4">
@@ -362,8 +401,56 @@ function Mini({ label, lang, value, onChange }: { label: string; lang: string; v
   )
 }
 
-/** How to get words out of a photo for free: iPhone Live Text, or ChatGPT for handwriting. */
-function PhotoHelp({ onCopyPrompt, open = false }: { onCopyPrompt: () => void; open?: boolean }) {
+function ScanProgress({ scan }: { scan: OcrProgress }) {
+  const reading = scan.stage === 'reading'
+  const pct = Math.round(scan.progress * 100)
+  return (
+    <div className="mt-3">
+      <div className="flex justify-between text-sm font-medium text-ink-soft">
+        <span role="status">{reading ? 'Reading the photo…' : 'Getting the reader ready…'}</span>
+        {reading && (
+          <span className="tabular-nums" aria-hidden="true">
+            {pct}%
+          </span>
+        )}
+      </div>
+      <div
+        className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-2"
+        {...(reading
+          ? { role: 'progressbar', 'aria-label': 'Reading the photo', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct }
+          : { 'aria-hidden': true })}
+      >
+        {reading ? (
+          <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${Math.max(4, pct)}%` }} />
+        ) : (
+          <div className="animate-indeterminate h-full rounded-full bg-primary" />
+        )}
+      </div>
+      {scan.downloading && !reading && (
+        <p className="mt-1.5 text-sm text-ink-soft">First time only: downloading the reader (about 7 MB). After that it works offline.</p>
+      )}
+    </div>
+  )
+}
+
+/** Ways to get words out of a photo for free: scan here, iPhone Live Text, or ChatGPT for handwriting. */
+function PhotoHelp({
+  onCopyPrompt,
+  onScan,
+  scan,
+  open = false,
+}: {
+  onCopyPrompt: () => void
+  onScan: (file: File | undefined) => void
+  scan: OcrProgress | null
+  open?: boolean
+}) {
+  const cameraRef = useRef<HTMLInputElement>(null)
+  const libraryRef = useRef<HTMLInputElement>(null)
+  const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    onScan(e.target.files?.[0])
+    e.target.value = ''
+  }
   return (
     <details open={open} className="group mt-6 rounded-3xl border border-line bg-surface shadow-card">
       <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 py-3 font-semibold">
@@ -373,7 +460,22 @@ function PhotoHelp({ onCopyPrompt, open = false }: { onCopyPrompt: () => void; o
       </summary>
       <div className="space-y-5 px-5 pb-5 text-[15px] leading-relaxed">
         <div>
-          <h2 className="font-semibold">Printed page: iPhone Live Text</h2>
+          <h2 className="font-semibold">Printed page: scan it here</h2>
+          <p className="mt-1 text-ink-soft">Reads Spanish and Bulgarian. The photo never leaves your device.</p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Button variant="secondary" onClick={() => cameraRef.current?.click()} disabled={!!scan}>
+              <Camera className="size-5" aria-hidden="true" /> Camera
+            </Button>
+            <Button variant="secondary" onClick={() => libraryRef.current?.click()} disabled={!!scan}>
+              <ImageUp className="size-5" aria-hidden="true" /> Photos
+            </Button>
+          </div>
+          <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" aria-label="Take a photo to scan" onChange={pick} />
+          <input ref={libraryRef} type="file" accept="image/*" className="hidden" aria-label="Choose a photo to scan" onChange={pick} />
+          {scan && <ScanProgress scan={scan} />}
+        </div>
+        <div>
+          <h2 className="font-semibold">Or with iPhone Live Text</h2>
           <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-ink-soft">
             <li>Open the photo (or point the Camera at the page).</li>
             <li>Tap the Live Text button, or press and hold the text.</li>
@@ -408,7 +510,6 @@ function PhotoHelp({ onCopyPrompt, open = false }: { onCopyPrompt: () => void; o
             <pre className="whitespace-pre-wrap rounded-2xl bg-surface-2 p-3 font-sans text-ink-soft">{CHATGPT_PROMPT}</pre>
           </details>
         </div>
-        <p className="text-sm text-ink-soft">On-device scanning (no internet needed) is coming in a later update.</p>
       </div>
     </details>
   )

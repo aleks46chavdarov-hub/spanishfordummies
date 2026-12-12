@@ -153,11 +153,19 @@ dialog::backdrop {
 }
 .animate-flip { animation: flip-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
+/* A sliding bar for waits of unknown length (e.g. loading the photo reader). */
+@keyframes indeterminate {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+.animate-indeterminate { width: 40%; animation: indeterminate 1.4s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
   }
+  .animate-indeterminate { animation: none !important; width: 100%; opacity: 0.5; }
 }
 
 /* ───────────── Illustrations ───────────── */

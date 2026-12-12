@@ -18,7 +18,7 @@ export interface ParsedItem {
 }
 
 // Between parts: |  tab  " - "  " – "  " — "  " = "  "->"  "→"  ": "
-const SEP = /\s*\|\s*|\t+|\s+[-–—=]\s+|\s*[–—→]\s*|\s*->\s*|:\s+/
+export const SEP = /\s*\|\s*|\t+|\s+[-–—=]\s+|\s*[–—→]\s*|\s*->\s*|:\s+/
 const BULLET = /^\s*(?:[-•*·▪◦‣]|\d{1,3}[.)])\s+/
 
 const latinCount = (s: string) => (s.match(/\p{Script=Latin}/gu) ?? []).length

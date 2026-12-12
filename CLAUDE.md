@@ -47,7 +47,7 @@ Our own visual identity is in §6.
 - **Photo / bulk capture (free)**, with three ways in:
   1. **Paste a list**: the user copies text from a photo with iPhone **Live Text** (Camera/Photos → select text → Copy),
      pastes it, and the app parses lines like `la casa - house - къща` into a **checkbox review list**.
-  2. **On-device OCR** with Tesseract.js (Spanish model, lazy-loaded, cached offline). Good for printed text, weak on handwriting.
+  2. **On-device OCR** with Tesseract.js (Spanish + Bulgarian models, lazy-loaded, cached offline). Good for printed text, weak on handwriting.
   3. **ChatGPT bridge**: the app copies a ready-made prompt; the user sends it plus the photo to ChatGPT (free account works).
      ChatGPT returns a formatted list, which the user pastes back in way 1. Best for handwriting.
   The original photo can be attached to the lesson.
@@ -100,7 +100,7 @@ Social features, leaderboards, streaks, paid AI, native App Store app.
 | Spaced repetition | **ts-fsrs** |
 | PWA | **vite-plugin-pwa** (Workbox), offline app shell |
 | Routing | React Router (`BrowserRouter` with `basename` = Vite `BASE_URL`, `404.html` SPA fallback) |
-| OCR | **Tesseract.js** (lazy-loaded, Spanish traineddata) |
+| OCR | **Tesseract.js** (lazy-loaded, self-hosted, Spanish + Bulgarian traineddata, cached offline on first use) |
 | Translation suggestions | Free keyless API (MyMemory) called from the browser, only when online; manual entry always works |
 | Pronunciation | Web Speech API, `es-ES` voice |
 | Hosting | **GitHub Pages**, deployed by GitHub Actions on every push to `main` |

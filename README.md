@@ -11,7 +11,7 @@ review them with spaced repetition (FSRS), and track your progress.
 
 **Live app:** https://aleks46chavdarov-hub.github.io/spanishfordummies/
 
-Status: Phases 0–5 done (notebook, paste/photo capture, FSRS flashcards, verb and numbers trainers, progress calendar, backups with a monthly reminder). Exercises and word-list import (CSV/Excel/text) are in too. Next: on-device OCR, verification on the iPhone.
+Status: Phases 0–5 done (notebook, paste/photo capture, FSRS flashcards, verb and numbers trainers, progress calendar, backups with a monthly reminder). Exercises, word-list import (CSV/Excel/text) and on-device photo scanning (Spanish + Bulgarian, offline after the first scan) are in too. Next: verification on the iPhone.
 
 ## Develop
 
