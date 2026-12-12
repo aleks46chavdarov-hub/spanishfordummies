@@ -521,14 +521,14 @@ function PhotoHelp({
             <li>Copy ChatGPT's answer and paste it here.</li>
           </ol>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <Button variant="secondary" onClick={onCopyPrompt}>
+            <Button variant="secondary" className="px-3" onClick={onCopyPrompt}>
               <Copy className="size-5" aria-hidden="true" /> Copy prompt
             </Button>
             <a
               href="https://chatgpt.com/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-5 text-[15px] font-semibold hover:bg-surface-2"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-3 text-[15px] font-semibold hover:bg-surface-2"
             >
               Open ChatGPT <ExternalLink className="size-4" aria-hidden="true" />
             </a>

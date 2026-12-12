@@ -1,3 +1,4 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { Loader2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -5,6 +6,7 @@ import type { ArtName } from '../assets/art'
 import { Art } from '../components/Art'
 import { Wordmark } from '../components/Logo'
 import { Button } from '../components/ui'
+import { db } from '../lib/db'
 import { importFromFile } from '../lib/importFile'
 import { setPrefs } from '../lib/prefs'
 import { toast } from '../lib/toast'
@@ -35,6 +37,7 @@ export function Welcome() {
   const [error, setError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const words = useLiveQuery(() => db.entries.count(), [])
 
   useEffect(() => {
     if (step > 0) headingRef.current?.focus()
@@ -117,13 +120,20 @@ export function Welcome() {
                     {error}
                   </p>
                 )}
-                <Button onClick={() => fileRef.current?.click()} disabled={busy}>
-                  {busy && <Loader2 className="size-5 animate-spin" aria-hidden="true" />}
-                  Import my starter pack
-                </Button>
-                <Button variant="secondary" onClick={finish} disabled={busy}>
-                  Start with an empty notebook
-                </Button>
+                {words ? (
+                  // Seeing the tour again from Settings: the notebook already has words.
+                  <Button onClick={finish}>Back to my notebook</Button>
+                ) : (
+                  <>
+                    <Button onClick={() => fileRef.current?.click()} disabled={busy}>
+                      {busy && <Loader2 className="size-5 animate-spin" aria-hidden="true" />}
+                      Import my starter pack
+                    </Button>
+                    <Button variant="secondary" onClick={finish} disabled={busy}>
+                      Start with an empty notebook
+                    </Button>
+                  </>
+                )}
                 <input
                   ref={fileRef}
                   type="file"

@@ -20,6 +20,7 @@ import { db } from '../lib/db'
 import { usePrefs } from '../lib/prefs'
 import { canSpeak, speak } from '../lib/speech'
 import { logPractice } from '../lib/practiceLog'
+import { fixLookalikes, hasCyrillic } from '../lib/text'
 
 type Filter = VerbGroup | 'reflexive'
 type TrainerMode = 'one' | 'table'
@@ -200,7 +201,7 @@ function Drill({ task, onDone }: { task: Task; onDone: (r: Result) => void }) {
   const [focusEl, setFocusEl] = useState<HTMLInputElement | null>(null)
   const single = persons.length === 1
 
-  const check = () => setVerdicts(persons.map((p, i) => checkForm(answers[i], verb.c.forms[p])))
+  const check = () => setVerdicts(persons.map((p, i) => checkForm((hasCyrillic(answers[i]) && fixLookalikes(answers[i])) || answers[i], verb.c.forms[p])))
   const set = (i: number, v: string) => setAnswers((a) => a.map((x, j) => (j === i ? v : x)))
   const allOk = verdicts?.every(ok)
 

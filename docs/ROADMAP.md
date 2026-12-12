@@ -72,3 +72,15 @@
 - [x] Verb trainer with only one lesson's verbs
 - [x] Backups include files and practice scores (format v4); deleting a lesson keeps its files in the library
 - [ ] Try with the owner's real Word files on the iPhone and tune
+
+## Review round (the owner's request, 2026-12-12): pictures + gaps
+- [x] The illustrations on everyday screens (Today card, grammar sheets, Progress, a lesson's photos); dark-mode size fixed on desktop
+- [x] "Show the welcome tour" from Settings ends with "Back to my notebook" when the notebook has words
+- [x] Your own new words come before the starter pack in Review
+- [x] Answers and search forgive Bulgarian look-alike letters (with a note)
+- [x] The unfinished new word comes back after the app closes or updates
+- [x] iPhone Safari: how to add the app to the Home Screen (Safari keeps a separate notebook)
+- [x] Settings → Pronunciation: choose and test the Spanish voice
+- [x] Small fixes: no "Start your notebook" flash on Today, buttons that wrapped, contrast of "Open", keyboard-scrollable tables
+- [ ] With the owner: one device or two (desktop + iPhone keep separate notebooks); the Home Screen icon; where else pictures would help
+

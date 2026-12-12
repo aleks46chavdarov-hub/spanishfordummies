@@ -51,6 +51,15 @@ export function PageHeader({ title, subtitle, action, tools }: { title: string; 
   )
 }
 
+/** A wide table that scrolls sideways: focusable, so it can also be scrolled with the keyboard. */
+export function ScrollX({ label, className = '', children }: { label: string; className?: string; children: ReactNode }) {
+  return (
+    <div role="region" aria-label={label} tabIndex={0} className={`overflow-x-auto rounded-[inherit] focus-visible:outline-2 focus-visible:outline-primary ${className}`}>
+      {children}
+    </div>
+  )
+}
+
 export function Segmented<T extends string>({
   value,
   options,

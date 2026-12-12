@@ -40,6 +40,19 @@ export function fixLookalikes(s: string): string | null {
   return hasCyrillic(fixed) ? null : fixed
 }
 
+export const KEYBOARD_NOTE = 'Some letters came from the Bulgarian keyboard: switch to Spanish.'
+
+/**
+ * Checks a Spanish answer typed partly with Bulgarian look-alike letters ("саsа") as if it was typed in Latin
+ * letters, and adds a note about the keyboard. Anything else is checked as typed.
+ */
+export function forgiveKeyboard<T extends { note?: string }>(input: string, check: (s: string) => T): T {
+  const latin = hasCyrillic(input) ? fixLookalikes(input) : null
+  if (!latin) return check(input)
+  const r = check(latin)
+  return { ...r, note: r.note ? `${r.note} ${KEYBOARD_NOTE}` : KEYBOARD_NOTE }
+}
+
 /** Collapse whitespace and trim; returns undefined for empty strings. */
 export function tidy(s: string | undefined): string | undefined {
   const t = s?.replace(/\s+/g, ' ').trim()

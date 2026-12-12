@@ -18,6 +18,7 @@ import {
 import { analyze, summaryLine, type WordInfo } from '../lib/grammar'
 import { useOnline } from '../lib/online'
 import { usePrefs, type StudyLang } from '../lib/prefs'
+import { loadDraft, saveDraft } from '../lib/draft'
 import { canSpeak, speak } from '../lib/speech'
 import { fixLookalikes, hasCyrillic } from '../lib/text'
 import { toast } from '../lib/toast'
@@ -66,10 +67,15 @@ export function EntryForm({
   const { studyLang } = usePrefs()
   const other: StudyLang = studyLang === 'bg' ? 'en' : 'bg'
   const online = useOnline()
-  const [draft, setDraft] = useState<EntryDraft>(() => (initial ? toDraft(initial) : emptyDraft(lessonId)))
+  // A new word that was being typed when the app closed comes back (see lib/draft).
+  const [restored] = useState(() => (initial ? null : loadDraft()))
+  const [draft, setDraft] = useState<EntryDraft>(() =>
+    initial ? toDraft(initial) : restored ? { ...restored.draft, lessonId: lessonId ?? restored.draft.lessonId } : emptyDraft(lessonId),
+  )
+  const [showRestored, setShowRestored] = useState(!!restored)
   // New words: type and gender follow what the app works out, until the learner taps "Change".
-  const [manual, setManual] = useState(!!initial)
-  const [tagsText, setTagsText] = useState(() => (initial?.tags ?? []).join(', '))
+  const [manual, setManual] = useState(!!initial || !!restored?.manual)
+  const [tagsText, setTagsText] = useState(() => (initial ? initial.tags.join(', ') : (restored?.tags ?? '')))
   const [more, setMore] = useState(() => {
     if (focusField && /^f-(ex|plural|tags|notes|lesson)/.test(focusField)) return true
     if (!initial) return false
@@ -80,7 +86,7 @@ export function EntryForm({
   const [saving, setSaving] = useState(false)
   // The translation the app filled in by itself (shown as "Suggested · check it" until the learner changes it).
   const [autoTr, setAutoTr] = useState<string | null>(null)
-  const [trTouched, setTrTouched] = useState(!!initial)
+  const [trTouched, setTrTouched] = useState(() => !!initial || !!restored?.draft[studyLang]?.trim())
   const [trBusy, setTrBusy] = useState(false)
   const autoTrRef = useRef<string | null>(null)
   const spanishRef = useRef<HTMLInputElement>(null)
@@ -99,6 +105,23 @@ export function EntryForm({
   useEffect(() => {
     if (focusField) document.getElementById(focusField)?.focus()
   }, [focusField])
+
+  // Keep the unfinished new word on the phone while typing.
+  useEffect(() => {
+    if (!initial) saveDraft({ draft, tags: tagsText, manual, at: Date.now() })
+  }, [initial, draft, tagsText, manual])
+
+  function startOver() {
+    saveDraft(null)
+    setDraft(emptyDraft(lessonId))
+    setTagsText('')
+    setManual(false)
+    setTrTouched(false)
+    setAutoTr(null)
+    autoTrRef.current = null
+    setShowRestored(false)
+    spanishRef.current?.focus()
+  }
 
   // Suggest the translation in the study language while the learner types (online, free, only the word is sent).
   useEffect(() => {
@@ -160,6 +183,8 @@ export function EntryForm({
         onClose()
       } else {
         const id = await addEntry(d)
+        saveDraft(null)
+        setShowRestored(false)
         const name = headword({ spanish: d.spanish.trim(), feminine: d.feminine?.trim() })
         if (another) {
           setAdded((a) => [name, ...a])
@@ -243,6 +268,11 @@ export function EntryForm({
       </header>
 
       <div className="flex-1 space-y-5 overflow-y-auto px-5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-5">
+        {showRestored && (
+          <Notice tone="info" action={{ label: 'Clear', run: startOver }}>
+            Your unfinished word is back.
+          </Notice>
+        )}
         {added.length > 0 && (
           <p className="flex items-start gap-2 rounded-xl bg-success-soft px-3 py-2.5 text-sm font-medium text-success">
             <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -707,7 +737,7 @@ function Notice({
       {tone !== 'info' && <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />}
       <span className="flex-1">{children}</span>
       {action && (
-        <button type="button" onClick={action.run} className="min-h-9 shrink-0 rounded-lg px-2.5 font-semibold text-primary hover:bg-surface">
+        <button type="button" onClick={action.run} className="min-h-9 shrink-0 rounded-full bg-surface px-3.5 font-semibold text-primary shadow-card hover:brightness-95">
           {action.label}
         </button>
       )}

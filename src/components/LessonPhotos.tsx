@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router'
 import type { Photo } from '../lib/db'
 import { addLessonPhotos, deletePhoto, lessonPhotos, photoUrl, releasePhotoUrls, restorePhoto, thumbUrl } from '../lib/photos'
 import { toast } from '../lib/toast'
+import { Art } from './Art'
 import { SectionTitle } from './ui'
 
 /** A lesson's photos (the board, a handout, your notes): thumbnails, add from the camera or library, tap to view. */
@@ -50,9 +51,7 @@ export function LessonPhotos({ lessonId }: { lessonId: string }) {
           onClick={pick}
           className="flex min-h-24 w-full items-center gap-4 rounded-3xl border-2 border-dashed border-line bg-surface/60 px-5 py-4 text-left hover:bg-surface"
         >
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary">
-            <ImagePlus className="size-6" aria-hidden="true" />
-          </span>
+          <Art name="onboardingCapture" className="w-24 shrink-0" />
           <span>
             <span className="block font-semibold">Add photos</span>
             <span className="block text-sm text-ink-soft">The board, a handout or your notes. They stay with this lesson.</span>

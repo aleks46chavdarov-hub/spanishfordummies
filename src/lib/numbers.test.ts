@@ -21,6 +21,7 @@ describe('checking numbers', () => {
     expect(checkNumberWords('diez y seis', 16).verdict).toBe('note')
     expect(checkNumberWords('ciento y siete', 107).verdict).toBe('wrong')
     expect(checkNumberWords('cien siete', 107).verdict).toBe('wrong')
+    expect(checkNumberWords('сuаtro', 4)).toMatchObject({ verdict: 'correct', note: expect.stringContaining('keyboard') })
   })
   it('digits', () => {
     expect(checkNumberDigits('12.000', 12000).verdict).toBe('correct')

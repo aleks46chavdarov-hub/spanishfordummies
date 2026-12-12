@@ -170,20 +170,19 @@ dialog::backdrop {
 
 /* ───────────── Illustrations ───────────── */
 /* The paintings' white paper is made transparent at build time (scripts/build-assets.py), so in light mode
-   they sit right on the page. Dark mode: they sit on a warm cream card, like a painted page laid on the desk. */
+   they sit right on the page. Dark mode: they sit on a warm cream card, like a painted page laid on the desk.
+   The margin is padding on the picture itself: a % there is a share of the card's width, whatever surrounds it. */
 :root[data-theme='dark'] .art {
   background: #f3ead8;
-  border-radius: 1.5rem;
-  padding: 6%;
+  border-radius: 1.25rem;
 }
-:root[data-theme='dark'] .art img { filter: brightness(0.97); }
+:root[data-theme='dark'] .art img { padding: 7%; filter: brightness(0.97); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .art {
     background: #f3ead8;
-    border-radius: 1.5rem;
-    padding: 6%;
+    border-radius: 1.25rem;
   }
-  :root:not([data-theme='light']) .art img { filter: brightness(0.97); }
+  :root:not([data-theme='light']) .art img { padding: 7%; filter: brightness(0.97); }
 }
 /* Text that sits on an illustration stays dark ink in both themes. */
 .on-art { color: #1f2a44; }

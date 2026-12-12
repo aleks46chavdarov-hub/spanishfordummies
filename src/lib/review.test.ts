@@ -40,6 +40,17 @@ describe('flashcards', () => {
     expect((await queueStats({ lang: 'bg', direction: 'mixed', newPerDay: 10, size: 20, now })).fresh).toBe(10)
   })
 
+  it('brings in your own new words before imported ones (the starter pack)', async () => {
+    for (let i = 0; i < 12; i++) await addEntry({ ...emptyDraft(), spanish: `importada${i}`, bg: `внос${i}` }, 'import')
+    await addEntry({ ...emptyDraft(), spanish: 'ventana', bg: 'прозорец' }, 'typed')
+    await addEntry({ ...emptyDraft(), spanish: 'puerta', bg: 'врата' }, 'paste')
+    await ensureCards(now)
+    const s = await buildSession({ lang: 'bg', direction: 'from-es', newPerDay: 5, size: 20, now })
+    expect(s.slice(0, 2).map((i) => i.entry.spanish).sort()).toEqual(['puerta', 'ventana'])
+    expect(s.slice(2).every((i) => i.entry.source === 'import')).toBe(true)
+    expect(s).toHaveLength(5)
+  })
+
   it('rates with FSRS, logs, counts toward the daily new limit, and undoes', async () => {
     await words(3)
     await ensureCards(now)

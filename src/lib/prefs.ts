@@ -25,6 +25,10 @@ export interface Prefs {
   lastBackupAt: number
   /** "Later" on the backup reminder hides it until then. */
   backupSnoozedUntil: number
+  /** The Spanish voice chosen in Settings ('' = the best one on the device). */
+  voice: string
+  /** The "put it on your Home Screen" tip (iPhone Safari) was dismissed. */
+  installHintHidden: boolean
 }
 
 const KEY = 'efd.prefs'
@@ -39,6 +43,8 @@ const defaults: Prefs = {
   courseLevel: 'A1.2',
   lastBackupAt: 0,
   backupSnoozedUntil: 0,
+  voice: '',
+  installHintHidden: false,
 }
 const listeners = new Set<() => void>()
 
@@ -64,6 +70,9 @@ export function setPrefs(patch: Partial<Prefs>) {
   if (patch.theme) applyTheme(patch.theme)
   listeners.forEach((l) => l())
 }
+
+/** The current preferences, outside React (e.g. for speech). */
+export const getPrefs = (): Prefs => current
 
 /** Small device-local preferences (theme, study language). Learning data lives in IndexedDB. */
 export function usePrefs(): Prefs {

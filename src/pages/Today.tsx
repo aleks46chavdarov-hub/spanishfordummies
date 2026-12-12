@@ -1,8 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { CalendarDays, ChevronRight, GraduationCap, HardDriveDownload, Layers, Loader2, Settings } from 'lucide-react'
+import { CalendarDays, ChevronRight, GraduationCap, HardDriveDownload, Loader2, Settings, Share } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
+import type { ArtName } from '../assets/art'
 import { Art } from '../components/Art'
+import { LogoMark } from '../components/Logo'
 import { useSheet } from '../components/sheet-context'
 import { buttonClass } from '../components/button-class'
 import { Button, Card, PageHeader, SectionTitle } from '../components/ui'
@@ -15,6 +17,7 @@ import { useQueueStats } from '../lib/useReview'
 import { setPrefs, usePrefs } from '../lib/prefs'
 import { agoLabel, SNOOZE_DAYS, useBackupNudge } from '../lib/backupReminder'
 import { saveBackupFile } from '../lib/backup'
+import { inIosBrowser } from '../lib/install'
 import { toast } from '../lib/toast'
 
 export function Today() {
@@ -26,9 +29,13 @@ export function Today() {
   const navigate = useNavigate()
   const count = useLiveQuery(() => db.entries.count(), [])
   const recent = useLiveQuery(() => db.entries.orderBy('createdAt').reverse().limit(5).toArray(), [])
-  const lastLesson = useLiveQuery(() => db.lessons.orderBy('date').last(), [])
+  // null = no lessons yet (undefined = still loading).
+  const lastLesson = useLiveQuery(() => db.lessons.orderBy('date').last().then((l) => l ?? null), [])
 
   if (count === 0 && !welcomed) return <Navigate to="/welcome" replace />
+  // Wait for the numbers instead of flashing "Start your notebook" while they load.
+  const loading = count === undefined || (count > 0 && stats === undefined)
+  const cardArt: ArtName = !count ? 'emptyNotebook' : ready > 0 ? 'onboardingReview' : 'emptyReviewDone'
 
   return (
     <>
@@ -47,8 +54,10 @@ export function Today() {
         }
       />
 
+      <InstallHint />
+
       {!online && (
-        <Card className="mt-4 flex items-center gap-4 py-4" >
+        <Card className="mt-4 flex items-center gap-4 py-4">
           <Art name="offline" className="w-16 shrink-0" />
           <p className="text-[15px] leading-relaxed text-ink-soft" role="status">
             <b className="text-ink">You're offline.</b> Everything still works. Translation suggestions come back when
@@ -57,60 +66,62 @@ export function Today() {
         </Card>
       )}
 
-      <Card className="mt-4">
-        <div className="flex items-start gap-4">
-          <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft">
-            <Layers className="size-6 text-ink" strokeWidth={1.8} aria-hidden="true" />
+      {loading ? (
+        <div className="mt-4 h-56 animate-pulse rounded-3xl bg-surface-2" aria-hidden="true" />
+      ) : (
+        <Card className="mt-4">
+          <div className="flex items-start gap-3">
+            <div className="min-w-0 flex-1 pt-1">
+              {count && ready > 0 ? (
+                <>
+                  <h2 className="font-serif text-xl font-semibold">
+                    {ready} {ready === 1 ? 'card' : 'cards'} ready
+                  </h2>
+                  <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
+                    {stats!.due > 0 && `${stats!.due} to review`}
+                    {stats!.due > 0 && stats!.fresh > 0 && ' · '}
+                    {stats!.fresh > 0 && `${stats!.fresh} new`}. About {Math.max(1, Math.round(Math.min(ready, sessionSize) / 4))} min.
+                  </p>
+                </>
+              ) : count ? (
+                <>
+                  <h2 className="font-serif text-xl font-semibold">
+                    {count} {count === 1 ? 'word' : 'words'} in your notebook
+                  </h2>
+                  <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
+                    All caught up for now. ¡Muy bien! Add the words from your next lesson.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h2 className="font-serif text-xl font-semibold">Start your notebook</h2>
+                  <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
+                    Add your first word, or import your starter pack with everything from your notes.
+                  </p>
+                </>
+              )}
+            </div>
+            <Art name={cardArt} className="-mr-1 w-24 shrink-0 sm:w-28" />
           </div>
-          <div className="flex-1">
+          <div className="mt-5 flex flex-col gap-2">
             {count && ready > 0 ? (
               <>
-                <h2 className="font-serif text-xl font-semibold">
-                  {ready} {ready === 1 ? 'card' : 'cards'} ready
-                </h2>
-                <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
-                  {stats!.due > 0 && `${stats!.due} to review`}
-                  {stats!.due > 0 && stats!.fresh > 0 && ' · '}
-                  {stats!.fresh > 0 && `${stats!.fresh} new`}. About {Math.max(1, Math.round(Math.min(ready, sessionSize) / 4))} min.
-                </p>
-              </>
-            ) : count ? (
-              <>
-                <h2 className="font-serif text-xl font-semibold">
-                  {count} {count === 1 ? 'word' : 'words'} in your notebook
-                </h2>
-                <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
-                  {stats ? 'All caught up for now. ¡Muy bien! Add the words from your next lesson.' : ' '}
-                </p>
+                <Button onClick={() => navigate('/review/session')}>Start review</Button>
+                <Button variant="secondary" onClick={() => openEntry()}>
+                  Add a word
+                </Button>
               </>
             ) : (
-              <>
-                <h2 className="font-serif text-xl font-semibold">Start your notebook</h2>
-                <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
-                  Add your first word, or import your starter pack with everything from your notes.
-                </p>
-              </>
+              <Button onClick={() => openEntry()}>Add a word</Button>
+            )}
+            {count === 0 && (
+              <Link to="/settings#data" className={buttonClass('secondary')}>
+                Import starter pack
+              </Link>
             )}
           </div>
-        </div>
-        <div className="mt-5 flex flex-col gap-2">
-          {count && ready > 0 ? (
-            <>
-              <Button onClick={() => navigate('/review/session')}>Start review</Button>
-              <Button variant="secondary" onClick={() => openEntry()}>
-                Add a word
-              </Button>
-            </>
-          ) : (
-            <Button onClick={() => openEntry()}>Add a word</Button>
-          )}
-          {count === 0 && (
-            <Link to="/settings#data" className={buttonClass('secondary')}>
-              Import starter pack
-            </Link>
-          )}
-        </div>
-      </Card>
+        </Card>
+      )}
 
       <BackupNudge />
 
@@ -125,7 +136,9 @@ export function Today() {
       >
         Recently added
       </SectionTitle>
-      {recent && recent.length > 0 ? (
+      {recent === undefined ? (
+        <div className="h-40 animate-pulse rounded-3xl bg-surface-2" aria-hidden="true" />
+      ) : recent.length > 0 ? (
         <Card className="overflow-hidden p-0">
           <ul className="divide-y divide-line">
             {recent.map((e) => (
@@ -146,7 +159,9 @@ export function Today() {
       >
         Last lesson
       </SectionTitle>
-      {lastLesson ? (
+      {lastLesson === undefined ? (
+        <div className="h-[74px] animate-pulse rounded-3xl bg-surface-2" aria-hidden="true" />
+      ) : lastLesson ? (
         <Link to={`/lessons/${lastLesson.id}`} className="block">
           <Card className="flex items-center gap-4 py-4 transition hover:bg-surface-2">
             <GraduationCap className="size-6 shrink-0 text-primary" strokeWidth={1.8} aria-hidden="true" />
@@ -167,6 +182,30 @@ export function Today() {
         </Card>
       )}
     </>
+  )
+}
+
+/** In iPhone Safari: how to put the app on the Home Screen (its notebook is separate from Safari's). */
+function InstallHint() {
+  const { installHintHidden } = usePrefs()
+  const [show] = useState(inIosBrowser)
+  if (installHintHidden || !show) return null
+  return (
+    <Card className="mt-4">
+      <div className="flex items-start gap-4">
+        <LogoMark className="size-12 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <h2 className="font-serif text-xl font-semibold">Put it on your Home Screen</h2>
+          <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
+            In Safari, tap Share <Share className="inline size-4 align-[-2px] text-ink" aria-hidden="true" />, then “Add to
+            Home Screen”. Always open Español from there: Safari keeps a separate notebook.
+          </p>
+        </div>
+      </div>
+      <Button variant="secondary" className="mt-4 w-full" onClick={() => setPrefs({ installHintHidden: true })}>
+        Got it
+      </Button>
+    </Card>
   )
 }
 

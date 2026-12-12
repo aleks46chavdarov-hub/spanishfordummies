@@ -5,6 +5,10 @@ const casa = { spanish: 'casa', type: 'noun' as const, gender: 'f' as const }
 const medico = { spanish: 'médico', feminine: 'médica', type: 'noun' as const, gender: 'm' as const }
 
 describe('checkSpanish', () => {
+  it('forgives look-alike letters from the Bulgarian keyboard, with a note', () => {
+    expect(checkSpanish('lа саsа', casa)).toMatchObject({ verdict: 'correct', note: expect.stringContaining('Bulgarian keyboard') })
+    expect(checkSpanish('мédiсо', medico).verdict).toBe('correct')
+  })
   it('accepts the word with or without the right article', () => {
     expect(checkSpanish('casa', casa).verdict).toBe('correct')
     expect(checkSpanish('La casa', casa).verdict).toBe('correct')

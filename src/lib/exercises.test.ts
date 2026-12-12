@@ -118,6 +118,7 @@ describe('checking answers', () => {
     expect(checkVerb('comeis', 'coméis')).toEqual({ verdict: 'accent', note: 'Mind the accent: coméis' })
     expect(checkVerb('levanto', 'me levanto').verdict).toBe('almost')
     expect(checkVerb('vivemos', 'vivimos').verdict).toBe('wrong')
+    expect(checkVerb('сomemos', 'comemos')).toMatchObject({ verdict: 'correct', note: expect.stringContaining('keyboard') })
   })
 
   it('checks whole sentences kindly', () => {
@@ -130,6 +131,7 @@ describe('checking answers', () => {
     expect(checkSentence('Voy a el cine', ['Voy al cine.'])).toMatchObject({ verdict: 'wrong', best: 'Voy al cine.' })
     expect(checkSentence('Hace frio hoy', ['Hoy hace frío.', 'Hace frío hoy.'])).toMatchObject({ verdict: 'accent', best: 'Hace frío hoy.' })
     expect(checkSentence('', ['Hoy es lunes.']).verdict).toBe('wrong')
+    expect(checkSentence('Тengo un сoche', ['Tengo un coche.']).verdict).toBe('correct')
   })
 
   it('scores per topic', () => {

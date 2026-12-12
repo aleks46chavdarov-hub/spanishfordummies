@@ -4,7 +4,7 @@ import type { Entry } from './db'
 import { spanishWithArticle, takesEl } from './entries'
 import { CHOICE, TRANSLATE, VERBS, topicLabels, type ChoiceItem, type Topic, type TranslateItem } from './exerciseBank'
 import type { StudyLang } from './prefs'
-import { fold } from './text'
+import { fold, forgiveKeyboard } from './text'
 
 export type { Topic } from './exerciseBank'
 export { topicLabels } from './exerciseBank'
@@ -154,6 +154,10 @@ const SUBJECT = /^(yo|tú|tu|él|el|ella|usted|nosotros|nosotras|vosotros|vosotr
 
 /** A verb typed into a gap: accents forgiven but flagged; a missing "me / te / se…" is "almost". */
 export function checkVerb(input: string, answer: string): Checked {
+  return forgiveKeyboard(input, (s) => verbLatin(s, answer))
+}
+
+function verbLatin(input: string, answer: string): Checked {
   const typed = input.trim().toLowerCase().replace(SUBJECT, '')
   const r = checkForm(typed, answer)
   if (r === 'correct') return { verdict: 'correct' }
@@ -175,6 +179,10 @@ const plain = (s: string) =>
  * accents are forgiven but flagged, and a small typo is "almost". `best` is the closest accepted answer.
  */
 export function checkSentence(input: string, answers: string[]): Checked & { best: string } {
+  return forgiveKeyboard(input, (s) => sentenceLatin(s, answers))
+}
+
+function sentenceLatin(input: string, answers: string[]): Checked & { best: string } {
   const typed = plain(input)
   if (!typed) return { verdict: 'wrong', best: answers[0] }
   const tries = [typed, typed.replace(SUBJECT, '')]

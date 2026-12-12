@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import { Art } from '../components/Art'
 import { useSheet } from '../components/sheet-context'
 import { Card, PageHeader, SectionTitle } from '../components/ui'
 import { capFirst, isSameDay, monthGrid, spanishLongDate } from '../lib/dates'
@@ -70,7 +71,7 @@ export function Progress() {
 
   return (
     <>
-      <PageHeader title="Progress" subtitle="Tu progreso" />
+      <PageHeader title="Progress" subtitle="Tu progreso" action={<Art name="onboardingProgress" className="-mb-2 w-20 shrink-0 md:w-24" />} />
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat value={entries?.length} label="Words" to="/notebook" />

@@ -10,7 +10,7 @@ import { db, type Entry } from '../lib/db'
 import { matchesQuery, sortKey } from '../lib/entries'
 import { statusByEntry, statusOf, type Status } from '../lib/progress'
 import { usePrefs } from '../lib/prefs'
-import { fold } from '../lib/text'
+import { fixLookalikes, fold, hasCyrillic } from '../lib/text'
 
 export function Notebook() {
   const [params] = useSearchParams()
@@ -67,13 +67,15 @@ function Words() {
   const list = useMemo(() => {
     if (!entries) return []
     const q = fold(query)
+    // "саsа" typed on the Bulgarian keyboard also finds "casa" (Bulgarian words still match as typed).
+    const latin = hasCyrillic(q) ? fixLookalikes(q) : null
     const match = typeFilters.find((f) => f.value === type)!.match
     const out = entries.filter(
       (e) =>
         match(e) &&
         (!tag || e.tags.includes(tag)) &&
         (status === 'all' || (statuses && statusOf(statuses, e.id) === status)) &&
-        matchesQuery(e, q),
+        (matchesQuery(e, q) || (!!latin && matchesQuery(e, latin))),
     )
     const az = (a: Entry, b: Entry) => sortKey(a).localeCompare(sortKey(b), 'es')
     return out.sort(sort === 'az' ? az : (a, b) => b.createdAt - a.createdAt || az(a, b))

@@ -115,7 +115,13 @@ async function plan({ lang, direction, newPerDay, now = Date.now() }: QueueOptio
     fresh.push({ card, entry })
   }
   due.sort((a, b) => a.card.due - b.card.due)
-  fresh.sort((a, b) => a.entry.createdAt - b.entry.createdAt || (a.card.direction === 'from-es' ? -1 : 1))
+  // New words: the ones you added yourself (typed, pasted, scanned: what you're studying now) come before imported
+  // ones (the starter pack), so they don't wait behind hundreds of older words. Oldest first within each group.
+  const imported = (e: Entry) => (e.source === 'import' ? 1 : 0)
+  fresh.sort(
+    (a, b) =>
+      imported(a.entry) - imported(b.entry) || a.entry.createdAt - b.entry.createdAt || (a.card.direction === 'from-es' ? -1 : 1),
+  )
   return { due, fresh, newLeft: Math.max(0, newPerDay - newToday), nextDue }
 }
 

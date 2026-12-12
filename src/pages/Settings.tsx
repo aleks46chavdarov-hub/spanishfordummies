@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Download, Loader2, Upload } from 'lucide-react'
+import { Download, Loader2, Upload, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Art } from '../components/Art'
@@ -10,6 +10,7 @@ import { importFromFile } from '../lib/importFile'
 import { readWordFile, WORD_FILE_TYPES } from '../lib/fileImport'
 import { db } from '../lib/db'
 import { setPrefs, usePrefs, type StudyLang, type Theme } from '../lib/prefs'
+import { canSpeak, speak, spanishVoices } from '../lib/speech'
 import { toast } from '../lib/toast'
 
 export function SettingsPage() {
@@ -114,6 +115,8 @@ export function SettingsPage() {
         </div>
       </Card>
 
+      <Pronunciation />
+
       <SectionTitle>Appearance</SectionTitle>
       <Card className="flex flex-wrap items-center justify-between gap-3">
         <span className="font-medium">Theme</span>
@@ -199,6 +202,55 @@ export function SettingsPage() {
         </a>
         , CC BY 2.0). Translation suggestions from MyMemory. Photo scanning with Tesseract.
       </p>
+    </>
+  )
+}
+
+/** The Spanish voices on this device (they can arrive a moment after the page opens). */
+function useSpanishVoices(): SpeechSynthesisVoice[] {
+  const [voices, setVoices] = useState(spanishVoices)
+  useEffect(() => {
+    if (!canSpeak) return
+    const update = () => setVoices(spanishVoices())
+    window.speechSynthesis.addEventListener?.('voiceschanged', update)
+    return () => window.speechSynthesis.removeEventListener?.('voiceschanged', update)
+  }, [])
+  return voices
+}
+
+function Pronunciation() {
+  const { voice } = usePrefs()
+  const voices = useSpanishVoices()
+  if (!canSpeak) return null
+  return (
+    <>
+      <SectionTitle>Pronunciation</SectionTitle>
+      <Card>
+        <label htmlFor="voice" className="font-medium">
+          Spanish voice
+        </label>
+        {voices.length ? (
+          <div className="mt-2 flex gap-2">
+            <select id="voice" className="input min-w-0 flex-1" value={voice} onChange={(e) => setPrefs({ voice: e.target.value })}>
+              <option value="">Automatic ({voices[0].name})</option>
+              {voices.map((v) => (
+                <option key={v.voiceURI || v.name} value={v.name}>
+                  {v.name} · {v.lang.replace('_', '-')}
+                </option>
+              ))}
+            </select>
+            <Button variant="secondary" className="shrink-0 px-4" onClick={() => speak('¡Hola! ¿Qué tal? Vivo en Madrid.')}>
+              <Volume2 className="size-5" aria-hidden="true" /> Test
+            </Button>
+          </div>
+        ) : (
+          <p className="mt-1 text-sm text-ink-soft">This device has no Spanish voice, so words can't be read aloud here.</p>
+        )}
+        <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+          Voices marked es-ES speak Spain Spanish. On iPhone you can download a more natural one in Settings → Accessibility →
+          Spoken Content → Voices → Spanish; it then shows up in this list.
+        </p>
+      </Card>
     </>
   )
 }

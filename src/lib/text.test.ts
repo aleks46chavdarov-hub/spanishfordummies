@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fixLookalikes, fold, hasCyrillic, sameIgnoringAccents } from './text'
+import { fixLookalikes, fold, forgiveKeyboard, hasCyrillic, KEYBOARD_NOTE, sameIgnoringAccents } from './text'
 
 describe('fold', () => {
   it('removes Spanish accents and tilde', () => {
@@ -38,5 +38,12 @@ describe('Cyrillic guard', () => {
 
   it('refuses to "fix" real Bulgarian words', () => {
     expect(fixLookalikes('къща')).toBeNull()
+  })
+
+  it('checks an answer typed with look-alike letters as Latin, with a note', () => {
+    const check = (s: string) => ({ verdict: s === 'casa' ? 'correct' : 'wrong', note: undefined as string | undefined })
+    expect(forgiveKeyboard('casa', check)).toEqual({ verdict: 'correct', note: undefined })
+    expect(forgiveKeyboard('саsа', check)).toEqual({ verdict: 'correct', note: KEYBOARD_NOTE })
+    expect(forgiveKeyboard('къща', check).verdict).toBe('wrong') // real Bulgarian: checked as typed
   })
 })

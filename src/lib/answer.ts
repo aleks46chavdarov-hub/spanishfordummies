@@ -1,6 +1,6 @@
 import type { Entry } from './db'
 import { articleOf, takesEl } from './entries'
-import { fold } from './text'
+import { fold, forgiveKeyboard } from './text'
 
 export type Verdict = 'correct' | 'accent' | 'almost' | 'wrong'
 
@@ -96,6 +96,10 @@ export function checkSpanish(
   input: string,
   e: Pick<Entry, 'spanish' | 'feminine' | 'type' | 'gender' | 'article'>,
 ): Check {
+  return forgiveKeyboard(input, (s) => checkLatin(s, e))
+}
+
+function checkLatin(input: string, e: Pick<Entry, 'spanish' | 'feminine' | 'type' | 'gender' | 'article'>): Check {
   const typedFull = bare(input.replace(/\//g, ' ')).toLowerCase()
   if (!typedFull) return { verdict: 'wrong' }
   const variants = spanishVariants(e)

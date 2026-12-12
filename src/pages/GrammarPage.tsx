@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AlertTriangle, ChevronLeft, Lightbulb, Volume2 } from 'lucide-react'
 import { Link, useParams } from 'react-router'
-import { Card } from '../components/ui'
+import { Card, ScrollX } from '../components/ui'
 import { db, type GrammarBlock } from '../lib/db'
 import { canSpeak, speak } from '../lib/speech'
 import { practiceFor } from '../lib/sheetPractice'
@@ -61,7 +61,7 @@ function Block({ b }: { b: GrammarBlock }) {
     case 'table':
       return (
         <Card className="overflow-hidden p-0">
-          <div className="overflow-x-auto">
+          <ScrollX label="Table">
             <table className="w-full border-collapse text-left text-[15px]">
               <thead>
                 <tr className="bg-surface-2">
@@ -84,7 +84,7 @@ function Block({ b }: { b: GrammarBlock }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollX>
         </Card>
       )
     case 'ex':

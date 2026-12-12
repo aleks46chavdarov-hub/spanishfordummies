@@ -45,6 +45,7 @@ Our own visual identity is in §6.
 - **Quick Add**: type a Spanish word (or EN/BG). **Only the Spanish is required**: the kind of word, gender and article are
   worked out as you type (tap "Change" to set them), and the study-language translation is suggested when online (see §7).
   EN, example, lesson, notes and tags are optional ("More"). Everything stays editable. Duplicate warning.
+  The unfinished word is kept on the phone and comes back if the app closes or updates (`src/lib/draft.ts`).
 - **Word page** (tap any word): gender with the reason, el/la · un/una · singular/plural, adjective forms, verbs regular or
   irregular with the present tense (irregular part underlined), a simple example sentence (bundled, offline), dictionary links.
   Worked out on the phone by `src/lib/grammar.ts` + `lexicon.ts` (rules + exceptions), never by paid AI.
@@ -64,7 +65,9 @@ Our own visual identity is in §6.
   the grammar library; Word files open inside the app with their headings, tables and colours; search covers notes,
   sheets, file names and the text inside files; "Find words" turns a file's lines into the paste-list check screen.
 - **Review (flashcards)**: FSRS (`ts-fsrs`). The user picks the language (EN or BG) and the direction (ES→X, X→ES, mixed).
-  Modes: flip, type the answer (accent-tolerant but flags "mind the accent"), multiple choice. `es-ES` pronunciation.
+  Modes: flip, type the answer (accent-tolerant but flags "mind the accent"), multiple choice. `es-ES` pronunciation
+  (best Spanish voice picked automatically; Settings → Pronunciation to choose and test one).
+  New cards: the learner's own words (typed, pasted, scanned) come before imported ones (the starter pack).
 - **Progress, with a calendar instead of streaks**: a month calendar where each day shows lessons attended, words added and
   reviews done (tap a day to see details). Also: total words, known words, retention, mastery per lesson,
   trouble words, and an estimated CEFR level band that we calibrate together.
@@ -86,6 +89,7 @@ So the app also needs:
 - **Gendered pairs** in one entry: médico/médica, español/española, encantado/encantada (a `feminine` field).
 - **Mixed-alphabet guard**: warn when a Spanish field contains Cyrillic look-alike letters (а, е, о, с, р…).
   This is easy to do by accident on a Bulgarian keyboard, and it breaks search and answer checking.
+  Typed answers and Notebook search treat look-alikes as Latin letters (answers get a note to switch the keyboard).
 - Bulgarian is the main translation language, so the default study language is **BG**. EN is optional.
 
 ### Later
@@ -170,7 +174,11 @@ and the Lessons page). The central **+** opens the Add sheet
 - Camera: `<input type="file" accept="image/*" capture="environment">`.
 - `speechSynthesis` only starts from a user tap.
 - Data lives in the **installed** app's storage: always open it from the home-screen icon. Remind the user to export backups
-  (a monthly gentle reminder in Settings, not a nag).
+  (a monthly gentle reminder in Settings, not a nag). In iPhone Safari, Today shows how to add the app to the Home Screen
+  (Safari keeps a separate notebook).
+
+**Illustrations** appear on everyday screens too (Today's main card, the grammar sheets, Progress, a lesson's photos),
+not only on empty states. In dark mode they sit on a cream card.
 
 **Every screen:** a designed empty state (illustration, one sentence, one action), skeletons for loads over 300 ms,
 error states with a recovery action, undo toasts for destructive actions.

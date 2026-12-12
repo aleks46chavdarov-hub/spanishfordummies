@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { BookMarked, CalendarDays, ChevronRight, FileUp, GraduationCap, Plus, Search, Target, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
+import { Art } from '../components/Art'
 import { buttonClass } from '../components/button-class'
 import { EmptyState } from '../components/EmptyState'
 import { LessonActions } from '../components/LessonActions'
@@ -82,7 +83,7 @@ export function Lessons() {
         subtitle="Tus clases"
         action={
           lessons.length > 0 && (
-            <Button className="mt-2 min-h-10 px-4" onClick={() => void newLesson()}>
+            <Button className="mt-2 px-4" onClick={() => void newLesson()}>
               <Plus className="size-5" aria-hidden="true" /> New lesson
             </Button>
           )
@@ -383,7 +384,7 @@ function WhereYouAre({ courseLevel, known, words, lessons, skills }: { courseLev
             </button>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link to="/practice/exercises?kind=mixed" className={buttonClass('secondary', 'min-h-10 px-4 text-sm')}>
+            <Link to="/practice/exercises?kind=mixed" className={buttonClass('secondary', 'px-4 text-sm')}>
               <Target className="size-4 text-primary" aria-hidden="true" /> Quick self-check
             </Link>
             {skills && untried > 0 && <span className="text-sm text-ink-soft">{plural(untried, 'topic')} not tried yet</span>}
@@ -418,6 +419,13 @@ function GrammarLibrary({ sheets, files, lessonTitles }: { sheets: { id: string;
 
       {sheets.length > 0 && (
         <Card className="overflow-hidden p-0">
+          <div className="flex items-center gap-3 border-b border-line py-3 pl-5 pr-3">
+            <span className="min-w-0 flex-1">
+              <span className="block font-serif text-lg font-semibold leading-snug">Your grammar sheets</span>
+              <span className="mt-0.5 block text-sm leading-snug text-ink-soft">Rules, tables and traps from your notes, each with practice.</span>
+            </span>
+            <Art name="grammar" className="w-28 shrink-0 sm:w-36" />
+          </div>
           <ul className="divide-y divide-line">
             {shownSheets.map((s, i) => (
               <li key={s.id}>
@@ -464,9 +472,13 @@ function GrammarLibrary({ sheets, files, lessonTitles }: { sheets: { id: string;
           disabled={busy}
           className={`flex min-h-20 w-full items-center gap-4 rounded-3xl border-2 border-dashed border-line bg-surface/60 px-5 py-4 text-left hover:bg-surface ${sheets.length ? 'mt-3' : ''}`}
         >
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-masc-soft text-masc">
-            <FileUp className="size-6" aria-hidden="true" />
-          </span>
+          {sheets.length ? (
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-masc-soft text-masc">
+              <FileUp className="size-6" aria-hidden="true" />
+            </span>
+          ) : (
+            <Art name="grammar" className="w-24 shrink-0" />
+          )}
           <span>
             <span className="block font-semibold">Add your grammar files</span>
             <span className="block text-sm text-ink-soft">Word documents, PDFs or slides. Word files open right here, with their tables and colours.</span>

@@ -1,4 +1,5 @@
 /** Spanish (Spain) numbers 0–999 999 and clock times, for the Numbers & time trainer. */
+import { forgiveKeyboard } from './text'
 
 const UNITS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve']
 const TENS = ['', '', '', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa']
@@ -49,6 +50,10 @@ export interface NumCheck {
 }
 
 export function checkNumberWords(input: string, n: number): NumCheck {
+  return forgiveKeyboard(input, (s) => wordsLatin(s, n))
+}
+
+function wordsLatin(input: string, n: number): NumCheck {
   const a = normalise(input)
   const expected = numberToSpanish(n)
   if (!a) return { verdict: 'wrong' }
@@ -99,6 +104,10 @@ export function timeToSpanish(h24: number, m: number): { text: string; dayPart: 
 
 /** Accepts "Son las cinco menos cuarto", "las cinco menos cuarto de la tarde", "y quince"/"y treinta" (with a note). */
 export function checkTime(input: string, h24: number, m: number): NumCheck {
+  return forgiveKeyboard(input, (s) => timeLatin(s, h24, m))
+}
+
+function timeLatin(input: string, h24: number, m: number): NumCheck {
   const { text } = timeToSpanish(h24, m)
   const expected = normalise(text)
   let a = normalise(input)

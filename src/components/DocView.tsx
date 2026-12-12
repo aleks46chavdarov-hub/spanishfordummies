@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, type CSSProperties, type 
 import { dark, readable } from '../lib/contrast'
 import { docLang, type DocBlock, type DocInline, type DocParagraph, type DocRun, type DocTable, type DocxDocument } from '../lib/docx'
 import type { Slide } from '../lib/pptx'
+import { ScrollX } from './ui'
 
 // The page and the grey-beige fill of header cells and text boxes, as they are in dark mode (the darker of the two looks):
 // a colour that reads well on these reads well in light mode too.
@@ -147,12 +148,12 @@ function Table({ t, images }: { t: DocTable; images: Map<string, Blob> }) {
     </tr>
   )
   return (
-    <div className="-mx-1 overflow-x-auto px-1">
+    <ScrollX label="Table" className="-mx-1 px-1">
       <table className="min-w-full border-collapse text-[15px] leading-snug">
         {headRows.length > 0 && <thead>{headRows.map((r, i) => row(r, i, true))}</thead>}
         {bodyRows.length > 0 && <tbody>{bodyRows.map((r, i) => row(r, i, false))}</tbody>}
       </table>
-    </div>
+    </ScrollX>
   )
 }
 
@@ -263,7 +264,7 @@ export function SheetView({ rows }: { rows: string[][] }) {
   const width = Math.max(...shown.map((r) => r.length), 1)
   return (
     <div className="paper overflow-hidden rounded-3xl border border-line shadow-card" lang={docLang(shown.flat().join(' '))}>
-      <div className="overflow-x-auto p-3">
+      <ScrollX label="Spreadsheet" className="p-3">
         <table className="min-w-full border-collapse text-[15px] leading-snug">
           <tbody>
             {shown.map((r, i) => (
@@ -277,7 +278,7 @@ export function SheetView({ rows }: { rows: string[][] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollX>
       {rows.length > shown.length && <p className="px-4 pb-3 text-sm text-[var(--doc-soft)]">Showing the first {shown.length} of {rows.length} rows.</p>}
     </div>
   )
