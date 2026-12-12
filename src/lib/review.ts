@@ -146,6 +146,40 @@ export async function buildSession(o: QueueOptions): Promise<SessionItem[]> {
   return out
 }
 
+/**
+ * "Before class": the words of one lesson, whatever their schedule (due or not, new or not), one card per word,
+ * the ones you don't know yet first. Ratings count like any review; FSRS takes the early timing into account.
+ */
+export async function buildLessonSession(lessonId: string, o: QueueOptions): Promise<SessionItem[]> {
+  const dirs = directionsOf(o.direction)
+  const entries = (await db.entries.where('lessonId').equals(lessonId).toArray()).filter((e) => !e.archived && e[o.lang]?.trim())
+  const cards = await db.cards.where('entryId').anyOf(entries.map((e) => e.id)).toArray()
+  const items: SessionItem[] = []
+  for (const entry of entries) {
+    const options = cards.filter((c) => c.entryId === entry.id && c.lang === o.lang && dirs.includes(c.direction) && !c.suspended)
+    // A word never seen starts with "recognise the Spanish"; otherwise the card that's most due.
+    const pick = options.every((c) => c.fsrs.state === NEW)
+      ? (options.find((c) => c.direction === 'from-es') ?? options[0])
+      : options.filter((c) => c.fsrs.state !== NEW).sort((a, b) => a.due - b.due)[0]
+    if (pick) items.push({ entry, card: pick })
+  }
+  items.sort((a, b) => Number(isKnown(a.card)) - Number(isKnown(b.card)) || a.card.due - b.card.due)
+  return items.slice(0, o.size)
+}
+
+/** The latest lesson with words to recap in this language, for the "Before class" card. */
+export async function lessonToRecap(lang: Lang): Promise<{ id: string; title: string; words: number } | null> {
+  for (const lesson of await db.lessons.orderBy('date').reverse().toArray()) {
+    const words = await db.entries
+      .where('lessonId')
+      .equals(lesson.id)
+      .filter((e) => !e.archived && !!e[lang]?.trim())
+      .count()
+    if (words) return { id: lesson.id, title: lesson.title, words }
+  }
+  return null
+}
+
 export interface Rated {
   card: Card
   /** For undo. */

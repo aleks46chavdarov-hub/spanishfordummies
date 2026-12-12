@@ -49,3 +49,4 @@
 | 2026-12-12 | Backups are format version 3: lesson photos included as text (data: URLs). Importing adds new photos to their lesson and never replaces one you have; older backups still import | Re-adding the app to the Home Screen erases its data: photos must survive through the backup like everything else |
 | 2026-12-12 | The photo viewer closes after "Delete photo", so the Undo message is visible | Messages can't show above a full-screen dialog |
 | 2026-12-12 | The list reader skips numbered page headings ("Lección 5: la familia", "Unidad 2", "Урок 3") | Scanned handouts start with them; they are not words |
+| 2026-12-12 | "Before class" recap = a flashcard round of one lesson's words (all of them, due or not, new or not; up to the session size; words not known yet first). Answers count as normal FSRS reviews | Refreshes exactly what the next class builds on; FSRS handles early reviews correctly, so no separate "cram" mode is needed |

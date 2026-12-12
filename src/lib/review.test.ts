@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { exportBackup, importBackup, parseBackup } from './backup'
 import { db } from './db'
 import { addEntry, emptyDraft } from './entries'
-import { buildSession, cardId, ensureCards, formatInterval, Grade, queueStats, rateCard, undoRating } from './review'
+import { buildLessonSession, buildSession, cardId, ensureCards, formatInterval, Grade, lessonToRecap, queueStats, rateCard, undoRating } from './review'
 
 const DAY = 86_400_000
 const now = new Date('2026-12-11T10:00:00').getTime()
@@ -90,6 +90,36 @@ describe('flashcards', () => {
     expect(await db.reviewLogs.count()).toBe(1)
     // The restored card can be reviewed again.
     await rateCard(back!, Grade.Good, 'flip', 1000, now + 10 * DAY)
+  })
+
+  it('recaps one lesson before class: all its words, any schedule, unknown first', async () => {
+    const lessonA = 'A'
+    await db.lessons.bulkAdd([
+      { id: lessonA, date: '2026-12-01', title: 'Lección A', notes: '', photoIds: [], createdAt: 1 },
+      { id: 'B', date: '2026-12-08', title: 'Lección B', notes: '', photoIds: [], createdAt: 2 },
+    ])
+    for (let i = 0; i < 12; i++) await addEntry({ ...emptyDraft(), spanish: `a${i}`, bg: `а${i}`, lessonId: lessonA })
+    await addEntry({ ...emptyDraft(), spanish: 'sin bg', en: 'no bg', lessonId: lessonA })
+    await addEntry({ ...emptyDraft(), spanish: 'otra', bg: 'друга', lessonId: 'B' })
+    await addEntry({ ...emptyDraft(), spanish: 'suelta', bg: 'отделна' })
+    await ensureCards(now)
+    // One word of the lesson is reviewed and not due for days.
+    const seen = (await db.entries.where('spanishFolded').equals('a0').first())!
+    const card = (await db.cards.get(cardId(seen.id, 'bg', 'from-es')))!
+    const rated = await rateCard(card, Grade.Easy, 'flip', 1000, now)
+    expect(rated.card.due).toBeGreaterThan(now + DAY)
+
+    const s = await buildLessonSession(lessonA, { lang: 'bg', direction: 'mixed', newPerDay: 0, size: 20, now })
+    expect(s).toHaveLength(12) // every word with a Bulgarian translation, despite "0 new per day"
+    expect(new Set(s.map((i) => i.entry.id)).size).toBe(12)
+    expect(s.every((i) => i.entry.lessonId === lessonA)).toBe(true)
+    expect(s.find((i) => i.entry.id === seen.id)?.card.id).toBe(card.id) // the reviewed card, though not due
+    expect(s.filter((i) => i.entry.id !== seen.id).every((i) => i.card.direction === 'from-es')).toBe(true)
+    expect(await buildLessonSession(lessonA, { lang: 'bg', direction: 'mixed', newPerDay: 0, size: 5, now })).toHaveLength(5)
+
+    // The newest lesson with words comes first for the "Before class" card.
+    expect(await lessonToRecap('bg')).toEqual({ id: 'B', title: 'Lección B', words: 1 })
+    expect(await lessonToRecap('en')).toEqual({ id: lessonA, title: 'Lección A', words: 1 })
   })
 
   it('formats intervals', () => {

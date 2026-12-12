@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, ClipboardPaste, Plus, Trash2 } from 'lucide-react'
+import { ChevronLeft, ClipboardPaste, GraduationCap, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useSheet } from '../components/sheet-context'
@@ -140,6 +140,11 @@ function LessonEditor({ lesson }: { lesson: Lesson }) {
             ))}
           </ul>
         </Card>
+      )}
+      {words && words.some((e) => !e.archived && e[studyLang]?.trim()) && (
+        <Link to={`/review/session?lesson=${lesson.id}`} state={{ from: `/lessons/${lesson.id}` }} className={buttonClass('secondary', 'mb-2 w-full')}>
+          <GraduationCap className="size-5" aria-hidden="true" /> Recap these words
+        </Link>
       )}
       <Button className="w-full" onClick={() => openEntry({ lessonId: lesson.id })}>
         <Plus className="size-5" aria-hidden="true" /> Add a word to this lesson

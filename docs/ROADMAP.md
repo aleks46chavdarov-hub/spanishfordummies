@@ -53,4 +53,5 @@
 - [x] Gentle monthly backup reminder (Today card when overdue, "Later" = 2 weeks; last backup date in Settings)
 
 ## Phase 6 — Extras
-- [ ] Before-class recap, more tenses as the course advances
+- [x] Before-class recap: the latest lesson's words as a short flashcard round (Review screen card, or "Recap these words" on any lesson), whatever their schedule
+- [ ] More tenses as the course advances (with the owner)

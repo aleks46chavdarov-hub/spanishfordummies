@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { ChevronRight, GraduationCap } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import type { ArtName } from '../assets/art'
 import { Art } from '../components/Art'
@@ -7,7 +8,7 @@ import { useSheet } from '../components/sheet-context'
 import { Button, Card, PageHeader, SectionTitle, Segmented } from '../components/ui'
 import { db } from '../lib/db'
 import { setPrefs, usePrefs, type DirectionPref, type ReviewMode, type StudyLang } from '../lib/prefs'
-import { formatInterval } from '../lib/review'
+import { formatInterval, lessonToRecap } from '../lib/review'
 import { useQueueStats } from '../lib/useReview'
 
 const modeHelp: Record<ReviewMode, string> = {
@@ -22,6 +23,7 @@ export function Review() {
   const { studyLang, direction, mode, sessionSize } = usePrefs()
   const stats = useQueueStats()
   const wordCount = useLiveQuery(() => db.entries.count(), [])
+  const recap = useLiveQuery(() => lessonToRecap(studyLang), [studyLang])
   const L = studyLang === 'bg' ? 'BG' : 'EN'
   const ready = stats ? stats.due + stats.fresh : 0
   const inSession = Math.min(ready, sessionSize)
@@ -65,6 +67,8 @@ export function Review() {
           )}
         </Card>
       )}
+
+      {recap && <BeforeClass recap={recap} size={Math.min(recap.words, sessionSize)} />}
 
       <SectionTitle>How to study</SectionTitle>
       <Card className="space-y-5">
@@ -122,6 +126,29 @@ export function Review() {
         <PracticeCard art="numbersTime" title="Numbers & time" text="Write them in Spanish" to="/practice/numbers" />
       </div>
     </>
+  )
+}
+
+/** A short recap of the latest lesson's words, whatever their schedule: handy right before the next class. */
+function BeforeClass({ recap, size }: { recap: { id: string; title: string }; size: number }) {
+  return (
+    <Link
+      to={`/review/session?lesson=${recap.id}`}
+      state={{ from: '/review' }}
+      className="mt-3 flex items-center gap-4 rounded-3xl border border-line bg-surface p-4 shadow-card transition hover:bg-surface-2"
+    >
+      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-ink">
+        <GraduationCap className="size-6" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-xs font-semibold uppercase tracking-wider text-ink-soft">Before class</span>
+        <span className="block truncate font-semibold">Recap “{recap.title}”</span>
+        <span className="block text-sm text-ink-soft">
+          {size} {size === 1 ? 'word' : 'words'} · about {Math.max(1, Math.round(size / 4))} min
+        </span>
+      </span>
+      <ChevronRight className="size-5 shrink-0 text-ink-soft" aria-hidden="true" />
+    </Link>
   )
 }
 

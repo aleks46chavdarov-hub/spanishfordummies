@@ -1,6 +1,7 @@
 import { Check, RotateCcw, Volume2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Art } from '../components/Art'
 import { AccentBar } from '../components/AccentBar'
 import { TypeChip } from '../components/WordRow'
@@ -10,6 +11,7 @@ import { db, type Entry } from '../lib/db'
 import { spanishWithArticle, spokenForm } from '../lib/entries'
 import { usePrefs, type ReviewMode, type StudyLang } from '../lib/prefs'
 import {
+  buildLessonSession,
   buildSession,
   ensureCards,
   Grade,
@@ -73,10 +75,18 @@ function makeChoices(item: SessionItem, pool: Entry[]): string[] {
 const suggested = (c: AnswerCheck): GradeValue =>
   c.verdict === 'wrong' ? Grade.Again : c.verdict === 'almost' ? Grade.Hard : Grade.Good
 
-/** A review session: due cards and today's new words, scheduled by FSRS. No streaks, just today's cards. */
+/**
+ * A review session: due cards and today's new words, scheduled by FSRS. No streaks, just today's cards.
+ * With ?lesson=<id>: "Before class", a recap of that lesson's words whatever their schedule.
+ */
 export function ReviewSession() {
   const prefs = usePrefs()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const lessonId = params.get('lesson')
+  const lesson = useLiveQuery(async () => (lessonId ? ((await db.lessons.get(lessonId)) ?? null) : null), [lessonId])
+  // Where Close and Done go back to (the lesson, or the Review screen).
+  const backTo = (useLocation().state as { from?: string } | null)?.from ?? '/review'
   const [queue, setQueue] = useState<SessionItem[] | null>(null)
   const [pool, setPool] = useState<Entry[]>([])
   const [history, setHistory] = useState<{ rated: Rated; item: SessionItem; grade: GradeValue }[]>([])
@@ -91,7 +101,10 @@ export function ReviewSession() {
     void (async () => {
       await ensureCards()
       const opts = { lang: prefs.studyLang, direction: prefs.direction, newPerDay: prefs.newPerDay, size: prefs.sessionSize }
-      const [items, entries] = await Promise.all([buildSession(opts), db.entries.toArray()])
+      const [items, entries] = await Promise.all([
+        lessonId ? buildLessonSession(lessonId, opts) : buildSession(opts),
+        db.entries.toArray(),
+      ])
       if (!alive) return
       startedAt.current = Date.now()
       setPool(entries)
@@ -103,20 +116,21 @@ export function ReviewSession() {
       alive = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [round])
+  }, [round, lessonId])
 
   // When the queue runs out: how long it took, and is there more to do?
   useEffect(() => {
     if (!queue || queue.length) return
     let alive = true
     const opts = { lang: prefs.studyLang, direction: prefs.direction, newPerDay: prefs.newPerDay, size: prefs.sessionSize }
-    void queueStats(opts).then((q) => {
+    // A lesson recap has no "keep going": it's the lesson's words, once.
+    void (lessonId ? Promise.resolve({ due: 0, fresh: 0 }) : queueStats(opts)).then((q) => {
       if (alive) setSummary({ more: q.due + q.fresh, minutes: Math.max(1, Math.round((Date.now() - startedAt.current) / 60_000)) })
     })
     return () => {
       alive = false
     }
-  }, [queue, prefs.studyLang, prefs.direction, prefs.newPerDay, prefs.sessionSize])
+  }, [queue, lessonId, prefs.studyLang, prefs.direction, prefs.newPerDay, prefs.sessionSize])
 
   const rate = async (item: SessionItem, grade: GradeValue, elapsedMs: number) => {
     if (busy) return
@@ -147,9 +161,11 @@ export function ReviewSession() {
     }
   }
 
+  const label = lessonId ? `Before class · ${lesson?.title ?? ''}` : undefined
+
   if (!queue) {
     return (
-      <Shell>
+      <Shell closeTo={backTo} label={label}>
         <div className="mt-24 flex flex-col items-center gap-3 text-ink-soft" role="status">
           <div className="size-10 animate-pulse rounded-full bg-surface-2" />
           Shuffling your cards…
@@ -168,19 +184,23 @@ export function ReviewSession() {
     for (const h of history) if (!first.has(h.item.card.id)) first.set(h.item.card.id, h.grade)
     const knew = [...first.values()].filter((g) => g >= Grade.Good).length
     const more = summary?.more ?? 0
+    const minutes = summary?.minutes ?? 1
+    const [title, text] = lessonId
+      ? done
+        ? ['¡Listo para la clase!', `${first.size} words from “${lesson?.title ?? 'this lesson'}” in ${minutes} min, ${knew} known straight away. ¡Suerte en clase!`]
+        : ['Nothing to recap', `This lesson has no words with a ${langName[prefs.studyLang]} translation yet.`]
+      : done
+        ? ['¡Bien hecho!', `${first.size} cards in ${minutes} min, ${knew} known straight away. They'll come back right before you'd forget them.`]
+        : ['All caught up', 'Nothing is due right now. New cards and reviews show up here when it’s time.']
     return (
-      <Shell onUndo={done ? () => void undo() : undefined}>
+      <Shell closeTo={backTo} label={label} onUndo={done ? () => void undo() : undefined}>
         <div className="animate-fade flex flex-1 flex-col items-center pt-6 text-center">
           <Art name="emptyReviewDone" className="w-56" />
-          <h1 className="mt-4 font-serif text-[32px] font-semibold">{done ? '¡Bien hecho!' : 'All caught up'}</h1>
-          <p className="mt-2 max-w-xs text-[17px] leading-relaxed text-ink-soft">
-            {done
-              ? `${first.size} cards in ${summary?.minutes ?? 1} min, ${knew} known straight away. They'll come back right before you'd forget them.`
-              : 'Nothing is due right now. New cards and reviews show up here when it’s time.'}
-          </p>
+          <h1 className="mt-4 font-serif text-[32px] font-semibold">{title}</h1>
+          <p className="mt-2 max-w-xs text-[17px] leading-relaxed text-ink-soft">{text}</p>
           <div className="mt-auto flex w-full flex-col gap-2 pb-6 pt-8">
             {more > 0 && <Button onClick={() => setRound((r) => r + 1)}>Keep going · {Math.min(more, prefs.sessionSize)} more</Button>}
-            <Button variant={more > 0 ? 'secondary' : 'primary'} onClick={() => navigate('/review')}>
+            <Button variant={more > 0 ? 'secondary' : 'primary'} onClick={() => navigate(backTo)}>
               Done
             </Button>
           </div>
@@ -190,7 +210,7 @@ export function ReviewSession() {
   }
 
   return (
-    <Shell progress={done / total} count={`${done + 1} / ${total}`} onUndo={done ? () => void undo() : undefined}>
+    <Shell closeTo={backTo} label={label} progress={done / total} count={`${done + 1} / ${total}`} onUndo={done ? () => void undo() : undefined}>
       <CardView
         key={`${current.card.id}-${done}`}
         item={current}
@@ -490,16 +510,21 @@ function Shell({
   progress,
   count,
   onUndo,
+  closeTo = '/review',
+  label,
 }: {
   children: React.ReactNode
   progress?: number
   count?: string
   onUndo?: () => void
+  closeTo?: string
+  /** A line under the bar, e.g. "Before class · Lección 5". */
+  label?: string
 }) {
   return (
     <main className="pt-safe pb-safe mx-auto flex min-h-dvh w-full max-w-xl flex-col px-5">
       <div className="flex min-h-14 items-center gap-3">
-        <Link to="/review" aria-label="Close review" className="grid size-11 place-items-center rounded-full text-ink-soft hover:bg-surface-2">
+        <Link to={closeTo} aria-label="Close review" className="grid size-11 place-items-center rounded-full text-ink-soft hover:bg-surface-2">
           <X className="size-6" />
         </Link>
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
@@ -515,6 +540,7 @@ function Shell({
           <RotateCcw className="size-5" />
         </button>
       </div>
+      {label && <p className="-mt-1 truncate text-center text-sm font-semibold text-ink-soft">{label}</p>}
       {children}
     </main>
   )

@@ -81,7 +81,7 @@ So the app also needs:
 
 ### Later
 - Optional sync (free) through backup files in iCloud Drive; a real account/sync only if ever needed.
-- "Before class" recap. Voice capture (iOS dictation already works in inputs).
+- ~~"Before class" recap~~ (done: Review → Before class, or a lesson's "Recap these words"). Voice capture (iOS dictation already works in inputs).
 
 ### Non-goals
 Social features, leaderboards, streaks, paid AI, native App Store app.
