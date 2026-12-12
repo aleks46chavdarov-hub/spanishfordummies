@@ -1,12 +1,13 @@
-import { db, type Card, type Entry, type GrammarSheet, type Lesson, type ReviewLog } from './db'
+import { db, type Card, type Entry, type GrammarSheet, type Lesson, type Photo, type ReviewLog } from './db'
+import { blobToDataUrl, dataUrlToBlob } from './images'
 import { fold, tidy } from './text'
 import { setPrefs } from './prefs'
 
 /** File format for backups and starter packs. */
 export interface BackupFile {
   format: 'espanol-for-dummies'
-  /** 1: words, lessons, grammar. 2: + flashcard progress (cards, review logs). */
-  version: 1 | 2
+  /** 1: words, lessons, grammar. 2: + flashcard progress (cards, review logs). 3: + lesson photos. */
+  version: 1 | 2 | 3
   kind: 'backup' | 'starter-pack'
   exportedAt: string
   entries: Partial<Entry>[]
@@ -14,6 +15,16 @@ export interface BackupFile {
   grammarSheets: GrammarSheet[]
   cards?: Card[]
   reviewLogs?: ReviewLog[]
+  photos?: BackupPhoto[]
+}
+
+/** A lesson photo in a backup file: the picture (and its thumbnail) as data: URLs. */
+export interface BackupPhoto {
+  id: string
+  lessonId?: string
+  createdAt: number
+  data: string
+  thumb?: string
 }
 
 export interface ImportResult {
@@ -22,20 +33,22 @@ export interface ImportResult {
   sheets: number
   skipped: number
   cards: number
+  photos: number
 }
 
 export async function exportBackup(): Promise<BackupFile> {
-  const [entries, lessons, grammarSheets, cards, reviewLogs] = await Promise.all([
+  const [entries, lessons, grammarSheets, cards, reviewLogs, photos] = await Promise.all([
     db.entries.toArray(),
     db.lessons.toArray(),
     db.grammarSheets.toArray(),
     db.cards.toArray(),
     db.reviewLogs.toArray(),
+    db.photos.toArray(),
   ])
   const ids = new Set(entries.map((e) => e.id))
   return {
     format: 'espanol-for-dummies',
-    version: 2,
+    version: 3,
     kind: 'backup',
     exportedAt: new Date().toISOString(),
     entries,
@@ -43,7 +56,35 @@ export async function exportBackup(): Promise<BackupFile> {
     grammarSheets,
     cards: cards.filter((c) => ids.has(c.entryId)),
     reviewLogs,
+    photos: await Promise.all(photos.map(encodePhoto)),
   }
+}
+
+export async function encodePhoto(p: Photo): Promise<BackupPhoto> {
+  return {
+    id: p.id,
+    lessonId: p.lessonId,
+    createdAt: p.createdAt,
+    data: await blobToDataUrl(p.blob),
+    thumb: p.thumb ? await blobToDataUrl(p.thumb) : undefined,
+  }
+}
+
+/** A photo from a backup file, or null when the picture is damaged. */
+export function decodePhoto(p: BackupPhoto): Photo | null {
+  let blob: Blob
+  try {
+    blob = dataUrlToBlob(p.data)
+  } catch {
+    return null
+  }
+  let thumb: Blob | undefined
+  try {
+    thumb = p.thumb ? dataUrlToBlob(p.thumb) : undefined
+  } catch {
+    thumb = undefined // the list shows the photo itself instead
+  }
+  return { id: p.id, lessonId: p.lessonId, createdAt: p.createdAt ?? Date.now(), blob, thumb }
 }
 
 export function parseBackup(text: string): BackupFile {
@@ -66,18 +107,40 @@ export function parseBackup(text: string): BackupFile {
  * Grammar sheets from the file replace older copies of the same sheet.
  */
 export async function importBackup(file: BackupFile): Promise<ImportResult> {
-  const result: ImportResult = { words: 0, lessons: 0, sheets: 0, skipped: 0, cards: 0 }
+  const result: ImportResult = { words: 0, lessons: 0, sheets: 0, skipped: 0, cards: 0, photos: 0 }
   const now = Date.now()
 
-  await db.transaction('rw', [db.entries, db.lessons, db.grammarSheets, db.cards, db.reviewLogs], async () => {
+  await db.transaction('rw', [db.entries, db.lessons, db.grammarSheets, db.cards, db.reviewLogs, db.photos], async () => {
     const existing = await db.entries.toArray()
     const ids = new Set(existing.map((e) => e.id))
     const keys = new Set(existing.map((e) => `${e.spanishFolded}|${e.type}`))
 
+    const addedLessons: string[] = []
     for (const lesson of file.lessons) {
       if (!lesson?.id || (await db.lessons.get(lesson.id))) continue
       await db.lessons.add({ ...lesson, photoIds: lesson.photoIds ?? [], notes: lesson.notes ?? '' })
+      addedLessons.push(lesson.id)
       result.lessons++
+    }
+
+    // Lesson photos: added when new and their lesson is here (never replaces a photo you have).
+    const havePhotos = new Set(await db.photos.toCollection().primaryKeys())
+    for (const raw of file.photos ?? []) {
+      if (!raw?.id || !raw.lessonId || havePhotos.has(raw.id)) continue
+      const lesson = await db.lessons.get(raw.lessonId)
+      const photo = lesson && decodePhoto(raw)
+      if (!lesson || !photo) continue
+      await db.photos.add(photo)
+      havePhotos.add(photo.id)
+      if (!lesson.photoIds.includes(photo.id)) await db.lessons.update(lesson.id, { photoIds: [...lesson.photoIds, photo.id] })
+      result.photos++
+    }
+    // New lessons only list photos that really arrived (older backups had no photos in them).
+    for (const id of addedLessons) {
+      const lesson = await db.lessons.get(id)
+      if (lesson && lesson.photoIds.some((p) => !havePhotos.has(p))) {
+        await db.lessons.update(id, { photoIds: lesson.photoIds.filter((p) => havePhotos.has(p)) })
+      }
     }
 
     const toAdd: Entry[] = []

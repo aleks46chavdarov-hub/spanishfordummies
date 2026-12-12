@@ -102,7 +102,10 @@ export interface GrammarSheet {
 
 export interface Photo {
   id: string
+  /** The photo, scaled to at most 2000 px. */
   blob: Blob
+  /** Small copy for lists (360 px). */
+  thumb?: Blob
   lessonId?: string
   createdAt: number
 }

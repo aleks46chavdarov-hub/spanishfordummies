@@ -4,6 +4,7 @@
  * Good for printed text; handwriting is better with the ChatGPT bridge.
  */
 import type { Worker } from 'tesseract.js'
+import { scaled } from './images'
 import { SEP } from './parseList'
 
 export interface OcrProgress {
@@ -64,11 +65,7 @@ function getWorker(): Promise<Worker> {
 async function prepare(file: Blob): Promise<HTMLCanvasElement | Blob> {
   try {
     const bmp = await createImageBitmap(file)
-    const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height))
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.round(bmp.width * scale)
-    canvas.height = Math.round(bmp.height * scale)
-    canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height)
+    const canvas = scaled(bmp, 2000)
     bmp.close()
     return canvas
   } catch {

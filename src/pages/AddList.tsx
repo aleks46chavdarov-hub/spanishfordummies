@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Camera, ChevronDown, ClipboardPaste, Copy, ExternalLink, FileUp, ImageUp, ScanText, Sparkles, X } from 'lucide-react'
-import { useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { TypeChip } from '../components/WordRow'
 import { Button, Card } from '../components/ui'
@@ -11,6 +11,7 @@ import { createLesson, lessonDateLabel } from '../lib/lessons'
 import { CHATGPT_PROMPT, parseList, type ParsedItem } from '../lib/parseList'
 import { readWordFile, WORD_FILE_TYPES } from '../lib/fileImport'
 import { OcrError, readPhoto, type OcrProgress } from '../lib/ocr'
+import { addLessonPhotos } from '../lib/photos'
 import { fold } from '../lib/text'
 import { toast } from '../lib/toast'
 
@@ -22,14 +23,17 @@ export function AddList() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const fromPhoto = params.has('photo')
-  // Settings → Import a file sends CSV / Excel / text files here, already read.
-  const handedOver = useLocation().state as { text?: string; note?: string } | null
+  // Settings → Import a file sends CSV / Excel / text files here, already read; a lesson photo comes to be scanned.
+  const handedOver = useLocation().state as { text?: string; note?: string; scanPhotoId?: string } | null
   const [text, setText] = useState(handedOver?.text ?? '')
   const [fileNote, setFileNote] = useState(handedOver?.note ?? '')
   // Where the words came from, kept with each word: the last way text was brought in wins.
   const [source, setSource] = useState<Entry['source']>(handedOver?.text ? 'import' : 'paste')
   const fileRef = useRef<HTMLInputElement>(null)
   const [scan, setScan] = useState<OcrProgress | null>(null)
+  // The photo just scanned from the camera or library, which can be kept with the lesson.
+  const [scanned, setScanned] = useState<Blob | null>(null)
+  const [keepPhoto, setKeepPhoto] = useState(true)
   const [items, setItems] = useState<ParsedItem[] | null>(null)
   const [checked, setChecked] = useState<Set<string>>(new Set())
   const [editing, setEditing] = useState<string | null>(null)
@@ -40,11 +44,12 @@ export function AddList() {
   const lessons = useLiveQuery(() => db.lessons.orderBy('date').reverse().limit(20).toArray(), [])
   const isDup = (i: ParsedItem) => !!existing?.has(fold(i.spanish))
 
-  const read = (source = text) => {
+  const read = async (source = text) => {
     const parsed = parseList(source)
+    // Pre-select words that are new and have a translation (asks the notebook now, so it's never out of date).
+    const have = new Set((await db.entries.orderBy('spanishFolded').uniqueKeys()) as string[])
     setItems(parsed)
-    // Pre-select words that are new and have a translation.
-    setChecked(new Set(parsed.filter((i) => !existing?.has(fold(i.spanish)) && (i.bg || i.en)).map((i) => i.key)))
+    setChecked(new Set(parsed.filter((i) => !have.has(fold(i.spanish)) && (i.bg || i.en)).map((i) => i.key)))
     setEditing(null)
   }
 
@@ -74,7 +79,8 @@ export function AddList() {
     }
   }
 
-  const scanPhoto = async (file: File | undefined) => {
+  /** `keep`: offer to keep the photo with the lesson (not for a photo that is already in a lesson). */
+  const scanPhoto = async (file: Blob | undefined, keep = true) => {
     if (!file || scan) return
     setScan({ stage: 'loading', progress: 0 })
     try {
@@ -89,7 +95,8 @@ export function AddList() {
       setText(merged)
       setFileNote(note)
       setSource('ocr')
-      read(merged) // straight to the check list; "Edit text" goes back to what was read
+      setScanned(keep ? file : null)
+      await read(merged) // straight to the check list; "Edit text" goes back to what was read
       toast(note)
     } catch (e) {
       toast(
@@ -103,6 +110,15 @@ export function AddList() {
       setScan(null)
     }
   }
+
+  // A photo from a lesson ("Scan words"): start reading it right away.
+  const autoScan = useRef(handedOver?.scanPhotoId)
+  useEffect(() => {
+    const id = autoScan.current
+    autoScan.current = undefined
+    if (id) void db.photos.get(id).then((p) => scanPhoto(p?.blob, false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
+  }, [])
 
   const copyPrompt = async () => {
     try {
@@ -145,6 +161,7 @@ export function AddList() {
         })),
         source,
       )
+      if (scanned && keepPhoto && lessonId) await addLessonPhotos(lessonId, [scanned])
       toast(`¡Listo! Added ${ids.length} ${ids.length === 1 ? 'word' : 'words'}`, { label: 'Undo', run: () => void deleteEntries(ids) }, 8000)
       navigate(lessonId ? `/lessons/${lessonId}` : '/notebook', { replace: true })
     } finally {
@@ -202,7 +219,7 @@ export function AddList() {
             <Button variant="secondary" onClick={() => fileRef.current?.click()}>
               <FileUp className="size-5" aria-hidden="true" /> Open a file
             </Button>
-            <Button className="col-span-2" onClick={() => read()} disabled={!text.trim()}>
+            <Button className="col-span-2" onClick={() => void read()} disabled={!text.trim()}>
               Next
             </Button>
           </div>
@@ -273,6 +290,17 @@ export function AddList() {
                   </option>
                 ))}
               </select>
+              {scanned && lesson && (
+                <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 text-[15px]">
+                  <input
+                    type="checkbox"
+                    checked={keepPhoto}
+                    onChange={(e) => setKeepPhoto(e.target.checked)}
+                    className="size-5 accent-[var(--primary)]"
+                  />
+                  Keep the photo with the lesson
+                </label>
+              )}
               <Button className="mt-3 w-full" disabled={!chosen.length || busy} onClick={() => void add()}>
                 Add {chosen.length} {chosen.length === 1 ? 'word' : 'words'}
               </Button>

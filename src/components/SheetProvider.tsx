@@ -34,18 +34,23 @@ export function SheetProvider({ children }: { children: ReactNode }) {
     if (state) d.querySelector<HTMLElement>('[data-autofocus]')?.focus()
   }, [state])
 
-  // Desktop shortcut: N adds a word (when not typing in a field).
+  // Desktop shortcuts (when not typing in a field): N adds a word, / searches the notebook.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
-      if (e.key.toLowerCase() === 'n' && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(t.tagName)) {
+      if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) return
+      if (e.key.toLowerCase() === 'n') {
         e.preventDefault()
         void api.openEntry()
+      } else if (e.key === '/') {
+        e.preventDefault()
+        navigate('/notebook')
+        focusSearch()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [api])
+  }, [api, navigate])
 
   const logLesson = useCallback(async () => {
     const id = await createLesson()
@@ -91,7 +96,7 @@ export function SheetProvider({ children }: { children: ReactNode }) {
               <MenuOption
                 icon={Camera}
                 title="From a photo"
-                text="iPhone Live Text, or ChatGPT for handwriting"
+                text="Scan a printed page, or ChatGPT for handwriting"
                 onClick={() => {
                   setState(null)
                   navigate('/add/list?photo')
@@ -147,4 +152,11 @@ function MenuOption({
       </button>
     </li>
   )
+}
+
+/** Focuses the notebook search box once the Notebook has shown it (it appears when the words have loaded). */
+function focusSearch(tries = 20) {
+  const box = document.getElementById('notebook-search')
+  if (box) box.focus()
+  else if (tries > 0) setTimeout(() => focusSearch(tries - 1), 50)
 }

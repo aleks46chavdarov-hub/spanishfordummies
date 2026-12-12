@@ -25,6 +25,11 @@ vivir: живея
     ])
   })
 
+  it('skips numbered headings of a page, but not the word lección', () => {
+    const items = parseList('Lección 5: la familia\nUnidad 2 - En casa\nУрок 3 – Семейството\nla lección - урок\nel padre - баща')
+    expect(items.map((i) => i.spanish)).toEqual(['lección', 'padre'])
+  })
+
   it('keeps el agua feminine, el árbol masculine', () => {
     expect(analyseSpanish('el agua')).toMatchObject({ spanish: 'agua', gender: 'f' })
     expect(analyseSpanish('el árbol')).toMatchObject({ spanish: 'árbol', gender: 'm' })

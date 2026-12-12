@@ -13,6 +13,8 @@
 - [x] Cyrillic look-alike guard with one-tap Fix / "Move to Bulgarian"
 - [x] Notebook list, accent-insensitive search (ES/BG/EN), type + topic filters, sort, edit, delete with undo
 - [x] Lessons (date, title, autosaved notes, words, delete with undo)
+- [x] Lesson photos: camera or library, thumbnails, full-screen viewer (swipe, tap to zoom), "Scan words", delete with undo; a scanned photo can be kept with its lesson; included in backups
+- [x] Desktop shortcuts: N new word, / search, Space flip, 1–4 rate
 - [x] Grammar sheets viewer (tables, examples with audio, traps)
 - [x] `es-ES` pronunciation
 - [x] Import (starter pack / backup) and backup export (share sheet → Files/iCloud)

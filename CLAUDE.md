@@ -127,7 +127,7 @@ Card { id, entryId, lang: 'en'|'bg', direction: 'from-es'|'to-es', fsrs: <ts-fsr
 ReviewLog { id, cardId, rating, reviewedAt, elapsedMs, mode }
 Lesson { id, date, title, notes, photoIds, createdAt }
 GrammarSheet { id, order, title, subtitle?, blocks: (h | p | tip | table | ex | trap)[], tags }
-Photo { id, blob, lessonId?, createdAt }
+Photo { id, blob (≤ 2000 px), thumb? (360 px), lessonId?, createdAt }
 DayLog (derived from logs, for the calendar)
 Settings { studyLang: 'en'|'bg', direction, targetRetention: 0.9, dailyNewLimit, sessionSize, theme }
 ```
@@ -135,7 +135,7 @@ Settings { studyLang: 'en'|'bg', direction, targetRetention: 0.9, dailyNewLimit,
   Careful: NFD would turn Bulgarian **й** into **и**. Normalise Spanish/Latin text only, or recompose Cyrillic.
   Stored text always keeps its accents.
 - Every schema change = a Dexie version bump with a migration. Never drop user data.
-- Backup/starter-pack file format: `src/lib/backup.ts` (`format: 'espanol-for-dummies'`). Import never overwrites existing words.
+- Backup/starter-pack file format: `src/lib/backup.ts` (`format: 'espanol-for-dummies'`, version 3 includes lesson photos). Import never overwrites existing words or photos.
 - The owner's starter pack is generated outside the repo (private) and imported on the phone.
 
 ---

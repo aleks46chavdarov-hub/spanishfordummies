@@ -121,6 +121,7 @@ function Words() {
         <span className="sr-only">Search your words</span>
         <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
         <input
+          id="notebook-search"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}

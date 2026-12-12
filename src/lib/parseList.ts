@@ -20,6 +20,8 @@ export interface ParsedItem {
 // Between parts: |  tab  " - "  " – "  " — "  " = "  "->"  "→"  ": "
 export const SEP = /\s*\|\s*|\t+|\s+[-–—=]\s+|\s*[–—→]\s*|\s*->\s*|:\s+/
 const BULLET = /^\s*(?:[-•*·▪◦‣]|\d{1,3}[.)])\s+/
+// "Lección 5: la familia", "Unidad 2", "Урок 3 – Семейството": headings of a page, not words.
+const HEADING = /^(?:lecci[oó]n|unidad|tema|m[oó]dulo|cap[ií]tulo|lesson|unit|урок|тема|модул|глава)\s*\d+\b/iu
 
 const latinCount = (s: string) => (s.match(/\p{Script=Latin}/gu) ?? []).length
 const cyrCount = (s: string) => (s.match(/\p{Script=Cyrillic}/gu) ?? []).length
@@ -80,14 +82,15 @@ function guessType(es: string, bg?: string, en?: string): WordType {
 /**
  * Turns a pasted list into words. One word per line, parts separated by |, tab, " - ", "–", "=", ":" …
  * The Spanish part is the first part written in Latin letters, Bulgarian the first in Cyrillic,
- * English the second Latin part. Lines without any Spanish (headings in Bulgarian, empty lines) are skipped.
+ * English the second Latin part. Lines without any Spanish (headings in Bulgarian, empty lines) and numbered
+ * headings ("Lección 5: la familia") are skipped.
  */
 export function parseList(text: string): ParsedItem[] {
   const out: ParsedItem[] = []
   const seen = new Set<string>()
   text.split(/\r?\n/).forEach((rawLine, i) => {
     const line = rawLine.replace(BULLET, '').trim()
-    if (!line || !/\p{L}/u.test(line)) return
+    if (!line || !/\p{L}/u.test(line) || HEADING.test(line)) return
 
     let spanishPart: string | undefined
     let fixed = false

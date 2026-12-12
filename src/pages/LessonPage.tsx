@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useSheet } from '../components/sheet-context'
 import { buttonClass } from '../components/button-class'
+import { LessonPhotos } from '../components/LessonPhotos'
 import { Button, Card, SectionTitle } from '../components/ui'
 import { WordRow } from '../components/WordRow'
 import { db, type Lesson } from '../lib/db'
@@ -37,6 +38,7 @@ function LessonEditor({ lesson }: { lesson: Lesson }) {
   const [notes, setNotes] = useState(lesson.notes)
   const words = useLiveQuery(() => db.entries.where('lessonId').equals(lesson.id).reverse().sortBy('createdAt'), [lesson.id])
   const notesRef = useRef<HTMLTextAreaElement>(null)
+  const titleRef = useRef<HTMLTextAreaElement>(null)
 
   // Autosave title + notes shortly after typing stops.
   useEffect(() => {
@@ -52,6 +54,19 @@ function LessonEditor({ lesson }: { lesson: Lesson }) {
     el.style.height = 'auto'
     el.style.height = `${Math.max(el.scrollHeight, 160)}px`
   }, [notes])
+
+  // A long title wraps onto more lines instead of being cut off.
+  useEffect(() => {
+    const el = titleRef.current
+    if (!el) return
+    const fit = () => {
+      el.style.height = 'auto'
+      el.style.height = `${el.scrollHeight}px`
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [title])
 
   async function remove() {
     const undo = await deleteLesson(lesson.id)
@@ -71,11 +86,20 @@ function LessonEditor({ lesson }: { lesson: Lesson }) {
       <label htmlFor="l-title" className="sr-only">
         Lesson title
       </label>
-      <input
+      <textarea
         id="l-title"
+        ref={titleRef}
+        rows={1}
         value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        className="mt-1 w-full rounded-xl bg-transparent px-1 py-1 font-serif text-[30px] font-semibold leading-tight focus:bg-surface focus:outline-none"
+        enterKeyHint="done"
+        onChange={(e) => setTitle(e.target.value.replace(/\s*\n\s*/g, ' '))}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            e.currentTarget.blur()
+          }
+        }}
+        className="mt-1 block w-full resize-none overflow-hidden rounded-xl bg-transparent px-1 py-1 font-serif text-[30px] font-semibold leading-tight focus:bg-surface focus:outline-none"
       />
       <div className="mt-1 flex items-center gap-2 px-1">
         <label htmlFor="l-date" className="text-sm font-medium text-ink-soft">
@@ -104,6 +128,8 @@ function LessonEditor({ lesson }: { lesson: Lesson }) {
           className="block w-full resize-none rounded-3xl bg-transparent p-5 leading-relaxed text-ink placeholder:text-ink-soft/70 focus:outline-none"
         />
       </Card>
+
+      <LessonPhotos lessonId={lesson.id} />
 
       <SectionTitle action={<span className="text-sm text-ink-soft">{words?.length ?? 0}</span>}>Words</SectionTitle>
       {words && words.length > 0 && (
