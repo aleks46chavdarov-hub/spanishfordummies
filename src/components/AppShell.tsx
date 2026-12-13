@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, GraduationCap, House, Layers, Plus, Settings, type LucideIcon } from 'lucide-react'
+import { BookOpen, CalendarDays, GraduationCap, House, Layers, MonitorSmartphone, Plus, Settings, type LucideIcon } from 'lucide-react'
 import { Suspense, useLayoutEffect } from 'react'
 import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router'
 import { useSheet } from './sheet-context'
@@ -15,6 +15,7 @@ const nav: { to: string; label: string; icon: LucideIcon }[] = [
 /** The desktop sidebar also lists these (on the phone they're reached from Today and Lessons). */
 const more: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/progress', label: 'Progress', icon: CalendarDays },
+  { to: '/sync', label: 'Phone & computer', icon: MonitorSmartphone },
   { to: '/settings', label: 'Settings', icon: Settings },
 ]
 /** Pages that belong to a tab without living under its address. */
@@ -63,7 +64,7 @@ export function AppShell() {
             </NavLink>
           ))}
         </nav>
-        <p className="mt-auto px-3 text-xs text-ink-soft">Your words stay on this device.</p>
+        <p className="mt-auto px-3 text-xs text-ink-soft">Your words stay on your devices.</p>
       </aside>
 
       {/* Page content */}

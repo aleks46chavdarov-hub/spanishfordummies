@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { useNavigate } from 'react-router'
 import { db, type Entry } from '../lib/db'
 import { createLesson } from '../lib/lessons'
+import { Art } from './Art'
 import { EntryForm } from './EntryForm'
 import { SheetContext, type SheetApi } from './sheet-context'
 
@@ -90,8 +91,9 @@ export function SheetProvider({ children }: { children: ReactNode }) {
         {state?.kind === 'menu' && (
           <div className="animate-sheet pb-safe rounded-t-[28px] bg-surface shadow-card md:rounded-[28px] md:pb-0">
             <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-line md:hidden" aria-hidden="true" />
-            <div className="flex items-center justify-between px-6 pb-2 pt-4">
-              <h2 className="font-serif text-2xl font-semibold">Add</h2>
+            <div className="flex items-center gap-3 px-6 pb-2 pt-4">
+              <Art name="onboardingCapture" className="-my-2 w-16 shrink-0" />
+              <h2 className="flex-1 font-serif text-2xl font-semibold">Add</h2>
               <button
                 onClick={() => setState(null)}
                 className="grid size-11 place-items-center rounded-full text-ink-soft hover:bg-surface-2"

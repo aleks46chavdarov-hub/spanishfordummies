@@ -73,6 +73,9 @@ Our own visual identity is in §6.
   trouble words, and an estimated CEFR level band that we calibrate together.
 - **Accent bar**: buttons for á é í ó ú ü ñ ¿ ¡ above Spanish inputs.
 - **Backup**: export/import everything as a JSON file (saved to iPhone Files / iCloud Drive). Import from CSV/Excel/text.
+- **Phone & computer** (`/sync`, Settings → first item, desktop sidebar): Send the whole notebook as a file (AirDrop / iCloud Drive /
+  Downloads), Get it on the other device, which merges it (`importBackup`): new things added, newest change wins (`updatedAt`
+  stamped by Dexie hooks), reviews from both kept, deletions travel (`deletions` table), nothing lost. The file is also a backup.
 - **Offline + installable** on iPhone.
 
 ### What the owner's notes show (reviewed 2026-12-11)
@@ -93,7 +96,7 @@ So the app also needs:
 - Bulgarian is the main translation language, so the default study language is **BG**. EN is optional.
 
 ### Later
-- Optional sync (free) through backup files in iCloud Drive; a real account/sync only if ever needed.
+- ~~Optional sync through backup files~~ (done: Phone & computer). Automatic sync needs an account or a key: only if the owner asks.
 - ~~"Before class" recap~~ (done: Review → Before class, or a lesson's "Recap these words"). Voice capture (iOS dictation already works in inputs).
 
 ### Non-goals
@@ -135,14 +138,16 @@ Entry {
   exampleEs?, exampleEn?, exampleBg?, notes?, tags: string[], lessonId?,
   source: 'typed'|'paste'|'ocr'|'import', createdAt, updatedAt, archived: boolean
 }
-Card { id, entryId, lang: 'en'|'bg', direction: 'from-es'|'to-es', fsrs: <ts-fsrs Card>, suspended }
+Card { id, entryId, lang: 'en'|'bg', direction: 'from-es'|'to-es', fsrs: <ts-fsrs Card>, suspended, updatedAt? }
   // Created only for languages that have a translation.
 ReviewLog { id, cardId, rating, reviewedAt, elapsedMs, mode }
-Lesson { id, date, title, notes, photoIds, createdAt }
+Lesson { id, date, title, notes, photoIds (rebuilt from its photos on merge), createdAt, updatedAt? }
 GrammarSheet { id, order, title, subtitle?, blocks: (h | p | tip | table | ex | trap)[], tags }
 Photo { id, blob (≤ 2000 px), thumb? (360 px), lessonId?, createdAt }
 LessonFile { id, lessonId? (none = grammar library), name, type, size, blob (≤ 25 MB), kind: 'word'|'pdf'|'slides'|'sheet'|'text'|'image'|'audio'|'other', text? (read once, for search), createdAt }
 PracticeLog { id, topic ('ex:<topic>', 'verb:<group>', 'num:<mode>'), right, at }   // grammar practice scores
+Deletion { id: '<table>:<key>', table, key, at }   // remembered so the other device deletes it too (DB v5)
+// updatedAt (entries, cards, lessons, grammarSheets, files) is stamped automatically on every change (db.ts hooks).
 DayLog (derived from logs, for the calendar)
 Settings { studyLang: 'en'|'bg', direction, targetRetention: 0.9, dailyNewLimit, sessionSize, theme }
 ```
@@ -150,7 +155,9 @@ Settings { studyLang: 'en'|'bg', direction, targetRetention: 0.9, dailyNewLimit,
   Careful: NFD would turn Bulgarian **й** into **и**. Normalise Spanish/Latin text only, or recompose Cyrillic.
   Stored text always keeps its accents.
 - Every schema change = a Dexie version bump with a migration. Never drop user data.
-- Backup/starter-pack file format: `src/lib/backup.ts` (`format: 'espanol-for-dummies'`, version 3 adds lesson photos, version 4 adds lesson files and practice logs). Import never overwrites existing words, photos or files.
+- Backup/starter-pack file format: `src/lib/backup.ts` (`format: 'espanol-for-dummies'`, version 3 adds lesson photos, version 4 adds lesson files and practice logs,
+  version 5 adds deletions and the sending device). Import merges: nothing is lost, only a newer version replaces yours, deleted things stay deleted.
+  Anything that deletes must call `rememberDeleted` (and Undo `forgetDeleted`) in the same transaction.
 - The owner's starter pack is generated outside the repo (private) and imported on the phone.
 
 ---

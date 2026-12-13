@@ -29,6 +29,16 @@ export interface Prefs {
   voice: string
   /** The "put it on your Home Screen" tip (iPhone Safari) was dismissed. */
   installHintHidden: boolean
+  /** This device's id, written into the files it sends to the other device (made once). */
+  deviceId: string
+  /** Phone & computer: when this device last sent its notebook / got the other one (0 = never). */
+  lastSentAt: number
+  lastGotAt: number
+  /** The device the last notebook came from ("iPhone") and when that device sent it. */
+  lastGotFrom: string
+  lastGotSentAt: number
+  /** The "bring your phone's notebook here" tip on a computer's Today was dismissed. */
+  syncHintHidden: boolean
 }
 
 const KEY = 'efd.prefs'
@@ -45,6 +55,12 @@ const defaults: Prefs = {
   backupSnoozedUntil: 0,
   voice: '',
   installHintHidden: false,
+  deviceId: '',
+  lastSentAt: 0,
+  lastGotAt: 0,
+  lastGotFrom: '',
+  lastGotSentAt: 0,
+  syncHintHidden: false,
 }
 const listeners = new Set<() => void>()
 

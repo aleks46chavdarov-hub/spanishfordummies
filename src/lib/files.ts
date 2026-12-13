@@ -3,7 +3,7 @@
  * They stay on the device and go into backups. Word, PowerPoint, Excel and text files also keep their text,
  * so search can find what's inside and "Find words" can pick up the vocabulary.
  */
-import { db, type FileKind, type LessonFile } from './db'
+import { db, forgetDeleted, rememberDeleted, type FileKind, type LessonFile } from './db'
 import { addLessonPhotos } from './photos'
 import { shareOrDownload } from './share'
 
@@ -125,15 +125,21 @@ export function lessonFiles(lessonId: string): Promise<LessonFile[]> {
 
 /** Deletes a file. Returns it, for Undo. */
 export async function deleteFile(id: string): Promise<LessonFile | undefined> {
-  return db.transaction('rw', db.files, async () => {
+  return db.transaction('rw', db.files, db.deletions, async () => {
     const f = await db.files.get(id)
-    if (f) await db.files.delete(id)
+    if (f) {
+      await db.files.delete(id)
+      await rememberDeleted('files', [id])
+    }
     return f
   })
 }
 
 export async function restoreFile(f: LessonFile): Promise<void> {
-  await db.files.put(f)
+  await db.transaction('rw', db.files, db.deletions, async () => {
+    await db.files.put({ ...f, updatedAt: Date.now() })
+    await forgetDeleted('files', [f.id])
+  })
 }
 
 /** Moves a file to another lesson, or to the grammar library (no lesson). */

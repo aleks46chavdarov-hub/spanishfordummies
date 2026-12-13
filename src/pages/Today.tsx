@@ -16,8 +16,7 @@ import { useOnline } from '../lib/online'
 import { useQueueStats } from '../lib/useReview'
 import { setPrefs, usePrefs } from '../lib/prefs'
 import { agoLabel, SNOOZE_DAYS, useBackupNudge } from '../lib/backupReminder'
-import { saveBackupFile } from '../lib/backup'
-import { inIosBrowser } from '../lib/install'
+import { inIosBrowser, isMobile } from '../lib/install'
 import { toast } from '../lib/toast'
 
 export function Today() {
@@ -55,6 +54,7 @@ export function Today() {
       />
 
       <InstallHint />
+      <SyncHint />
 
       {!online && (
         <Card className="mt-4 flex items-center gap-4 py-4">
@@ -209,6 +209,34 @@ function InstallHint() {
   )
 }
 
+/** On a computer that has never got the phone's notebook: how to bring it here. */
+function SyncHint() {
+  const { syncHintHidden, lastGotAt } = usePrefs()
+  const [computer] = useState(() => !isMobile())
+  if (syncHintHidden || lastGotAt || !computer) return null
+  return (
+    <Card className="mt-4">
+      <div className="flex items-start gap-4">
+        <Art name="offline" className="w-16 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <h2 className="font-serif text-xl font-semibold">Using your iPhone too?</h2>
+          <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
+            Bring your phone's notebook to this computer, and keep the two the same.
+          </p>
+        </div>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <Link to="/sync" className={buttonClass('primary')}>
+          Show me how
+        </Link>
+        <Button variant="secondary" onClick={() => setPrefs({ syncHintHidden: true })}>
+          Not now
+        </Button>
+      </div>
+    </Card>
+  )
+}
+
 /** The gentle monthly backup reminder (only when a backup is overdue and something changed). */
 function BackupNudge() {
   const nudge = useBackupNudge()
@@ -218,6 +246,8 @@ function BackupNudge() {
   async function save() {
     setBusy(true)
     try {
+      // Loaded on tap: the backup code isn't needed to show Today.
+      const { saveBackupFile } = await import('../lib/backup')
       const how = await saveBackupFile()
       if (how !== 'cancelled') toast(how === 'shared' ? 'Backup ready. ¡Gracias!' : 'Backup downloaded')
     } finally {

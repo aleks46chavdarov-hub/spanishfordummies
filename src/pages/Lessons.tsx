@@ -83,16 +83,19 @@ export function Lessons() {
         subtitle="Tus clases"
         action={
           lessons.length > 0 && (
-            <Button className="mt-2 px-4" onClick={() => void newLesson()}>
-              <Plus className="size-5" aria-hidden="true" /> New lesson
-            </Button>
+            <div className="flex shrink-0 items-end gap-2">
+              <Art name="hero" className="-mb-2 hidden w-16 min-[380px]:block md:w-20" />
+              <Button className="mt-2 px-4" onClick={() => void newLesson()}>
+                <Plus className="size-5" aria-hidden="true" /> New lesson
+              </Button>
+            </div>
           )
         }
       />
 
       {nothingYet ? (
         <EmptyState
-          art="onboardingProgress"
+          art="hero"
           title="Your lessons live here"
           text="After each class, log a lesson: photos of the board, your Word files and notes, and the new words. Everything for the class in one place."
           action={

@@ -1,5 +1,5 @@
 /** Photos kept with a lesson (the board, a handout, your notes). Stored on the device, in the backups too. */
-import { db, type Photo } from './db'
+import { db, forgetDeleted, rememberDeleted, type Photo } from './db'
 import { shrinkPhoto } from './images'
 
 /** Adds photos to a lesson, scaled down to save space. Returns the new photo ids. */
@@ -25,10 +25,11 @@ export function lessonPhotos(lessonId: string): Promise<Photo[]> {
 
 /** Deletes a photo. Returns it, for Undo. */
 export async function deletePhoto(id: string): Promise<Photo | undefined> {
-  const photo = await db.transaction('rw', db.photos, db.lessons, async () => {
+  const photo = await db.transaction('rw', [db.photos, db.lessons, db.deletions], async () => {
     const p = await db.photos.get(id)
     if (!p) return undefined
     await db.photos.delete(id)
+    await rememberDeleted('photos', [id])
     const lesson = p.lessonId ? await db.lessons.get(p.lessonId) : undefined
     if (lesson) await db.lessons.update(lesson.id, { photoIds: lesson.photoIds.filter((x) => x !== id) })
     return p
@@ -38,8 +39,9 @@ export async function deletePhoto(id: string): Promise<Photo | undefined> {
 }
 
 export async function restorePhoto(photo: Photo): Promise<void> {
-  await db.transaction('rw', db.photos, db.lessons, async () => {
+  await db.transaction('rw', [db.photos, db.lessons, db.deletions], async () => {
     await db.photos.put(photo)
+    await forgetDeleted('photos', [photo.id])
     const lesson = photo.lessonId ? await db.lessons.get(photo.lessonId) : undefined
     if (lesson && !lesson.photoIds.includes(photo.id)) await db.lessons.update(lesson.id, { photoIds: [...lesson.photoIds, photo.id] })
   })

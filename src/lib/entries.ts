@@ -1,4 +1,4 @@
-import { db, type Entry, type WordType } from './db'
+import { db, forgetDeleted, rememberDeleted, type Entry, type WordType } from './db'
 import { STRESSED_A } from './lexicon'
 import { fold, tidy } from './text'
 
@@ -91,13 +91,22 @@ export function saveExample(id: string, ex: Pick<Entry, 'exampleEs' | 'exampleEn
 
 /** Deletes a word and returns it, so the caller can offer Undo. */
 export async function deleteEntry(id: string): Promise<Entry | undefined> {
-  const e = await db.entries.get(id)
-  if (e) await db.entries.delete(id)
-  return e
+  return db.transaction('rw', db.entries, db.deletions, async () => {
+    const e = await db.entries.get(id)
+    if (e) {
+      await db.entries.delete(id)
+      await rememberDeleted('entries', [id])
+    }
+    return e
+  })
 }
 
 export async function restoreEntry(e: Entry): Promise<void> {
-  await db.entries.put(e)
+  await db.transaction('rw', db.entries, db.deletions, async () => {
+    // A new time: if the other device already heard about the delete, the word still comes back there.
+    await db.entries.put({ ...e, updatedAt: Date.now() })
+    await forgetDeleted('entries', [e.id])
+  })
 }
 
 /** Words already in the notebook with the same Spanish (ignoring accents and case). */
@@ -183,5 +192,8 @@ export async function addEntries(drafts: EntryDraft[], source: Entry['source']):
 
 /** Removes words added by mistake (Undo after Paste a list). */
 export async function deleteEntries(ids: string[]): Promise<void> {
-  await db.entries.bulkDelete(ids)
+  await db.transaction('rw', db.entries, db.deletions, async () => {
+    await db.entries.bulkDelete(ids)
+    await rememberDeleted('entries', ids)
+  })
 }

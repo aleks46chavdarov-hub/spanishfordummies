@@ -108,7 +108,7 @@ describe('backups with files and practice answers', () => {
     const spy = vi.spyOn(db.files, 'toArray').mockResolvedValue(real as never)
     const backup = await exportBackup()
     spy.mockRestore()
-    expect(backup.version).toBe(4)
+    expect(backup.version).toBe(5)
     expect(backup.files?.map((f) => [f.name, f.lessonId, f.data.startsWith('data:text/plain;base64,')])).toEqual([
       ['vocab.txt', id, true],
       ['reglas.txt', undefined, true],

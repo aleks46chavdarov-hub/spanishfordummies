@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Download, Loader2, Upload, Volume2 } from 'lucide-react'
+import { ChevronRight, Download, Loader2, MonitorSmartphone, Upload, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Art } from '../components/Art'
@@ -70,6 +70,20 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" subtitle="Ajustes" />
+
+      <SectionTitle>Phone & computer</SectionTitle>
+      <Link to="/sync" className="block rounded-3xl transition hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-primary">
+        <Card className="flex items-center gap-4">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary">
+            <MonitorSmartphone className="size-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-medium">Use it on your computer too</span>
+            <span className="block text-sm leading-snug text-ink-soft">Send your notebook between your iPhone and your computer.</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-ink-soft" aria-hidden="true" />
+        </Card>
+      </Link>
 
       <SectionTitle>Learning</SectionTitle>
       <Card className="flex flex-wrap items-center justify-between gap-3">
@@ -174,8 +188,8 @@ export function SettingsPage() {
         )}
         <p className="mt-4 text-sm leading-relaxed text-ink-soft">
           “Import a file” accepts your starter pack, a backup, or a word list (CSV, Excel, text) that you check before
-          adding. Words you already have are never overwritten. If a
-          month goes by without a backup, Today shows a gentle reminder.
+          adding. Nothing you have is lost: what's new is added, and a word only changes if the file has a newer version
+          of it. If a month goes by without a backup, Today shows a gentle reminder.
         </p>
       </Card>
 

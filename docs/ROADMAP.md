@@ -82,5 +82,15 @@
 - [x] iPhone Safari: how to add the app to the Home Screen (Safari keeps a separate notebook)
 - [x] Settings → Pronunciation: choose and test the Spanish voice
 - [x] Small fixes: no "Start your notebook" flash on Today, buttons that wrapped, contrast of "Open", keyboard-scrollable tables
-- [ ] With the owner: one device or two (desktop + iPhone keep separate notebooks); the Home Screen icon; where else pictures would help
+- [x] With the owner: the Home Screen icon is the new one; they want the app on the computer too; pictures everywhere
+
+## Phone & computer (the owner's request, 2026-12-13)
+- [x] Merge engine: newest change wins, deletions travel, both devices' reviews kept, nothing lost (DB v5, backup v5)
+- [x] "Phone & computer" page: Send to my computer / phone, Get from my computer / phone, steps for iPhone + Mac/Windows
+- [x] Computer: welcome tour offers the iPhone's notebook; Today tip until the first one arrives; sidebar link
+- [x] Checked with two browsers (iPhone + Mac): all of it across, then an edit, a deletion and a new word back
+- [x] More pictures (Notebook, Review, Lessons, grammar sheets, Add menu)
+- [ ] The 7 pictures that didn't arrive (the owner made 20, 13 came)
+- [ ] If sending by hand gets tedious: automatic sync (needs an account or a key; ask the owner)
+- [ ] Next tense(s) in the verb trainer when the owner says what the course does next
 

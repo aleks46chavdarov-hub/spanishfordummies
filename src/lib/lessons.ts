@@ -1,4 +1,4 @@
-import { db, type Entry, type Lesson, type Photo } from './db'
+import { db, forgetDeleted, rememberDeleted, type Entry, type Lesson, type Photo } from './db'
 import { forgetPhotoUrls } from './photos'
 
 export function todayIso(d = new Date()): string {
@@ -44,7 +44,7 @@ export interface DeletedLesson {
  * so nothing you typed or saved is lost. Returns what's needed for Undo.
  */
 export async function deleteLesson(id: string): Promise<DeletedLesson | undefined> {
-  const deleted = await db.transaction('rw', [db.lessons, db.entries, db.photos, db.files], async () => {
+  const deleted = await db.transaction('rw', [db.lessons, db.entries, db.photos, db.files, db.deletions], async () => {
     const lesson = await db.lessons.get(id)
     if (!lesson) return undefined
     const entries = await db.entries.where('lessonId').equals(id).toArray()
@@ -56,6 +56,8 @@ export async function deleteLesson(id: string): Promise<DeletedLesson | undefine
       delete f.lessonId
     })
     await db.lessons.delete(id)
+    await rememberDeleted('lessons', [id])
+    await rememberDeleted('photos', photos.map((p) => p.id))
     return { lesson, entryIds: entries.map((e) => e.id), photos, fileIds }
   })
   if (deleted) forgetPhotoUrls(deleted.photos.map((p) => p.id))
@@ -63,8 +65,10 @@ export async function deleteLesson(id: string): Promise<DeletedLesson | undefine
 }
 
 export async function restoreLesson({ lesson, entryIds, photos, fileIds }: DeletedLesson) {
-  await db.transaction('rw', [db.lessons, db.entries, db.photos, db.files], async () => {
-    await db.lessons.put(lesson)
+  await db.transaction('rw', [db.lessons, db.entries, db.photos, db.files, db.deletions], async () => {
+    await db.lessons.put({ ...lesson, updatedAt: Date.now() })
+    await forgetDeleted('lessons', [lesson.id])
+    await forgetDeleted('photos', photos.map((p) => p.id))
     await db.entries.where('id').anyOf(entryIds).modify({ lessonId: lesson.id })
     await db.photos.bulkPut(photos)
     await db.files.where('id').anyOf(fileIds).modify({ lessonId: lesson.id })

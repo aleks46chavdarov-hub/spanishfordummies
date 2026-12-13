@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Search, SearchX } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
+import { Art } from '../components/Art'
 import { EmptyState } from '../components/EmptyState'
 import { useSheet } from '../components/sheet-context'
 import { Button, Card, PageHeader, Segmented } from '../components/ui'
@@ -18,9 +19,14 @@ export function Notebook() {
   const tab = params.get('tab')
   if (tab === 'lessons') return <Navigate to="/lessons" replace />
   if (tab === 'grammar') return <Navigate to="/lessons#grammar" replace />
+  return <NotebookPage />
+}
+
+function NotebookPage() {
+  const count = useLiveQuery(() => db.entries.count(), [])
   return (
     <>
-      <PageHeader title="Notebook" subtitle="Tu libreta" />
+      <PageHeader title="Notebook" subtitle="Tu libreta" action={!!count && <Art name="emptyNotebook" className="-mb-2 w-20 shrink-0 md:w-24" />} />
       <Words />
     </>
   )

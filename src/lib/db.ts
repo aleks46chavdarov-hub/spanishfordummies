@@ -1,4 +1,4 @@
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { type EntityTable, type Table } from 'dexie'
 import { fixWordDetails } from './wordFix'
 
 export type WordType = 'noun' | 'verb' | 'adjective' | 'adverb' | 'phrase' | 'expression' | 'other'
@@ -58,6 +58,8 @@ export interface Card {
   /** Copy of fsrs.dueAt as a number, indexed. */
   due: number
   suspended: boolean
+  /** When the card last changed (a review, suspended). Set automatically; the newest change wins when devices merge. */
+  updatedAt?: number
 }
 
 export interface ReviewLog {
@@ -81,6 +83,8 @@ export interface Lesson {
   notes: string
   photoIds: string[]
   createdAt: number
+  /** Set automatically on every change; the newest change wins when devices merge. */
+  updatedAt?: number
 }
 
 /** A block of a grammar sheet. Kept as data so sheets can be imported and rendered anywhere. */
@@ -99,6 +103,8 @@ export interface GrammarSheet {
   subtitle?: string
   blocks: GrammarBlock[]
   tags: string[]
+  /** Set automatically on every change (0 or missing for the starter pack's sheets). */
+  updatedAt?: number
 }
 
 export interface Photo {
@@ -127,6 +133,8 @@ export interface LessonFile {
   /** The file's text (Word, PowerPoint, Excel and text files), for search and "Find words". */
   text?: string
   createdAt: number
+  /** Set automatically on every change (renamed, moved); the newest change wins when devices merge. */
+  updatedAt?: number
 }
 
 /** One answer in a practice drill (exercises, verbs, numbers). Grammar scores on the Lessons page come from these. */
@@ -135,6 +143,21 @@ export interface PracticeLog {
   /** What was practised: 'ex:ser-estar', 'ex:verbs', 'verb:stem', 'num:time'… (see practiceLog.ts) */
   topic: string
   right: boolean
+  at: number
+}
+
+/** The tables that travel between devices (see sync.ts). */
+export type SyncedTable = 'entries' | 'cards' | 'reviewLogs' | 'lessons' | 'photos' | 'grammarSheets' | 'files' | 'practiceLogs'
+
+/**
+ * Something deleted on this device. It's remembered so that when the notebooks of two devices are merged,
+ * the other device deletes it too (instead of bringing it back).
+ */
+export interface Deletion {
+  /** `${table}:${key}` */
+  id: string
+  table: SyncedTable
+  key: string
   at: number
 }
 
@@ -147,6 +170,7 @@ export const db = new Dexie('espanol-for-dummies') as Dexie & {
   grammarSheets: EntityTable<GrammarSheet, 'id'>
   files: EntityTable<LessonFile, 'id'>
   practiceLogs: EntityTable<PracticeLog, 'id'>
+  deletions: EntityTable<Deletion, 'id'>
 }
 
 // Every schema change = a new version with a migration. Never drop user data.
@@ -176,6 +200,47 @@ db.version(4).stores({
   files: 'id, lessonId, createdAt',
   practiceLogs: 'id, topic, at',
 })
+// 5: deleted things are remembered, so a phone and a computer can share one notebook (sync.ts).
+db.version(5).stores({
+  deletions: 'id, at',
+})
+
+// Every change gets a time, so that when two devices are merged the newest change wins. A write that sets
+// updatedAt itself keeps it; a merge keeps the times the records came with.
+let merging = 0
+function stampChanges<T extends { updatedAt?: number }>(table: Table<T, string>) {
+  table.hook('creating', (_key, obj) => {
+    if (!merging && obj.updatedAt == null) obj.updatedAt = Date.now()
+  })
+  table.hook('updating', (mods) => (merging || 'updatedAt' in mods ? undefined : { updatedAt: Date.now() }))
+}
+stampChanges(db.entries)
+stampChanges(db.cards)
+stampChanges(db.lessons)
+stampChanges(db.grammarSheets)
+stampChanges(db.files)
+
+/** Runs a merge of another device's notebook: records keep the times they came with. */
+export async function asMerge<T>(run: () => Promise<T>): Promise<T> {
+  merging++
+  try {
+    return await run()
+  } finally {
+    merging--
+  }
+}
+
+export const deletionId = (table: SyncedTable, key: string) => `${table}:${key}`
+
+/** Remembers deleted things (call it inside the delete's transaction, with db.deletions in it). */
+export function rememberDeleted(table: SyncedTable, keys: string[], at = Date.now()): Promise<unknown> {
+  return db.deletions.bulkPut(keys.map((key) => ({ id: deletionId(table, key), table, key, at })))
+}
+
+/** Undo of a delete: the thing is back, so the other device mustn't delete it. */
+export function forgetDeleted(table: SyncedTable, keys: string[]): Promise<void> {
+  return db.deletions.bulkDelete(keys.map((key) => deletionId(table, key)))
+}
 
 /** Ask the browser to keep our data even when the device is low on space. */
 export async function requestPersistentStorage(): Promise<boolean> {

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AlertTriangle, ChevronLeft, Lightbulb, Volume2 } from 'lucide-react'
 import { Link, useParams } from 'react-router'
+import { Art } from '../components/Art'
 import { Card, ScrollX } from '../components/ui'
 import { db, type GrammarBlock } from '../lib/db'
 import { canSpeak, speak } from '../lib/speech'
@@ -27,8 +28,13 @@ export function GrammarPage() {
       <Link to="/lessons#grammar" className="-ml-2 mt-3 inline-flex min-h-11 items-center gap-1 rounded-xl px-2 font-semibold text-primary md:mt-8">
         <ChevronLeft className="size-5" aria-hidden="true" /> Grammar
       </Link>
-      <h1 className="mt-1 font-serif text-[28px] font-semibold leading-tight">{sheet.title}</h1>
-      {sheet.subtitle && <p className="mt-1 text-ink-soft">{sheet.subtitle}</p>}
+      <div className="mt-1 flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <h1 className="font-serif text-[28px] font-semibold leading-tight">{sheet.title}</h1>
+          {sheet.subtitle && <p className="mt-1 text-ink-soft">{sheet.subtitle}</p>}
+        </div>
+        <Art name="grammar" className="-mt-1 w-24 shrink-0 md:w-32" />
+      </div>
       <div className="mt-5 space-y-4" lang="bg">
         {sheet.blocks.map((b, i) => (
           <Block key={i} b={b} />

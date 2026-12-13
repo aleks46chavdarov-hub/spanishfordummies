@@ -1,5 +1,5 @@
 import type { DefaultScheduler } from 'ts-fsrs'
-import { db, type Card, type Entry, type FsrsCard, type Lang, type ReviewLog } from './db'
+import { db, rememberDeleted, type Card, type Entry, type FsrsCard, type Lang, type ReviewLog } from './db'
 
 export type Direction = Card['direction']
 export type { DirectionPref } from './prefs'
@@ -200,7 +200,7 @@ export async function rateCard(card: Card, grade: GradeValue, mode: ReviewMode, 
   const s = await getScheduler()
   const result = s.review({ card: card.fsrs as never, grade, now: new Date(now) })
   const fsrs = result.card as FsrsCard
-  const updated: Card = { ...card, fsrs, due: fsrs.dueAt.getTime() }
+  const updated: Card = { ...card, fsrs, due: fsrs.dueAt.getTime(), updatedAt: now }
   const logId = crypto.randomUUID()
   await db.transaction('rw', db.cards, db.reviewLogs, async () => {
     await db.cards.put(updated)
@@ -220,9 +220,10 @@ export async function rateCard(card: Card, grade: GradeValue, mode: ReviewMode, 
 
 /** Undo a rating: the card goes back exactly as it was and the log entry is removed. */
 export async function undoRating(r: Pick<Rated, 'before' | 'logId'>): Promise<void> {
-  await db.transaction('rw', db.cards, db.reviewLogs, async () => {
+  await db.transaction('rw', [db.cards, db.reviewLogs, db.deletions], async () => {
     await db.cards.put(r.before)
     await db.reviewLogs.delete(r.logId)
+    await rememberDeleted('reviewLogs', [r.logId])
   })
 }
 

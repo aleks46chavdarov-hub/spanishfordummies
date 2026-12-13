@@ -8,6 +8,7 @@ import { Wordmark } from '../components/Logo'
 import { Button } from '../components/ui'
 import { db } from '../lib/db'
 import { importFromFile } from '../lib/importFile'
+import { isMobile } from '../lib/install'
 import { setPrefs } from '../lib/prefs'
 import { toast } from '../lib/toast'
 
@@ -38,6 +39,7 @@ export function Welcome() {
   const fileRef = useRef<HTMLInputElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const words = useLiveQuery(() => db.entries.count(), [])
+  const [computer] = useState(() => !isMobile())
 
   useEffect(() => {
     if (step > 0) headingRef.current?.focus()
@@ -125,7 +127,19 @@ export function Welcome() {
                   <Button onClick={finish}>Back to my notebook</Button>
                 ) : (
                   <>
-                    <Button onClick={() => fileRef.current?.click()} disabled={busy}>
+                    {computer && (
+                      // On a computer, the notebook usually comes from the iPhone.
+                      <Button
+                        onClick={() => {
+                          setPrefs({ welcomed: true })
+                          navigate('/sync', { replace: true })
+                        }}
+                        disabled={busy}
+                      >
+                        Get my iPhone's notebook
+                      </Button>
+                    )}
+                    <Button variant={computer ? 'secondary' : 'primary'} onClick={() => fileRef.current?.click()} disabled={busy}>
                       {busy && <Loader2 className="size-5 animate-spin" aria-hidden="true" />}
                       Import my starter pack
                     </Button>

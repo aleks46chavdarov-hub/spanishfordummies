@@ -30,7 +30,7 @@ export function Review() {
 
   return (
     <>
-      <PageHeader title="Review" subtitle="Repaso" />
+      <PageHeader title="Review" subtitle="Repaso" action={!!wordCount && <Art name="onboardingReview" className="-mb-2 w-20 shrink-0 md:w-24" />} />
 
       {wordCount === 0 ? (
         <EmptyState
