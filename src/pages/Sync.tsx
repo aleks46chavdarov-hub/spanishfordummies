@@ -1,7 +1,9 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowDownToLine, ArrowUpFromLine, Check, Copy, Laptop, Loader2, ShieldCheck, Smartphone } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { Art } from '../components/Art'
 import { Button, Card, PageHeader, SectionTitle } from '../components/ui'
+import { db } from '../lib/db'
 import { deviceName, isMobile } from '../lib/install'
 import { usePrefs } from '../lib/prefs'
 import { receiveNotebook, sendNotebook, whenLabel, type Received } from '../lib/sync'
@@ -49,6 +51,20 @@ export function SyncPage() {
   }
 
   const Device = mobile ? Smartphone : Laptop
+  // A new device has nothing to send: there, "Get" comes first. Hidden for the moment it takes to count.
+  const empty = useLiveQuery(async () => (await db.entries.count()) + (await db.lessons.count()) === 0)
+  const send = (
+    <Button key="send" variant={empty ? 'secondary' : 'primary'} onClick={() => void onSend()} disabled={!!busy}>
+      {busy === 'send' ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <ArrowUpFromLine className="size-5" aria-hidden="true" />}
+      Send to my {other}
+    </Button>
+  )
+  const get = (
+    <Button key="get" variant={empty ? 'primary' : 'secondary'} onClick={() => fileRef.current?.click()} disabled={!!busy}>
+      {busy === 'get' ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <ArrowDownToLine className="size-5" aria-hidden="true" />}
+      Get from my {other}
+    </Button>
+  )
   return (
     <>
       <PageHeader title="Phone & computer" subtitle="Tus dispositivos" action={<Art name="offline" className="-mb-2 w-20 shrink-0 md:w-24" />} />
@@ -64,22 +80,19 @@ export function SyncPage() {
           <div className="min-w-0">
             <h2 className="font-semibold">This {me}</h2>
             <p className="text-sm leading-snug text-ink-soft">
-              {lastSentAt ? `Sent ${whenLabel(lastSentAt)}` : 'Not sent yet'}
-              {' · '}
-              {lastGotAt ? `got ${whenLabel(lastGotAt)}${lastGotFrom ? ` from your ${lastGotFrom}` : ''}` : 'nothing received yet'}
+              {empty ? (
+                `No words here yet: get your ${other}’s notebook`
+              ) : (
+                <>
+                  {lastSentAt ? `Sent ${whenLabel(lastSentAt)}` : 'Not sent yet'}
+                  {' · '}
+                  {lastGotAt ? `got ${whenLabel(lastGotAt)}${lastGotFrom ? ` from your ${lastGotFrom}` : ''}` : 'nothing received yet'}
+                </>
+              )}
             </p>
           </div>
         </div>
-        <div className="mt-5 grid gap-2 sm:grid-cols-2">
-          <Button onClick={() => void onSend()} disabled={!!busy}>
-            {busy === 'send' ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <ArrowUpFromLine className="size-5" aria-hidden="true" />}
-            Send to my {other}
-          </Button>
-          <Button variant="secondary" onClick={() => fileRef.current?.click()} disabled={!!busy}>
-            {busy === 'get' ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <ArrowDownToLine className="size-5" aria-hidden="true" />}
-            Get from my {other}
-          </Button>
-        </div>
+        <div className={`mt-5 grid gap-2 sm:grid-cols-2 ${empty === undefined ? 'invisible' : ''}`}>{empty ? [get, send] : [send, get]}</div>
         <input
           ref={fileRef}
           type="file"
@@ -205,7 +218,7 @@ function AppLink() {
       <button
         type="button"
         onClick={() => void copy()}
-        className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-primary hover:bg-primary-soft"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm font-semibold text-primary hover:bg-paper"
       >
         {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
         {copied ? 'Copied' : 'Copy link'}

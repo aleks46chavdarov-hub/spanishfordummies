@@ -84,3 +84,4 @@
 | 2026-12-13 | A lesson's photo list is always rebuilt from its photos, oldest first | Photos added on both devices are all kept, and both devices end with the same list |
 | 2026-12-13 | More pictures: beside the Notebook, Review and Lessons titles, on every grammar sheet, in the Add menu and on Phone & computer | The owner asked for the pictures everywhere |
 | 2026-12-13 | Only 13 of the owner's 20 generated pictures arrived (one message, 2026-12-11); the other 7 go in when they're sent | Found by checking every picture in the conversation |
+| 2026-12-13 | On Phone & computer, a device with no words shows "Get from my …" as the main button (and says so); once it has words, "Send" is the main one | A new device has nothing to send: the first step there is always to get the other notebook |
