@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { AlertTriangle, ChevronLeft, Lightbulb, Volume2 } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import { AlertTriangle, ChevronLeft, Lightbulb, Trash2, Volume2 } from 'lucide-react'
+import { Link, useNavigate, useParams } from 'react-router'
 import { Art } from '../components/Art'
 import { Card, ScrollX } from '../components/ui'
 import { db, type GrammarBlock } from '../lib/db'
@@ -8,16 +8,24 @@ import { canSpeak, speak } from '../lib/speech'
 import { practiceFor } from '../lib/sheetPractice'
 import { buttonClass } from '../components/button-class'
 import { ListSkeleton } from './Notebook'
+import { deleteSheet, MINE, restoreSheet } from '../lib/grammarCapture'
+import { toast } from '../lib/toast'
 
 export function GrammarPage() {
   const { id = '' } = useParams()
   const sheet = useLiveQuery(() => db.grammarSheets.get(id).then((s) => s ?? null), [id])
+  const navigate = useNavigate()
+  const remove = async () => {
+    const gone = await deleteSheet(id)
+    navigate('/grammar')
+    if (gone) toast(`“${gone.title}” deleted`, { label: 'Undo', run: () => void restoreSheet(gone) })
+  }
   if (sheet === undefined) return <ListSkeleton />
   if (sheet === null) {
     return (
       <div className="py-16 text-center">
         <p className="font-serif text-xl font-semibold">Sheet not found.</p>
-        <Link to="/lessons#grammar" className="mt-4 inline-block font-semibold text-primary">
+        <Link to="/grammar" className="mt-4 inline-block font-semibold text-primary">
           Back to grammar
         </Link>
       </div>
@@ -25,7 +33,7 @@ export function GrammarPage() {
   }
   return (
     <article className="pb-6">
-      <Link to="/lessons#grammar" className="-ml-2 mt-3 inline-flex min-h-11 items-center gap-1 rounded-xl px-2 font-semibold text-primary md:mt-8">
+      <Link to="/grammar" className="-ml-2 mt-3 inline-flex min-h-11 items-center gap-1 rounded-xl px-2 font-semibold text-primary md:mt-8">
         <ChevronLeft className="size-5" aria-hidden="true" /> Grammar
       </Link>
       <div className="mt-1 flex items-start gap-3">
@@ -41,6 +49,11 @@ export function GrammarPage() {
         ))}
       </div>
       <Practice links={practiceFor(sheet)} />
+      {sheet.tags.includes(MINE) && (
+        <button onClick={() => void remove()} className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-xl px-2 font-semibold text-danger hover:bg-danger-soft">
+          <Trash2 className="size-5" aria-hidden="true" /> Delete this sheet
+        </button>
+      )}
     </article>
   )
 }

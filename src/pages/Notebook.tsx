@@ -1,8 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Search, SearchX } from 'lucide-react'
+import { ChevronRight, MessagesSquare, Search, SearchX } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { Art } from '../components/Art'
+import { CaptureCard } from '../components/CaptureCard'
 import { EmptyState } from '../components/EmptyState'
 import { useSheet } from '../components/sheet-context'
 import { Button, Card, PageHeader, Segmented } from '../components/ui'
@@ -18,7 +19,7 @@ export function Notebook() {
   // Lessons and grammar moved to their own page (old links still work).
   const tab = params.get('tab')
   if (tab === 'lessons') return <Navigate to="/lessons" replace />
-  if (tab === 'grammar') return <Navigate to="/lessons#grammar" replace />
+  if (tab === 'grammar') return <Navigate to="/grammar" replace />
   return <NotebookPage />
 }
 
@@ -26,7 +27,22 @@ function NotebookPage() {
   const count = useLiveQuery(() => db.entries.count(), [])
   return (
     <>
-      <PageHeader title="Notebook" subtitle="Tu libreta" action={!!count && <Art name="emptyNotebook" className="-mb-2 w-20 shrink-0 md:w-24" />} />
+      <PageHeader title="Words" hand="Tus palabras" action={!!count && <Art name="emptyNotebook" className="-mb-2 w-20 shrink-0 md:w-24" />} />
+      <CaptureCard target="words" />
+      <Link
+        to="/phrases"
+        className="mt-3 flex min-h-16 items-center gap-4 rounded-3xl border border-line bg-surface px-4 py-3 shadow-card transition hover:bg-surface-2"
+      >
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-ink">
+          <MessagesSquare className="size-5" aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Useful phrases</span>
+          <span className="block text-sm text-ink-soft">Everyday Spanish by situation, ready to add</span>
+        </span>
+        <ChevronRight className="size-5 shrink-0 text-ink-soft" aria-hidden="true" />
+      </Link>
+      <div className="mt-2" />
       <Words />
     </>
   )

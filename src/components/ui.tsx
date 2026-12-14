@@ -24,27 +24,41 @@ export function Card({ className = '', children }: { className?: string; childre
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-3 mt-8 flex items-baseline justify-between px-1">
-      <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-soft">{children}</h2>
+      <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-ink-soft">{children}</h2>
       {action}
     </div>
   )
 }
 
 /**
- * A page's title. `action` sits beside the title (a button); `tools` are small icon buttons on the line above it,
+ * A page's title, ruled off like the top of a notebook page. `hand` is a handwritten line above it (¡Buenos días!),
+ * `action` sits beside the title (a button); `tools` are small icon buttons on the line above it,
  * like an iPhone navigation bar, so a long title keeps the full width.
  */
-export function PageHeader({ title, subtitle, action, tools }: { title: string; subtitle?: string; action?: ReactNode; tools?: ReactNode }) {
+export function PageHeader({
+  title,
+  subtitle,
+  hand,
+  action,
+  tools,
+}: {
+  title: string
+  subtitle?: string
+  hand?: string
+  action?: ReactNode
+  tools?: ReactNode
+}) {
   return (
-    <header className="flex items-start justify-between gap-4 pb-2 pt-4 md:pt-10">
+    <header className="mb-4 flex items-end justify-between gap-4 border-b border-line pb-3 pt-4 md:pt-10">
       <div className="min-w-0 flex-1">
-        {(subtitle || tools) && (
+        {(hand || tools) && (
           <div className="mb-1 flex min-h-5 items-center justify-between gap-2">
-            {subtitle && <p className="text-sm font-medium text-ink-soft">{subtitle}</p>}
+            {hand && <p className="font-hand text-[28px] font-semibold leading-none text-primary">{hand}</p>}
             {tools && <div className="-my-3 -mr-2 ml-auto flex shrink-0">{tools}</div>}
           </div>
         )}
-        <h1 className="font-serif text-[34px] font-semibold leading-tight tracking-tight">{title}</h1>
+        <h1 className="font-serif text-[32px] font-bold leading-[1.05] tracking-tight [text-wrap:balance]">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-ink-soft">{subtitle}</p>}
       </div>
       {action}
     </header>

@@ -1,84 +1,96 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
-@import '@fontsource-variable/lora';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/caveat';
 
 /* ───────────── Design tokens ───────────── */
+/* A school notebook (cuaderno de cuadrícula): graph-paper page, ink-blue type, highlighter-yellow marks. */
 :root {
   color-scheme: light;
-  --paper: #f7f1e5;        /* page background */
-  --surface: #fffdf8;      /* cards, sheets */
-  --surface-2: #efe6d4;    /* muted fills, inputs */
-  --line: #e3d8c3;         /* hairlines */
-  --ink: #1f2a44;          /* main text */
-  --ink-soft: #5a6275;     /* secondary text (AA on paper) */
-  --primary: #b2472f;      /* terracotta, AA with white text */
-  --primary-soft: #f4dcd3; /* terracotta tint */
+  --paper: #f5f7fc;        /* graph-paper page */
+  --grid: #dce4f4;         /* the squares */
+  --surface: #ffffff;      /* cards, sheets */
+  --surface-2: #eaeef8;    /* muted fills, inputs */
+  --line: #c8d2ea;         /* hairlines */
+  --ink: #16204a;          /* ink-blue text */
+  --ink-soft: #58648f;     /* secondary text (AA on paper) */
+  --primary: #2c42c8;      /* ink blue, AA with white text */
+  --primary-soft: #e1e6fa;
   --on-primary: #ffffff;
-  --accent: #e9a23b;       /* saffron */
-  --accent-soft: #fbecd2;
-  --success: #4a6535;      /* olive, AA on paper and on success-soft */
-  --success-soft: #e3ead9;
-  --danger: #a23b2a;
-  --masc: #1f2a44;         /* gender chip: el */
-  --masc-soft: #dfe3ec;
-  --fem: #963722;          /* gender chip: la (AA on fem-soft) */
-  --fem-soft: #f4dcd3;
-  --shadow: 0 1px 2px rgb(31 42 68 / 0.06), 0 8px 24px -12px rgb(31 42 68 / 0.18);
-  --tabbar: rgb(255 253 248 / 0.94);
+  --accent: #ffd84a;       /* highlighter yellow */
+  --accent-soft: #ffeda6;
+  --success: #1b8657;
+  --success-soft: #dbf2e6;
+  --danger: #b42b26;
+  --danger-soft: #fbe2e0;
+  --masc: #2c42c8;         /* gender chip: el */
+  --masc-soft: #e1e6fa;
+  --fem: #a8305f;          /* gender chip: la (AA on fem-soft) */
+  --fem-soft: #fbe3ee;
+  --shadow: 0 1px 2px rgb(22 32 74 / 0.05);
+  --tabbar: rgb(255 255 255 / 0.96);
 }
-
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #141b2d;
-  --surface: #1c2438;
-  --surface-2: #253049;
-  --line: #2e3954;
-  --ink: #f3ecdd;
-  --ink-soft: #b5b9c6;
-  --primary: #e58a6f;
-  --primary-soft: #3a2a33;
-  --on-primary: #141b2d;
-  --accent: #f0b85e;
-  --accent-soft: #3a3426;
-  --success: #9bbf7f;
-  --success-soft: #26332a;
-  --danger: #f08a78;
-  --masc: #c9d2e6;
-  --masc-soft: #2a3550;
-  --fem: #e58a6f;
-  --fem-soft: #3a2a33;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
-  --tabbar: rgb(28 36 56 / 0.94);
+  --paper: #0e1230;
+  --grid: #1a2150;
+  --surface: #161c46;
+  --surface-2: #20285a;
+  --line: #2b3470;
+  --ink: #e8ecff;
+  --ink-soft: #9ea9d9;
+  --primary: #8496ff;
+  --primary-soft: #262f6b;
+  --on-primary: #0e1230;
+  --accent: #ffd84a;
+  --accent-soft: rgb(255 216 74 / 0.24);
+  --success: #58d6a0;
+  --success-soft: rgb(88 214 160 / 0.16);
+  --danger: #ff8078;
+  --danger-soft: rgb(255 128 120 / 0.16);
+  --masc: #a9b6ff;
+  --masc-soft: #262f6b;
+  --fem: #ff9ec4;
+  --fem-soft: rgb(255 158 196 / 0.16);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  --tabbar: rgb(22 28 70 / 0.96);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --paper: #141b2d;
-    --surface: #1c2438;
-    --surface-2: #253049;
-    --line: #2e3954;
-    --ink: #f3ecdd;
-    --ink-soft: #b5b9c6;
-    --primary: #e58a6f;
-    --primary-soft: #3a2a33;
-    --on-primary: #141b2d;
-    --accent: #f0b85e;
-    --accent-soft: #3a3426;
-    --success: #9bbf7f;
-    --success-soft: #26332a;
-    --danger: #f08a78;
-    --masc: #c9d2e6;
-    --masc-soft: #2a3550;
-    --fem: #e58a6f;
-    --fem-soft: #3a2a33;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
-    --tabbar: rgb(28 36 56 / 0.94);
+    --paper: #0e1230;
+    --grid: #1a2150;
+    --surface: #161c46;
+    --surface-2: #20285a;
+    --line: #2b3470;
+    --ink: #e8ecff;
+    --ink-soft: #9ea9d9;
+    --primary: #8496ff;
+    --primary-soft: #262f6b;
+    --on-primary: #0e1230;
+    --accent: #ffd84a;
+    --accent-soft: rgb(255 216 74 / 0.24);
+    --success: #58d6a0;
+    --success-soft: rgb(88 214 160 / 0.16);
+    --danger: #ff8078;
+    --danger-soft: rgb(255 128 120 / 0.16);
+  --danger-soft: rgb(255 128 120 / 0.16);
+    --masc: #a9b6ff;
+    --masc-soft: #262f6b;
+    --fem: #ff9ec4;
+    --fem-soft: rgb(255 158 196 / 0.16);
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+    --tabbar: rgb(22 28 70 / 0.96);
   }
 }
 
 @theme inline {
+  /* Notebook corners: a little tighter than Tailwind's defaults. */
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1rem;
   --color-paper: var(--paper);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -93,13 +105,16 @@
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
   --color-masc: var(--masc);
   --color-masc-soft: var(--masc-soft);
   --color-fem: var(--fem);
   --color-fem-soft: var(--fem-soft);
   --shadow-card: var(--shadow);
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-serif: 'Lora Variable', ui-serif, Georgia, serif;
+  /* Headings: Bricolage Grotesque. It has no Cyrillic, so Bulgarian falls back to Inter letter by letter. */
+  --font-serif: 'Bricolage Grotesque Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-hand: 'Caveat Variable', 'Segoe Print', 'Bradley Hand', cursive;
 }
 
 /* ───────────── Base ───────────── */
@@ -110,10 +125,10 @@ html {
 }
 body {
   @apply bg-paper font-sans text-ink antialiased;
-  /* Subtle paper grain: neutral grey texture, soft-light blended so it never shifts the colour. */
-  background-image: url('../assets/paper-grain.webp');
-  background-size: 256px;
-  background-blend-mode: soft-light;
+  /* Graph paper: 24 px squares that stay put while the page scrolls. */
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-attachment: fixed;
   font-feature-settings: 'cv11', 'ss01';
   overscroll-behavior-y: none;
 }
@@ -130,7 +145,7 @@ body {
   border-radius: 8px;
 }
 dialog::backdrop {
-  background: rgb(20 27 45 / 0.4);
+  background: rgb(22 32 74 / 0.45);
   backdrop-filter: blur(2px);
 }
 
@@ -173,36 +188,36 @@ dialog::backdrop {
    they sit right on the page. Dark mode: they sit on a warm cream card, like a painted page laid on the desk.
    The margin is padding on the picture itself: a % there is a share of the card's width, whatever surrounds it. */
 :root[data-theme='dark'] .art {
-  background: #f3ead8;
+  background: #f5f7fc;
   border-radius: 1.25rem;
 }
 :root[data-theme='dark'] .art img { padding: 7%; filter: brightness(0.97); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .art {
-    background: #f3ead8;
+    background: #f5f7fc;
     border-radius: 1.25rem;
   }
   :root:not([data-theme='light']) .art img { padding: 7%; filter: brightness(0.97); }
 }
 /* Text that sits on an illustration stays dark ink in both themes. */
-.on-art { color: #1f2a44; }
+.on-art { color: #16204a; }
 
 /* ───────────── Documents (Word files, slides, text) ───────────── */
 /* A document reads like a printed page in both themes: its own colours (a teacher's red, a yellow highlight)
    were chosen for paper, so the page stays paper. Dark mode gets the warm cream of the illustration cards. */
 .paper {
-  --doc-ink: #1f2a44;
-  --doc-soft: #5a6275;
-  --doc-line: #ddd2bc;
-  --doc-fill: #efe6d4;
-  --doc-link: #b2472f;
-  background: #fffdf8;
+  --doc-ink: #16204a;
+  --doc-soft: #58648f;
+  --doc-line: #c8d2ea;
+  --doc-fill: #eaeef8;
+  --doc-link: #2c42c8;
+  background: #ffffff;
   color: var(--doc-ink);
   color-scheme: light;
 }
-:root[data-theme='dark'] .paper { background: #f3ead8; --doc-fill: #e6dcc6; --doc-line: #d3c7ad; }
+:root[data-theme='dark'] .paper { background: #f5f7fc; --doc-fill: #e3e8f4; --doc-line: #c8d2ea; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .paper { background: #f3ead8; --doc-fill: #e6dcc6; --doc-line: #d3c7ad; }
+  :root:not([data-theme='light']) .paper { background: #f5f7fc; --doc-fill: #e3e8f4; --doc-line: #c8d2ea; }
 }
 .paper a { color: var(--doc-link); text-decoration: underline; text-underline-offset: 2px; }
 .paper :focus-visible { outline: 2px solid var(--doc-link); outline-offset: 2px; }
@@ -215,4 +230,11 @@ dialog::backdrop {
   .label {
     @apply mb-1.5 block text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-soft;
   }
+}
+
+/* ───────────── Notebook touches ───────────── */
+/* A highlighter stroke behind a word (the answer on a flashcard, a key word). */
+.hl {
+  background: linear-gradient(transparent 58%, var(--accent-soft) 58%, var(--accent-soft) 92%, transparent 92%);
+  padding: 0 0.15em;
 }

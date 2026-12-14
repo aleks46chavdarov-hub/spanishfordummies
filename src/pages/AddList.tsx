@@ -10,7 +10,7 @@ import { addEntries, deleteEntries, spanishWithArticle, typeLabels } from '../li
 import { createLesson, lessonDateLabel } from '../lib/lessons'
 import { CHATGPT_PROMPT, parseList, type ParsedItem } from '../lib/parseList'
 import { readWordFile, WORD_FILE_TYPES } from '../lib/fileImport'
-import { OcrError, readPhoto, type OcrProgress } from '../lib/ocr'
+import { OcrError, readPhotoMarked, type OcrProgress } from '../lib/ocr'
 import { addLessonPhotos } from '../lib/photos'
 import { fold } from '../lib/text'
 import { toast } from '../lib/toast'
@@ -24,9 +24,13 @@ export function AddList() {
   const [params] = useSearchParams()
   const fromPhoto = params.has('photo')
   // Settings → Import a file sends CSV / Excel / text files here, already read; a lesson photo comes to be scanned.
-  const handedOver = useLocation().state as { text?: string; note?: string; scanPhotoId?: string } | null
+  // Words and Grammar send a picked photo (scanBlob) or a file already read (text; `all` = every line when only the
+  // marked words are in `text`).
+  const handedOver = useLocation().state as { text?: string; note?: string; all?: string; scanPhotoId?: string; scanBlob?: Blob } | null
   const [text, setText] = useState(handedOver?.text ?? '')
   const [fileNote, setFileNote] = useState(handedOver?.note ?? '')
+  // Every line of the photo or file, when only the words marked in red or yellow were taken.
+  const [allLines, setAllLines] = useState<string | null>(handedOver?.all ?? null)
   // Where the words came from, kept with each word: the last way text was brought in wins.
   const [source, setSource] = useState<Entry['source']>(handedOver?.text ? 'import' : 'paste')
   const fileRef = useRef<HTMLInputElement>(null)
@@ -44,12 +48,13 @@ export function AddList() {
   const lessons = useLiveQuery(() => db.lessons.orderBy('date').reverse().limit(20).toArray(), [])
   const isDup = (i: ParsedItem) => !!existing?.has(fold(i.spanish))
 
-  const read = async (source = text) => {
+  /** `marked`: the learner marked these words in red or yellow, so every new one is ticked, translated or not. */
+  const read = async (source = text, marked = false) => {
     const parsed = parseList(source)
     // Pre-select words that are new and have a translation (asks the notebook now, so it's never out of date).
     const have = new Set((await db.entries.orderBy('spanishFolded').uniqueKeys()) as string[])
     setItems(parsed)
-    setChecked(new Set(parsed.filter((i) => !have.has(fold(i.spanish)) && (i.bg || i.en)).map((i) => i.key)))
+    setChecked(new Set(parsed.filter((i) => !have.has(fold(i.spanish)) && (marked || i.bg || i.en)).map((i) => i.key)))
     setEditing(null)
   }
 
@@ -71,6 +76,7 @@ export function AddList() {
       const r = await readWordFile(file)
       setText((old) => (old.trim() ? `${old.trimEnd()}\n${r.text}` : r.text))
       setFileNote(r.note)
+      setAllLines(r.all ?? null)
       setSource('import')
     } catch (e) {
       toast((e as Error).message)
@@ -84,20 +90,24 @@ export function AddList() {
     if (!file || scan) return
     setScan({ stage: 'loading', progress: 0 })
     try {
-      const found = await readPhoto(file, setScan)
-      if (!found) {
+      const { text: all, marked } = await readPhotoMarked(file, setScan)
+      if (!all) {
         toast('No text found. Try a sharper photo, closer to the page.')
         return
       }
+      // Words marked in red or yellow are the ones to learn: take those (every line stays one tap away).
+      const found = marked.length ? marked.join('\n') : all
       const lines = found.split('\n').length
       const merged = text.trim() ? `${text.trimEnd()}\n${found}` : found
-      const note = `Read ${lines} ${lines === 1 ? 'line' : 'lines'} from the photo. Check them: scanning can misread letters.`
+      const note = marked.length
+        ? `Found ${lines} ${lines === 1 ? 'word' : 'words'} marked in red or yellow. Check them: scanning can misread letters.`
+        : `Read ${lines} ${lines === 1 ? 'line' : 'lines'} from the photo. Check them: scanning can misread letters.`
       setText(merged)
       setFileNote(note)
+      setAllLines(marked.length ? (text.trim() ? `${text.trimEnd()}\n${all}` : all) : null)
       setSource('ocr')
       setScanned(keep ? file : null)
-      await read(merged) // straight to the check list; "Edit text" goes back to what was read
-      toast(note)
+      await read(merged, marked.length > 0) // straight to the check list; "Edit text" goes back to what was read
     } catch (e) {
       toast(
         e instanceof OcrError && e.kind === 'read'
@@ -113,10 +123,16 @@ export function AddList() {
 
   // A photo from a lesson ("Scan words"): start reading it right away.
   const autoScan = useRef(handedOver?.scanPhotoId)
+  const autoBlob = useRef(handedOver?.scanBlob)
   useEffect(() => {
     const id = autoScan.current
+    const blob = autoBlob.current
     autoScan.current = undefined
+    autoBlob.current = undefined
     if (id) void db.photos.get(id).then((p) => scanPhoto(p?.blob, false))
+    else if (blob) void scanPhoto(blob)
+    // A file read on the Words or Grammar page: straight to the check list.
+    else if (handedOver?.text && handedOver.all) void read(handedOver.text, true)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
   }, [])
 
@@ -209,8 +225,8 @@ export function AddList() {
             </p>
           )}
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-            Separate the parts with a dash, “|”, “=” or a tab. Spanish, Bulgarian and English can be in any order. A CSV,
-            Excel or text file works too.
+            Separate the parts with a dash, “|”, “=” or a tab. Spanish, Bulgarian and English can be in any order. A Word,
+            CSV, Excel or text file works too: from a Word file, the words marked in red or yellow come in.
           </p>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Button variant="secondary" onClick={() => void pasteFromClipboard()}>
@@ -219,7 +235,7 @@ export function AddList() {
             <Button variant="secondary" onClick={() => fileRef.current?.click()}>
               <FileUp className="size-5" aria-hidden="true" /> Open a file
             </Button>
-            <Button className="col-span-2" onClick={() => void read()} disabled={!text.trim()}>
+            <Button className="col-span-2" onClick={() => void read(text, !!allLines)} disabled={!text.trim()}>
               Next
             </Button>
           </div>
@@ -228,7 +244,7 @@ export function AddList() {
             type="file"
             accept={WORD_FILE_TYPES}
             className="hidden"
-            aria-label="Choose a CSV, Excel or text file"
+            aria-label="Choose a Word, CSV, Excel or text file"
             onChange={(e) => void openFile(e.target.files?.[0])}
           />
 
@@ -246,6 +262,24 @@ export function AddList() {
             </Card>
           ) : (
             <>
+              {fileNote && (
+                <div role="status" className="mt-2 rounded-xl bg-accent-soft px-3 py-2.5 text-sm font-medium text-ink">
+                  {fileNote}
+                  {allLines && (
+                    <button
+                      className="ml-1 font-semibold text-primary underline underline-offset-2"
+                      onClick={() => {
+                        setText(allLines)
+                        setAllLines(null)
+                        setFileNote('Every line is here now. Tick the words you want.')
+                        void read(allLines)
+                      }}
+                    >
+                      Use every line instead
+                    </button>
+                  )}
+                </div>
+              )}
               <div className="mt-2 flex items-center justify-between px-1 text-sm">
                 <span className="font-medium text-ink-soft">
                   {items.length} found · {chosen.length} selected

@@ -158,11 +158,13 @@ export function tableToLines(rows: Table): { text: string; header?: string[] } {
   }
 }
 
-export const WORD_FILE_TYPES = '.csv,.tsv,.txt,.xlsx,text/csv,text/plain,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+export const WORD_FILE_TYPES = '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.csv,.tsv,.txt,.xlsx,text/csv,text/plain,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 /** Reads a CSV, text or Excel file into lines for the Paste-a-list screen, with a short note about what was found. */
-export async function readWordFile(file: File): Promise<{ text: string; note: string }> {
+/** `all`: every line, when `text` holds only the words marked in red or yellow (Word files). */
+export async function readWordFile(file: File): Promise<{ text: string; note: string; all?: string }> {
   const name = file.name.toLowerCase()
+  if (name.endsWith('.docx')) return readDocxWords(file)
   let rows: Table
   if (name.endsWith('.xlsx')) {
     try {
@@ -180,4 +182,25 @@ export async function readWordFile(file: File): Promise<{ text: string; note: st
   const lines = text ? text.split('\n').length : 0
   const note = `Read ${lines} ${lines === 1 ? 'line' : 'lines'} from ${file.name}${header ? ` (columns: ${header.join(', ')})` : ''}.`
   return { text, note }
+}
+
+/** A Word file: the words marked in red or yellow, or every line when nothing is marked. */
+async function readDocxWords(file: File): Promise<{ text: string; note: string; all?: string }> {
+  const [{ readDocx, DocxError }, { markedInDocx }] = await Promise.all([import('./docx'), import('./marked')])
+  let doc
+  try {
+    doc = await readDocx(await file.arrayBuffer())
+  } catch (e) {
+    throw new Error(e instanceof DocxError ? e.message : 'Couldn’t open this Word file.')
+  }
+  const marked = markedInDocx(doc)
+  const lines = doc.text.split('\n').map((l) => l.trim()).filter((l) => /\p{L}/u.test(l))
+  if (marked.length) {
+    return {
+      all: lines.join('\n'),
+      text: marked.join('\n'),
+      note: `Found ${marked.length} ${marked.length === 1 ? 'word' : 'words'} marked in red or yellow in “${file.name}”.`,
+    }
+  }
+  return { text: lines.join('\n'), note: `Nothing is marked in red or yellow in “${file.name}”, so here is every line. Tick the words you want.` }
 }

@@ -23,6 +23,9 @@ const Lessons = named(() => import('./pages/Lessons'), 'Lessons')
 const FilePage = named(() => import('./pages/FilePage'), 'FilePage')
 const GrammarPage = named(() => import('./pages/GrammarPage'), 'GrammarPage')
 const SyncPage = named(() => import('./pages/Sync'), 'SyncPage')
+const Grammar = named(() => import('./pages/Grammar'), 'Grammar')
+const More = named(() => import('./pages/More'), 'More')
+const Phrases = named(() => import('./pages/Phrases'), 'Phrases')
 
 export default function App() {
   return (
@@ -48,7 +51,10 @@ export default function App() {
               <Route path="lessons" element={<Lessons />} />
               <Route path="lessons/:id" element={<LessonPage />} />
               <Route path="files/:id" element={<FilePage />} />
+              <Route path="grammar" element={<Grammar />} />
               <Route path="grammar/:id" element={<GrammarPage />} />
+              <Route path="more" element={<More />} />
+              <Route path="phrases" element={<Phrases />} />
               <Route path="*" element={<Today />} />
             </Route>
           </Routes>

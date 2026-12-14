@@ -5,6 +5,7 @@
  */
 import type { Worker } from 'tesseract.js'
 import { scaled } from './images'
+import { markedItems, pixelMark, unique, type Segment } from './marked'
 import { SEP } from './parseList'
 
 export interface OcrProgress {
@@ -75,7 +76,7 @@ async function prepare(file: Blob): Promise<HTMLCanvasElement | Blob> {
 
 // Latin letters the reader sometimes gives for Bulgarian ones in print (си → cu, по → no, кyче → куче).
 const toCyrillic: Record<string, string> = {
-  a: 'а', c: 'с', e: 'е', o: 'о', p: 'р', x: 'х', y: 'у', k: 'к', u: 'и', n: 'п', r: 'г',
+  a: 'а', c: 'с', e: 'е', o: 'о', p: 'р', x: 'х', y: 'у', k: 'к', u: 'и', n: 'п', r: 'г', m: 'м',
   A: 'А', B: 'В', C: 'С', E: 'Е', H: 'Н', K: 'К', M: 'М', O: 'О', P: 'Р', T: 'Т', X: 'Х', Y: 'У',
 }
 const count = (s: string, re: RegExp) => s.match(re)?.length ?? 0
@@ -114,17 +115,43 @@ export function cleanOcrText(text: string): string {
     .join('\n')
 }
 
-/** Reads the text in a photo. `onProgress` reports getting ready (downloading the first time) and reading. */
-export async function readPhoto(file: Blob, onProgress?: (p: OcrProgress) => void): Promise<string> {
+/**
+ * Reads the text in a photo (`onProgress` reports getting ready, downloading the first time, and reading), and finds the words marked with a yellow highlighter or written in red:
+ * those are the words to learn. `marked` keeps a whole line when it is already a pair (la casa - къща).
+ */
+export async function readPhotoMarked(file: Blob, onProgress?: (p: OcrProgress) => void): Promise<{ text: string; marked: string[] }> {
   listener = onProgress
   try {
-    const image = prepare(file)
+    const image = await prepare(file)
     const w = await getWorker().catch((e: unknown) => {
       throw new OcrError('load', e)
     })
     try {
-      const { data } = await w.recognize(await image)
-      return cleanOcrText(data.text)
+      const { data } = await w.recognize(image, {}, { text: true, blocks: true })
+      const ctx = image instanceof HTMLCanvasElement ? image.getContext('2d', { willReadFrequently: true }) : null
+      const marked: string[] = []
+      if (ctx) {
+        for (const block of data.blocks ?? []) {
+          for (const para of block.paragraphs) {
+            for (const line of para.lines) {
+              const segs: Segment[] = []
+              line.words.forEach((word, i) => {
+                const { x0, y0, x1, y1 } = word.bbox
+                const wpx = Math.max(1, x1 - x0)
+                const hpx = Math.max(1, y1 - y0)
+                const mark = word.confidence > 30 ? pixelMark(ctx.getImageData(x0, y0, wpx, hpx).data) : undefined
+                if (i) segs.push({ text: ' ', marked: false })
+                segs.push({ text: word.text, marked: !!mark })
+              })
+              for (const item of markedItems(segs)) {
+                const clean = cleanOcrText(item)
+                if (clean) marked.push(clean)
+              }
+            }
+          }
+        }
+      }
+      return { text: cleanOcrText(data.text), marked: unique(marked) }
     } catch (e) {
       throw new OcrError('read', e)
     }

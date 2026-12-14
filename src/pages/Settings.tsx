@@ -69,7 +69,7 @@ export function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" subtitle="Ajustes" />
+      <PageHeader title="Settings" hand="Ajustes" />
 
       <SectionTitle>Phone & computer</SectionTitle>
       <Link to="/sync" className="block rounded-3xl transition hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-primary">

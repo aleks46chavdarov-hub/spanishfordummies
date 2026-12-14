@@ -71,7 +71,7 @@ export function Progress() {
 
   return (
     <>
-      <PageHeader title="Progress" subtitle="Tu progreso" action={<Art name="onboardingProgress" className="-mb-2 w-20 shrink-0 md:w-24" />} />
+      <PageHeader title="Progress" hand="Tu progreso" action={<Art name="onboardingProgress" className="-mb-2 w-20 shrink-0 md:w-24" />} />
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat value={entries?.length} label="Words" to="/notebook" />
@@ -439,7 +439,7 @@ function TrickyWords({
                         {(studyLang === 'bg' ? e.bg : e.en) ?? e.bg ?? e.en}
                       </span>
                     </span>
-                    <span className="shrink-0 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-danger">
+                    <span className="shrink-0 rounded-full bg-danger-soft px-2.5 py-1 text-xs font-semibold text-danger">
                       forgot {times}×
                     </span>
                   </button>

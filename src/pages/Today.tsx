@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { CalendarDays, ChevronRight, GraduationCap, HardDriveDownload, Loader2, Settings, Share } from 'lucide-react'
+import { ChevronRight, Ellipsis, HardDriveDownload, Loader2, NotebookPen, Share } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import type { ArtName } from '../assets/art'
@@ -11,6 +11,7 @@ import { Button, Card, PageHeader, SectionTitle } from '../components/ui'
 import { WordRow } from '../components/WordRow'
 import { greeting, spanishLongDate } from '../lib/dates'
 import { db } from '../lib/db'
+import { statusByEntry } from '../lib/progress'
 import { createLesson, lessonDateLabel } from '../lib/lessons'
 import { useOnline } from '../lib/online'
 import { useQueueStats } from '../lib/useReview'
@@ -39,15 +40,13 @@ export function Today() {
   return (
     <>
       <PageHeader
+        hand={`¡${greeting()}!`}
+        title="Today"
         subtitle={spanishLongDate()}
-        title={`${greeting()} 👋`}
         tools={
           <div className="flex md:hidden">
-            <Link to="/progress" aria-label="Progress and calendar" className="grid size-11 place-items-center rounded-full text-ink-soft hover:bg-surface-2">
-              <CalendarDays className="size-6" strokeWidth={1.8} />
-            </Link>
-            <Link to="/settings" aria-label="Settings" className="grid size-11 place-items-center rounded-full text-ink-soft hover:bg-surface-2">
-              <Settings className="size-6" strokeWidth={1.8} />
+            <Link to="/more" aria-label="More: review options, phone & computer, settings" className="grid size-11 place-items-center rounded-full text-ink-soft hover:bg-surface-2">
+              <Ellipsis className="size-6" strokeWidth={1.8} />
             </Link>
           </div>
         }
@@ -67,16 +66,15 @@ export function Today() {
       )}
 
       {loading ? (
-        <div className="mt-4 h-56 animate-pulse rounded-3xl bg-surface-2" aria-hidden="true" />
+        <div className="h-64 animate-pulse rounded-3xl bg-surface-2" aria-hidden="true" />
       ) : (
-        <Card className="mt-4">
+        <Card>
           <div className="flex items-start gap-3">
-            <div className="min-w-0 flex-1 pt-1">
+            <div className="min-w-0 flex-1">
               {count && ready > 0 ? (
                 <>
-                  <h2 className="font-serif text-xl font-semibold">
-                    {ready} {ready === 1 ? 'card' : 'cards'} ready
-                  </h2>
+                  <div className="font-serif text-[56px] font-bold leading-none tracking-tight tabular-nums">{ready}</div>
+                  <h2 className="mt-1.5 text-[17px] font-semibold">{ready === 1 ? 'card' : 'cards'} ready</h2>
                   <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
                     {stats!.due > 0 && `${stats!.due} to review`}
                     {stats!.due > 0 && stats!.fresh > 0 && ' · '}
@@ -85,16 +83,13 @@ export function Today() {
                 </>
               ) : count ? (
                 <>
-                  <h2 className="font-serif text-xl font-semibold">
-                    {count} {count === 1 ? 'word' : 'words'} in your notebook
-                  </h2>
-                  <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
-                    All caught up for now. ¡Muy bien! Add the words from your next lesson.
-                  </p>
+                  <div className="font-serif text-[56px] font-bold leading-none tracking-tight">0</div>
+                  <h2 className="mt-1.5 text-[17px] font-semibold">cards ready</h2>
+                  <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">All caught up. ¡Muy bien! Add the words from your next lesson.</p>
                 </>
               ) : (
                 <>
-                  <h2 className="font-serif text-xl font-semibold">Start your notebook</h2>
+                  <h2 className="font-serif text-2xl font-bold">Start your notebook</h2>
                   <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
                     Add your first word, or import your starter pack with everything from your notes.
                   </p>
@@ -105,12 +100,9 @@ export function Today() {
           </div>
           <div className="mt-5 flex flex-col gap-2">
             {count && ready > 0 ? (
-              <>
-                <Button onClick={() => navigate('/review/session')}>Start review</Button>
-                <Button variant="secondary" onClick={() => openEntry()}>
-                  Add a word
-                </Button>
-              </>
+              <Button className="min-h-13 text-[17px]" onClick={() => navigate('/review/session')}>
+                Start review
+              </Button>
             ) : (
               <Button onClick={() => openEntry()}>Add a word</Button>
             )}
@@ -120,8 +112,15 @@ export function Today() {
               </Link>
             )}
           </div>
+          {!!count && (
+            <Link to="/review" className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-primary">
+              Review options and before-class recap <ChevronRight className="size-4" aria-hidden="true" />
+            </Link>
+          )}
         </Card>
       )}
+
+      {!!count && <TodayStats words={count} />}
 
       <BackupNudge />
 
@@ -153,7 +152,7 @@ export function Today() {
       <SectionTitle
         action={
           <Link to="/lessons" className="text-sm font-semibold text-primary">
-            All lessons
+            All notes
           </Link>
         }
       >
@@ -164,7 +163,7 @@ export function Today() {
       ) : lastLesson ? (
         <Link to={`/lessons/${lastLesson.id}`} className="block">
           <Card className="flex items-center gap-4 py-4 transition hover:bg-surface-2">
-            <GraduationCap className="size-6 shrink-0 text-primary" strokeWidth={1.8} aria-hidden="true" />
+            <NotebookPen className="size-6 shrink-0 text-primary" strokeWidth={1.8} aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <div className="text-sm text-ink-soft">{lessonDateLabel(lastLesson.date)}</div>
               <div className="truncate font-semibold">{lastLesson.title}</div>
@@ -174,7 +173,7 @@ export function Today() {
         </Link>
       ) : (
         <Card className="flex items-center gap-4 py-4">
-          <GraduationCap className="size-6 shrink-0 text-ink-soft" strokeWidth={1.6} aria-hidden="true" />
+          <NotebookPen className="size-6 shrink-0 text-ink-soft" strokeWidth={1.6} aria-hidden="true" />
           <p className="flex-1 text-[15px] text-ink-soft">Log a lesson to keep notes and words together.</p>
           <Button variant="secondary" className="px-4" onClick={async () => navigate(`/lessons/${await createLesson()}`)}>
             Log
@@ -182,6 +181,29 @@ export function Today() {
         </Card>
       )}
     </>
+  )
+}
+
+/** Three small numbers under the main card: words, known words and today's reviews (no streaks, no guilt). */
+function TodayStats({ words }: { words: number }) {
+  const known = useLiveQuery(() => db.cards.toArray().then((c) => [...statusByEntry(c).values()].filter((s) => s === 'known').length), [])
+  const reviewed = useLiveQuery(() => {
+    const start = new Date()
+    start.setHours(0, 0, 0, 0)
+    return db.reviewLogs.where('reviewedAt').aboveOrEqual(start.getTime()).count()
+  }, [])
+  const stat = (value: number | undefined, label: string, to: string) => (
+    <Link to={to} className="rounded-2xl border border-line bg-surface px-3.5 py-3 transition hover:bg-surface-2">
+      <b className="block font-serif text-[26px] font-bold leading-tight tabular-nums">{value ?? '–'}</b>
+      <span className="block text-[13px] leading-tight text-ink-soft">{label}</span>
+    </Link>
+  )
+  return (
+    <div className="mt-3 grid grid-cols-3 gap-2.5">
+      {stat(words, words === 1 ? 'word saved' : 'words saved', '/notebook')}
+      {stat(known, 'known well', '/notebook?status=known')}
+      {stat(reviewed, 'reviews today', '/progress')}
+    </div>
   )
 }
 

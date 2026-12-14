@@ -266,7 +266,7 @@ function QuestionView({ q, lang, onDone }: { q: Question; lang: StudyLang; onDon
               : isAnswer
                 ? 'border-success bg-success-soft text-success'
                 : picked
-                  ? 'border-danger bg-primary-soft text-danger'
+                  ? 'border-danger bg-danger-soft text-danger'
                   : 'border-line bg-surface opacity-50'
             return (
               <button
@@ -501,7 +501,7 @@ function MatchRound({ pairs, onMistake, onDone }: { pairs: Pair[]; onMistake: ()
           isDone
             ? 'border-success bg-success-soft text-success opacity-70'
             : isWrong
-              ? 'border-danger bg-primary-soft text-danger'
+              ? 'border-danger bg-danger-soft text-danger'
               : isPicked
                 ? 'border-primary bg-primary-soft ring-2 ring-primary'
                 : 'border-line bg-surface hover:bg-surface-2'

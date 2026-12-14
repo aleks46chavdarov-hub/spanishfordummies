@@ -90,7 +90,14 @@
 - [x] Computer: welcome tour offers the iPhone's notebook; Today tip until the first one arrives; sidebar link
 - [x] Checked with two browsers (iPhone + Mac): all of it across, then an edit, a deletion and a new word back
 - [x] More pictures (Notebook, Review, Lessons, grammar sheets, Add menu)
-- [ ] The 7 pictures that didn't arrive (the owner made 20, 13 came)
+- [x] ~~The 7 pictures that didn't arrive~~ (dropped by the owner, 2026-12-14)
 - [ ] If sending by hand gets tedious: automatic sync (needs an account or a key; ask the owner)
 - [ ] Next tense(s) in the verb trainer when the owner says what the course does next
 
+## New look (the owner's request, 2026-12-14): "Mi Cuaderno"
+- [x] Graph-paper notebook look, ink blue and highlighter yellow, new fonts
+- [x] Tabs Today · Words · Grammar · Notes · Progress, floating +, More
+- [x] Photo or file on Words and Grammar; words marked in red or yellow go to Words
+- [x] Grammar photos saved as grammar sheets
+- [x] Useful phrases
+- [ ] Try marked-word scanning on the owner's real notes and tune the colour thresholds

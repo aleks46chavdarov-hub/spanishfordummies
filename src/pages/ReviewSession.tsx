@@ -31,7 +31,7 @@ import { fold } from '../lib/text'
 const langName: Record<StudyLang, string> = { bg: 'Bulgarian', en: 'English' }
 
 const gradeStyle: Record<GradeValue, string> = {
-  1: 'bg-primary-soft text-danger',
+  1: 'bg-danger-soft text-danger',
   2: 'bg-accent-soft text-ink',
   3: 'bg-success-soft text-success',
   4: 'bg-masc-soft text-masc',
@@ -333,8 +333,8 @@ function CardView({
         {revealed && (
           <div className="animate-flip border-t border-dashed border-line pt-5 text-center">
             {check && <Verdict check={check} />}
-            <p lang={s.answerLang} className="text-balance font-serif text-[28px] font-semibold leading-tight text-primary">
-              {s.answer}
+            <p lang={s.answerLang} className="text-balance font-serif text-[28px] font-semibold leading-tight text-ink">
+              <span className="hl">{s.answer}</span>
             </p>
             {toEs && canSpeak && <SpeakButton text={spokenForm(e)} />}
             {e[otherLang] && (
@@ -424,7 +424,7 @@ function CardView({
                 : right
                   ? 'border-success bg-success-soft text-success'
                   : o === picked
-                    ? 'border-danger bg-primary-soft text-danger'
+                    ? 'border-danger bg-danger-soft text-danger'
                     : 'border-line bg-surface text-ink-soft'
               return (
                 <button

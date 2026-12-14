@@ -67,7 +67,7 @@ export function SyncPage() {
   )
   return (
     <>
-      <PageHeader title="Phone & computer" subtitle="Tus dispositivos" action={<Art name="offline" className="-mb-2 w-20 shrink-0 md:w-24" />} />
+      <PageHeader title="Phone & computer" hand="Tus dispositivos" action={<Art name="offline" className="-mb-2 w-20 shrink-0 md:w-24" />} />
       <p className="px-1 text-[15px] leading-relaxed text-ink-soft">
         One notebook on your iPhone and your computer. Send it from the device you used last, then get it on the other one.
       </p>

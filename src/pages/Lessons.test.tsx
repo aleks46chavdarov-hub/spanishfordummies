@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { todayIso } from '../lib/lessons'
+import { Grammar } from './Grammar'
 import { Lessons } from './Lessons'
 
 // The page draws real database queries: a query the database can't answer (say, sorting by a field it doesn't index)
@@ -20,21 +21,16 @@ beforeEach(async () => {
 // Vitest runs without globals, so Testing Library doesn't tidy up by itself.
 afterEach(cleanup)
 
-const show = () =>
-  render(
-    <MemoryRouter initialEntries={['/lessons']}>
-      <Lessons />
-    </MemoryRouter>,
-  )
+const show = (page = <Lessons />) => render(<MemoryRouter initialEntries={['/lessons']}>{page}</MemoryRouter>)
 
-describe('Lessons page', () => {
+describe('Notes page (lessons) and Grammar page', () => {
   it('invites you to log your first lesson when there is nothing yet', async () => {
     show()
     expect(await screen.findByText('Your lessons live here')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Log your first lesson' })).toBeInTheDocument()
   })
 
-  it('shows the lesson you are studying now, your grammar and every lesson', async () => {
+  it('shows the lesson you are studying now and every lesson; the Grammar tab has the scores, sheets and files', async () => {
     const now = Date.now()
     await db.lessons.bulkAdd([
       { id: 'l1', date: '2026-11-03', title: 'Clase 1 · Saludos', notes: '', photoIds: [], createdAt: now - 1000 },
@@ -75,20 +71,23 @@ describe('Lessons page', () => {
     expect(screen.getByRole('link', { name: /This lesson’s verbs \(1\)/ })).toHaveAttribute('href', '/practice/verbs?lesson=l2')
     expect(screen.getByRole('link', { name: '2 photos from this lesson' })).toBeInTheDocument()
 
-    // Where you're at: the practice score
-    expect(screen.getByText('Regular verbs')).toBeInTheDocument()
-    expect(screen.getByText('1/2')).toBeInTheDocument()
-
-    // Grammar: the sheet, and both files (one from the lesson, one from the library)
-    const grammar = within(document.getElementById('grammar')!)
-    expect(grammar.getByText('Ser y estar')).toBeInTheDocument()
-    expect(grammar.getByText('Tema 5 - Ser y estar')).toBeInTheDocument()
-    expect(grammar.getByText('PowerPoint · Library')).toBeInTheDocument()
-
     // All lessons, newest first
     const all = within(document.getElementById('all-lessons')!)
     const titles = all.getAllByRole('link').map((a) => a.textContent)
     expect(titles[0]).toContain('Clase 13')
     expect(titles[1]).toContain('Clase 1 · Saludos')
+    // Grammar lives on its own tab now
+    expect(document.getElementById('grammar')).toBeNull()
+
+    cleanup()
+    show(<Grammar />)
+    // The practice score
+    expect(await screen.findByText('Regular verbs')).toBeInTheDocument()
+    expect(screen.getByText('1/2')).toBeInTheDocument()
+    // The sheet, and both files (one from the lesson, one from the library)
+    const grammar = within(await screen.findByRole('region', { name: 'Sheets and files' }))
+    expect(grammar.getByText('Ser y estar')).toBeInTheDocument()
+    expect(grammar.getByText('Tema 5 - Ser y estar')).toBeInTheDocument()
+    expect(grammar.getByText('PowerPoint · Library')).toBeInTheDocument()
   })
 })

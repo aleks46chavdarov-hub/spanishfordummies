@@ -118,7 +118,7 @@ export function Welcome() {
             {last ? (
               <>
                 {error && (
-                  <p role="alert" className="mb-2 rounded-xl bg-primary-soft px-3 py-2.5 text-sm font-medium text-danger">
+                  <p role="alert" className="mb-2 rounded-xl bg-danger-soft px-3 py-2.5 text-sm font-medium text-danger">
                     {error}
                   </p>
                 )}

@@ -85,7 +85,7 @@ function FileView({ file }: { file: LessonFile }) {
   const titleRef = useRef<HTMLTextAreaElement>(null)
 
   const lesson = lessons?.find((l) => l.id === file.lessonId)
-  const back = from ?? (lesson ? `/lessons/${lesson.id}` : '/lessons#grammar')
+  const back = from ?? (lesson ? `/lessons/${lesson.id}` : '/grammar')
   const backLabel = back.startsWith('/lessons/') ? 'Lesson' : 'Lessons'
   const added = new Date(file.createdAt)
 

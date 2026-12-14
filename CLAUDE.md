@@ -124,7 +124,8 @@ Social features, leaderboards, streaks, paid AI, native App Store app.
 | Quality | oxlint, `tsc -b`, axe checks |
 
 Fonts (self-hosted through `@fontsource`, work offline, **must include Cyrillic** for Bulgarian):
-**Lora** (headings, warm serif) + **Inter** (UI/body).
+**Bricolage Grotesque** (headings; no Cyrillic, so Bulgarian falls back to Inter), **Inter** (UI/body) and **Caveat**
+(handwritten lines such as "¡Buenos días!").
 
 ---
 
@@ -164,14 +165,17 @@ Settings { studyLang: 'en'|'bg', direction, targetRetention: 0.9, dailyNewLimit,
 
 ## 6. UX / UI standards
 
-**Identity:** a warm "Spanish paper notebook": cream paper, ink navy, terracotta (Spanish roof tiles) and saffron (paella, sun).
-Palette: Paper `#F7F1E5`, Ink `#1F2A44`, Terracotta `#C8553D` (primary), Saffron `#E9A23B`, Olive `#6B8F4E` (success),
-Brick `#A23B2A` (error). Dark mode: deep ink background, warm cream text. All text meets AA contrast
-(use the darker terracotta `#B2472F` for text on cream when needed).
+**Identity (2026-12-14, the owner's "Mi Cuaderno" design):** a school notebook (cuaderno de cuadrícula): graph-paper page
+(24 px squares), ink-blue type and buttons, highlighter-yellow marks (active tab, chips, the answer on a flashcard).
+Palette: Paper `#F5F7FC`, Grid `#DCE4F4`, Ink `#16204A`, Ink blue `#2C42C8` (primary), Highlighter `#FFD84A`,
+Green `#1B8657` (success), Red `#B42B26` (error). Dark mode: deep navy page `#0E1230`, light text, `#8496FF` primary.
+All text meets AA contrast. Tokens live in `src/styles/index.css`.
 
-**Navigation (iPhone):** bottom tab bar `Today · Notebook · (+) · Review · Lessons` (Progress opens from Today's calendar icon
-and the Lessons page). The central **+** opens the Add sheet
-(Type · Paste list · Photo). Desktop: left sidebar with the same areas, plus shortcuts (`N` new, `/` search, `Space` flip, `1–4` rate).
+**Navigation (iPhone):** bottom tab bar `Today · Words · Grammar · Notes · Progress` (Notes = the lessons page, `/lessons`).
+A floating round **+** above the tab bar opens the Add sheet (Type · Paste list · Photo). Review starts from Today's main card;
+Review options, Useful phrases, Phone & computer and Settings are under **More** (… on Today).
+Words and Grammar each have "Photo or file": words marked in red or yellow come in first (`src/lib/marked.ts`);
+a grammar photo becomes a grammar sheet (tag `mine`, deletable) and the photo is kept in the library. Desktop: left sidebar with the same areas, plus shortcuts (`N` new, `/` search, `Space` flip, `1–4` rate).
 
 **iPhone specifics (must-do):**
 - `viewport-fit=cover` and safe-area padding (`env(safe-area-inset-*)`) around the notch and home indicator.

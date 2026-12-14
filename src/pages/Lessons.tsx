@@ -1,13 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookMarked, CalendarDays, ChevronRight, FileUp, GraduationCap, Plus, Search, Target, X } from 'lucide-react'
+import { BookMarked, CalendarDays, ChevronRight, GraduationCap, Plus, Search, Target, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Art } from '../components/Art'
-import { buttonClass } from '../components/button-class'
 import { EmptyState } from '../components/EmptyState'
 import { LessonActions } from '../components/LessonActions'
-import { FileIcon, FileRow } from '../components/LessonFiles'
-import { useAddFiles } from '../components/useAddFiles'
+import { FileIcon } from '../components/LessonFiles'
 import { Button, Card, PageHeader, SectionTitle } from '../components/ui'
 import { capFirst } from '../lib/dates'
 import { db, type Lesson, type LessonFile, type Photo } from '../lib/db'
@@ -16,12 +14,9 @@ import { createLesson, lessonAgo, lessonDateLabel, todayIso } from '../lib/lesso
 import { searchMaterial, type Hit } from '../lib/material'
 import { thumbUrl } from '../lib/photos'
 import { usePrefs } from '../lib/prefs'
-import { ALL_TOPICS, skillScores, skillWord, type Skill } from '../lib/practiceLog'
 import { masteryByLesson, statusByEntry, type Mastery } from '../lib/progress'
 import { practiceForText, type PracticeLink } from '../lib/sheetPractice'
 
-/** Files that belong in the grammar library even when they came with a lesson. */
-const DOC_KINDS = new Set(['word', 'pdf', 'slides', 'sheet', 'text'])
 const pct = (x: number) => `${Math.round(x * 100)}%`
 const byDate = (a: Lesson, b: Lesson) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
@@ -38,7 +33,6 @@ export function Lessons() {
   const photos = useLiveQuery(() => db.photos.toArray().then((p) => p.sort((a, b) => a.createdAt - b.createdAt)), [])
   const files = useLiveQuery(() => db.files.orderBy('createdAt').reverse().toArray(), [])
   const sheets = useLiveQuery(() => db.grammarSheets.orderBy('order').toArray(), [])
-  const logs = useLiveQuery(() => db.practiceLogs.toArray(), [])
   const [query, setQuery] = useState('')
 
   const status = useMemo(() => statusByEntry(cards ?? []), [cards])
@@ -48,7 +42,7 @@ export function Lessons() {
   const wordsBy = useMemo(() => groupBy(entries?.filter((e) => !e.archived), (e) => e.lessonId), [entries])
 
   const loaded = lessons !== undefined && sheets !== undefined && files !== undefined
-  // /lessons#grammar (from a grammar sheet's back link) opens at the grammar library.
+  // /lessons#all-lessons opens at that section.
   useEffect(() => {
     if (loaded && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
   }, [loaded, hash])
@@ -62,7 +56,7 @@ export function Lessons() {
   if (!loaded) {
     return (
       <>
-        <PageHeader title="Lessons" subtitle="Tus clases" />
+        <PageHeader title="Notes" hand="Tus clases" />
         <div className="mt-4 space-y-3" aria-hidden="true">
           <div className="h-12 animate-pulse rounded-2xl bg-surface-2" />
           <div className="h-72 animate-pulse rounded-3xl bg-surface-2" />
@@ -79,8 +73,8 @@ export function Lessons() {
   return (
     <>
       <PageHeader
-        title="Lessons"
-        subtitle="Tus clases"
+        title="Notes"
+        hand="Tus clases"
         action={
           lessons.length > 0 && (
             <div className="flex shrink-0 items-end gap-2">
@@ -164,10 +158,7 @@ export function Lessons() {
                 known={[...status.values()].filter((s) => s === 'known').length}
                 words={entries?.filter((e) => !e.archived).length}
                 lessons={lessons.length}
-                skills={logs && skillScores(logs)}
               />
-
-              <GrammarLibrary sheets={sheets} files={files.filter((f) => !f.lessonId || !lessonTitles.has(f.lessonId) || DOC_KINDS.has(f.kind))} lessonTitles={lessonTitles} />
 
               {lessons.length > 0 && (
                 <AllLessons lessons={lessons} mastery={mastery} photosBy={photosBy} filesBy={filesBy} wordsBy={wordsBy} onNew={() => void newLesson()} />
@@ -238,7 +229,7 @@ function NowStudying({
         <Link to={`/lessons/${lesson.id}`} className="block px-5 pb-4 pt-5 transition hover:bg-surface-2/60">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-ink-soft">
             {lessonDateLabel(lesson.date)}
-            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${isToday ? 'bg-primary-soft text-danger' : 'bg-surface-2 text-ink-soft'}`}>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${isToday ? 'bg-accent-soft text-ink' : 'bg-surface-2 text-ink-soft'}`}>
               {lessonAgo(lesson.date)}
             </span>
           </span>
@@ -308,12 +299,8 @@ function NowStudying({
   )
 }
 
-function WhereYouAre({ courseLevel, known, words, lessons, skills }: { courseLevel: string; known: number; words?: number; lessons: number; skills?: Skill[] }) {
-  const [all, setAll] = useState(false)
+function WhereYouAre({ courseLevel, known, words, lessons }: { courseLevel: string; known: number; words?: number; lessons: number }) {
   const [band, half] = courseLevel.split('.')
-  const tried = new Set(skills?.map((s) => s.topic))
-  const untried = ALL_TOPICS.filter((t) => !tried.has(t)).length
-  const shown = all ? (skills ?? []) : (skills ?? []).slice(0, 5)
   return (
     <>
       <SectionTitle
@@ -326,7 +313,7 @@ function WhereYouAre({ courseLevel, known, words, lessons, skills }: { courseLev
         Where you're at
       </SectionTitle>
       <Card className="p-0">
-        <div className="grid grid-cols-3 divide-x divide-line border-b border-line text-center">
+        <div className="grid grid-cols-3 divide-x divide-line text-center">
           <Link to="/progress" className="px-2 py-4 transition hover:bg-surface-2">
             <span className="block font-serif text-2xl font-semibold">{band}</span>
             <span className="block text-xs text-ink-soft">{half === '1' ? 'first half' : 'second half'}</span>
@@ -347,157 +334,8 @@ function WhereYouAre({ courseLevel, known, words, lessons, skills }: { courseLev
           </button>
         </div>
 
-        <div className="px-5 py-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-soft">Grammar practice</h3>
-          {skills === undefined ? (
-            <div className="mt-3 h-16 animate-pulse rounded-2xl bg-surface-2" aria-hidden="true" />
-          ) : skills.length === 0 ? (
-            <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-              Do a few exercises and your scores show up here: which grammar is solid and which needs a little more practice.
-            </p>
-          ) : (
-            <ul className="mt-1 divide-y divide-line">
-              {shown.map((s) => (
-                <li key={s.topic}>
-                  <Link to={s.to} className="flex min-h-16 items-center gap-3 py-2.5">
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline justify-between gap-3">
-                        <span className="truncate font-semibold">{s.label}</span>
-                        <span className="shrink-0 text-sm tabular-nums text-ink-soft">
-                          {s.right}/{s.total}
-                        </span>
-                      </span>
-                      <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-                        <span
-                          className={`block h-full rounded-full ${s.pct >= 0.9 ? 'bg-success' : s.pct >= 0.7 ? 'bg-accent' : 'bg-primary'}`}
-                          style={{ width: pct(Math.max(s.pct, 0.03)) }}
-                        />
-                      </span>
-                      <span className="mt-1 block text-xs text-ink-soft">{skillWord(s)}</span>
-                    </span>
-                    <span className="shrink-0 text-sm font-semibold text-primary">Practise</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-          {skills && skills.length > 5 && (
-            <button onClick={() => setAll(!all)} className="min-h-11 text-sm font-semibold text-primary">
-              {all ? 'Show fewer' : `Show all ${skills.length}`}
-            </button>
-          )}
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link to="/practice/exercises?kind=mixed" className={buttonClass('secondary', 'px-4 text-sm')}>
-              <Target className="size-4 text-primary" aria-hidden="true" /> Quick self-check
-            </Link>
-            {skills && untried > 0 && <span className="text-sm text-ink-soft">{plural(untried, 'topic')} not tried yet</span>}
-          </div>
-        </div>
       </Card>
     </>
-  )
-}
-
-function GrammarLibrary({ sheets, files, lessonTitles }: { sheets: { id: string; title: string; subtitle?: string }[]; files: LessonFile[]; lessonTitles: Map<string, string> }) {
-  const navigate = useNavigate()
-  const [allSheets, setAllSheets] = useState(false)
-  const [allFiles, setAllFiles] = useState(false)
-  const { pick, input, busy } = useAddFiles(undefined, (r) => {
-    if (r.files.length === 1) navigate(`/files/${r.files[0].id}`, { state: { from: '/lessons#grammar' } })
-  })
-  const shownSheets = allSheets ? sheets : sheets.slice(0, 6)
-  const shownFiles = allFiles ? files : files.slice(0, 5)
-
-  return (
-    <section id="grammar" className="scroll-mt-4" aria-labelledby="grammar-title">
-      <SectionTitle
-        action={
-          <button onClick={pick} disabled={busy} className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-primary">
-            <FileUp className="size-4" aria-hidden="true" /> {busy ? 'Saving…' : 'Add a file'}
-          </button>
-        }
-      >
-        <span id="grammar-title">Grammar</span>
-      </SectionTitle>
-
-      {sheets.length > 0 && (
-        <Card className="overflow-hidden p-0">
-          <div className="flex items-center gap-3 border-b border-line py-3 pl-5 pr-3">
-            <span className="min-w-0 flex-1">
-              <span className="block font-serif text-lg font-semibold leading-snug">Your grammar sheets</span>
-              <span className="mt-0.5 block text-sm leading-snug text-ink-soft">Rules, tables and traps from your notes, each with practice.</span>
-            </span>
-            <Art name="grammar" className="w-28 shrink-0 sm:w-36" />
-          </div>
-          <ul className="divide-y divide-line">
-            {shownSheets.map((s, i) => (
-              <li key={s.id}>
-                <Link to={`/grammar/${s.id}`} className="flex min-h-16 items-center gap-3 px-5 py-3 transition hover:bg-surface-2">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft font-serif text-lg font-semibold">{i + 1}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold leading-snug">{s.title}</span>
-                    {s.subtitle && <span className="block truncate text-sm text-ink-soft">{s.subtitle}</span>}
-                  </span>
-                  <ChevronRight className="size-5 shrink-0 text-ink-soft" aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {sheets.length > 6 && (
-            <button onClick={() => setAllSheets(!allSheets)} className="flex min-h-12 w-full items-center justify-center border-t border-line text-sm font-semibold text-primary hover:bg-surface-2">
-              {allSheets ? 'Show fewer' : `Show all ${sheets.length} sheets`}
-            </button>
-          )}
-        </Card>
-      )}
-
-      {files.length > 0 && (
-        <Card className={`overflow-hidden p-0 ${sheets.length ? 'mt-3' : ''}`}>
-          <h3 className="px-5 pt-4 text-xs font-semibold uppercase tracking-wider text-ink-soft">Your files</h3>
-          <ul className="divide-y divide-line">
-            {shownFiles.map((f) => (
-              <li key={f.id}>
-                <FileRow f={f} from="/lessons#grammar" sub={`${kindLabels[f.kind]} · ${(f.lessonId && lessonTitles.get(f.lessonId)) || 'Library'}`} />
-              </li>
-            ))}
-          </ul>
-          {files.length > 5 && (
-            <button onClick={() => setAllFiles(!allFiles)} className="flex min-h-12 w-full items-center justify-center border-t border-line text-sm font-semibold text-primary hover:bg-surface-2">
-              {allFiles ? 'Show fewer' : `Show all ${files.length} files`}
-            </button>
-          )}
-        </Card>
-      )}
-
-      {!files.length && (
-        <button
-          onClick={pick}
-          disabled={busy}
-          className={`flex min-h-20 w-full items-center gap-4 rounded-3xl border-2 border-dashed border-line bg-surface/60 px-5 py-4 text-left hover:bg-surface ${sheets.length ? 'mt-3' : ''}`}
-        >
-          {sheets.length ? (
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-masc-soft text-masc">
-              <FileUp className="size-6" aria-hidden="true" />
-            </span>
-          ) : (
-            <Art name="grammar" className="w-24 shrink-0" />
-          )}
-          <span>
-            <span className="block font-semibold">Add your grammar files</span>
-            <span className="block text-sm text-ink-soft">Word documents, PDFs or slides. Word files open right here, with their tables and colours.</span>
-          </span>
-        </button>
-      )}
-      {!sheets.length && (
-        <p className="mt-3 px-1 text-sm text-ink-soft">
-          Your grammar sheets (rules, tables, traps) come with the starter pack.{' '}
-          <Link to="/settings#data" className="font-semibold text-primary">
-            Import it
-          </Link>
-        </p>
-      )}
-      {input}
-    </section>
   )
 }
 

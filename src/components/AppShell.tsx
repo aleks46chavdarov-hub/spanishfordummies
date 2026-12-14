@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, GraduationCap, House, Layers, MonitorSmartphone, Plus, Settings, type LucideIcon } from 'lucide-react'
+import { BookMarked, CalendarCheck, ChartNoAxesColumn, Layers, MessageSquareText, MessagesSquare, MonitorSmartphone, NotebookPen, Plus, Settings, type LucideIcon } from 'lucide-react'
 import { Suspense, useLayoutEffect } from 'react'
 import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router'
 import { useSheet } from './sheet-context'
@@ -6,21 +6,32 @@ import { Toaster } from './Toaster'
 import { Wordmark } from './Logo'
 import { useCardSync } from '../lib/useReview'
 
+/** The five tabs, like the pages of a school notebook. */
 const nav: { to: string; label: string; icon: LucideIcon }[] = [
-  { to: '/', label: 'Today', icon: House },
-  { to: '/notebook', label: 'Notebook', icon: BookOpen },
-  { to: '/review', label: 'Review', icon: Layers },
-  { to: '/lessons', label: 'Lessons', icon: GraduationCap },
+  { to: '/', label: 'Today', icon: CalendarCheck },
+  { to: '/notebook', label: 'Words', icon: MessageSquareText },
+  { to: '/grammar', label: 'Grammar', icon: BookMarked },
+  { to: '/lessons', label: 'Notes', icon: NotebookPen },
+  { to: '/progress', label: 'Progress', icon: ChartNoAxesColumn },
 ]
-/** The desktop sidebar also lists these (on the phone they're reached from Today and Lessons). */
+/** The desktop sidebar also lists these (on the phone they're under More, on Today). */
 const more: { to: string; label: string; icon: LucideIcon }[] = [
-  { to: '/progress', label: 'Progress', icon: CalendarDays },
+  { to: '/phrases', label: 'Useful phrases', icon: MessagesSquare },
+  { to: '/review', label: 'Review options', icon: Layers },
   { to: '/sync', label: 'Phone & computer', icon: MonitorSmartphone },
   { to: '/settings', label: 'Settings', icon: Settings },
 ]
 /** Pages that belong to a tab without living under its address. */
 const belongsTo = (path: string, phone: boolean): string | undefined =>
-  /^\/(grammar|files)\//.test(path) || (phone && path === '/progress') ? '/lessons' : undefined
+  /^\/grammar\//.test(path)
+    ? '/grammar'
+    : path === '/phrases'
+      ? '/notebook'
+      : /^\/files\//.test(path)
+        ? '/lessons'
+        : phone && /^\/(review|sync|settings|more)$/.test(path)
+          ? '/'
+          : undefined
 
 export function AppShell() {
   const { openMenu: openAdd } = useSheet()
@@ -55,7 +66,7 @@ export function AppShell() {
               end={item.to === '/'}
               className={({ isActive }) =>
                 `flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium transition ${
-                  isActive || belongsTo(pathname, false) === item.to ? 'bg-surface text-ink shadow-card' : 'text-ink-soft hover:bg-surface-2 hover:text-ink'
+                  isActive || belongsTo(pathname, false) === item.to ? 'bg-accent-soft font-bold text-ink' : 'text-ink-soft hover:bg-surface-2 hover:text-ink'
                 }`
               }
             >
@@ -76,25 +87,20 @@ export function AppShell() {
 
       <Toaster />
 
-      {/* iPhone tab bar */}
-      <nav
-        aria-label="Main"
-        className="pb-safe fixed inset-x-0 bottom-0 z-10 border-t border-line bg-(--tabbar) backdrop-blur-xl md:hidden"
+      {/* iPhone: Add floats above the tab bar, in the thumb zone */}
+      <button
+        onClick={openAdd}
+        aria-label="Add"
+        className="fixed right-4 z-10 grid size-14 place-items-center rounded-full bg-primary text-on-primary shadow-[0_6px_18px_-6px_rgb(22_32_74/0.5)] transition active:scale-95 md:hidden"
+        style={{ bottom: 'calc(env(safe-area-inset-bottom) + 76px)' }}
       >
-        <div className="mx-auto grid max-w-md grid-cols-5 items-end px-2 pt-1.5">
-          {nav.slice(0, 2).map((item) => (
-            <Tab key={item.to} {...item} also={belongsTo(pathname, true) === item.to} />
-          ))}
-          <div className="flex justify-center">
-            <button
-              onClick={openAdd}
-              aria-label="Add"
-              className="-mt-5 grid size-14 place-items-center rounded-full bg-primary text-on-primary shadow-card ring-4 ring-paper transition active:scale-95"
-            >
-              <Plus className="size-7" strokeWidth={2.2} />
-            </button>
-          </div>
-          {nav.slice(2).map((item) => (
+        <Plus className="size-7" strokeWidth={2.2} />
+      </button>
+
+      {/* iPhone tab bar */}
+      <nav aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 z-10 border-t border-line bg-(--tabbar) backdrop-blur-xl md:hidden">
+        <div className="mx-auto grid max-w-md grid-cols-5 px-1 pt-1.5">
+          {nav.map((item) => (
             <Tab key={item.to} {...item} also={belongsTo(pathname, true) === item.to} />
           ))}
         </div>
@@ -109,12 +115,14 @@ function Tab({ to, label, icon: Icon, also }: { to: string; label: string; icon:
       to={to}
       end={to === '/'}
       className={({ isActive }) =>
-        `flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition ${
-          isActive || also ? 'text-primary' : 'text-ink-soft'
+        `group flex min-h-13 flex-col items-center justify-center gap-0.5 text-[11px] transition ${
+          isActive || also ? 'is-on font-bold text-ink' : 'font-medium text-ink-soft'
         }`
       }
     >
-      <Icon className="size-6" strokeWidth={1.8} aria-hidden="true" />
+      <span className="grid h-7 w-12 place-items-center rounded-full group-[.is-on]:bg-accent-soft">
+        <Icon className="size-[22px]" strokeWidth={1.8} aria-hidden="true" />
+      </span>
       {label}
     </NavLink>
   )
